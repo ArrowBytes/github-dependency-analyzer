@@ -6,11 +6,18 @@ import pytest
 from fake_github import FAKE_SHA, FIXTURE_REPOS, FakeGitHubClient
 
 from analyzer.config import AnalysisConfig
-from analyzer.errors import EmptyRepo, InvalidURL, RateLimit, RepoNotFoundOrPrivate
+from analyzer.errors import (
+    EmptyRepo,
+    InvalidURL,
+    RateLimit,
+    RepoNotFoundOrPrivate,
+    UnsupportedRepo,
+)
 from analyzer.pipeline import NO_TOKEN_LIMITATION, TRUNCATED_LIMITATION, analyze
 
 URL = "https://github.com/octo/demo"
 BASIC_REPO = FIXTURE_REPOS / "python_basic"
+MONOREPO = FIXTURE_REPOS / "mixed_monorepo"
 
 
 @pytest.fixture
@@ -32,12 +39,13 @@ def test_snapshot_pins_the_commit(fake: FakeGitHubClient) -> None:
     )
 
 
-def test_root_requirements_become_dependencies(fake: FakeGitHubClient) -> None:
-    """Every valid line of the root requirements.txt becomes a normalized dependency."""
+def test_requirements_files_become_dependencies(fake: FakeGitHubClient) -> None:
+    """Every valid line of every requirements*.txt becomes a normalized dependency."""
     result = analyze(URL, client=fake)
     summary = [(d.name, d.version_certainty) for d in result.dependencies]
     assert summary == [
         ("flask", "exact"),
+        ("pytest", "unbounded"),
         ("python-dotenv", "unbounded"),
         ("pyyaml", "constrained"),
         ("requests", "constrained"),
@@ -60,10 +68,10 @@ def test_bad_lines_are_issues_not_errors(fake: FakeGitHubClient) -> None:
     assert codes == ["UNSUPPORTED_LINE", "MALFORMED_LINE"]
 
 
-def test_only_the_needed_file_is_downloaded(fake: FakeGitHubClient) -> None:
-    """Remote-only rule: just requirements.txt is fetched, nothing else in the repo."""
+def test_only_the_needed_files_are_downloaded(fake: FakeGitHubClient) -> None:
+    """Remote-only rule: just the requirements files are fetched, not the source code."""
     analyze(URL, client=fake)
-    assert fake.downloaded == ["requirements.txt"]
+    assert sorted(fake.downloaded) == ["dev-requirements.txt", "requirements.txt"]
 
 
 def test_calls_happen_in_order_starting_with_preflight(fake: FakeGitHubClient) -> None:
@@ -89,12 +97,17 @@ def test_ref_in_url_is_used_instead_of_default_branch(fake: FakeGitHubClient) ->
 # --- non-fatal problems: the run continues ---------------------------------------------------
 
 
-def test_repo_without_requirements_gives_info_issue(tmp_path: Path) -> None:
-    """No root requirements.txt → empty inventory plus an explanatory issue, not an error."""
+def test_project_without_requirements_txt_is_found_but_has_no_dependencies_yet(
+    tmp_path: Path,
+) -> None:
+    """A pyproject.toml-only project is discovered; its file is parsed from M4 on."""
     (tmp_path / "pyproject.toml").write_text("[project]\nname = 'x'\n")
-    result = analyze(URL, client=FakeGitHubClient(tmp_path))
+    fake = FakeGitHubClient(tmp_path)
+    result = analyze(URL, client=fake)
+    assert [p.id for p in result.projects] == ["python:."]
     assert result.dependencies == []
-    assert [issue.code for issue in result.issues] == ["NO_ROOT_REQUIREMENTS"]
+    assert result.issues == []
+    assert fake.downloaded == []
 
 
 def test_non_utf8_requirements_is_an_issue(tmp_path: Path) -> None:
@@ -120,6 +133,7 @@ def test_failed_download_marks_the_run_incomplete() -> None:
     fake = FakeGitHubClient(BASIC_REPO, failing_files=("requirements.txt",))
     result = analyze(URL, client=fake)
     assert result.incomplete is True
+    assert [d.name for d in result.dependencies] == ["pytest"]  # the other file still counts
     assert result.missed_files == ["requirements.txt"]
     assert any(text.startswith("INCOMPLETE") for text in result.limitations)
     assert [issue.code for issue in result.issues] == ["DOWNLOAD_FAILED"]
@@ -174,3 +188,83 @@ def test_empty_repo_raises_empty_repo() -> None:
     """A repo with no commits raises EmptyRepo."""
     with pytest.raises(EmptyRepo):
         analyze(URL, client=FakeGitHubClient(BASIC_REPO, empty=True))
+
+
+def test_repo_without_projects_is_unsupported(tmp_path: Path) -> None:
+    """A repo with no Python or Node.js project stops with UnsupportedRepo."""
+    (tmp_path / "main.go").write_text("package main\n")
+    with pytest.raises(UnsupportedRepo):
+        analyze(URL, client=FakeGitHubClient(tmp_path))
+
+
+# --- discovery end to end (mixed monorepo fixture) -------------------------------------------
+
+
+@pytest.fixture
+def monorepo_result():
+    """analyze() on the mixed_monorepo fixture, plus the fake so tests can see downloads."""
+    fake = FakeGitHubClient(MONOREPO)
+    return analyze(URL, client=fake), fake
+
+
+def test_monorepo_projects_are_discovered(monorepo_result) -> None:
+    """Root Node workspace with 2 members, a Python backend; node_modules is ignored."""
+    result, _ = monorepo_result
+    assert [p.id for p in result.projects] == [
+        "node:.",
+        "python:backend",
+        "node:packages/ui",
+        "node:packages/web",
+    ]
+    assert result.discovery.monorepo_reason == "Yes, 4 projects (workspaces)"
+    web = result.projects[3]
+    assert web.workspace_root == "."
+    assert web.lockfiles == ["package-lock.json"]
+    assert web.test_files == ["packages/web/src/index.test.js"]
+
+
+def test_monorepo_backend_files_are_assigned(monorepo_result) -> None:
+    """The requirements/ folder, sources, tests and Dockerfile all belong to the backend."""
+    result, _ = monorepo_result
+    backend = result.projects[1]
+    assert backend.manifests == ["backend/requirements.txt", "backend/requirements/dev.txt"]
+    assert backend.source_files == ["backend/app/main.py", "backend/tests/test_main.py"]
+    assert backend.docker_files == ["backend/Dockerfile"]
+    assert result.projects[0].docker_files == ["docker-compose.yml"]
+
+
+def test_monorepo_dependencies_come_from_backend_requirements(monorepo_result) -> None:
+    """Only requirements files are parsed so far; their evidence belongs to python:backend."""
+    result, _ = monorepo_result
+    assert [(d.name, d.project_id) for d in result.dependencies] == [
+        ("fastapi", "python:backend"),
+        ("pytest", "python:backend"),
+    ]
+
+
+def test_monorepo_downloads_only_workspace_configs_and_requirements(monorepo_result) -> None:
+    """Remote-only rule: package.json files (for workspaces) + requirements; no source code."""
+    _, fake = monorepo_result
+    assert sorted(fake.downloaded) == [
+        "backend/requirements.txt",
+        "backend/requirements/dev.txt",
+        "package.json",
+        "packages/ui/package.json",
+        "packages/web/package.json",
+    ]
+
+
+def test_monorepo_lists_unsupported_files_as_a_limitation(monorepo_result) -> None:
+    """conda/environment.yml is found but not analyzed, and the limitations say so."""
+    result, _ = monorepo_result
+    assert [item.path for item in result.discovery.not_analyzed] == ["conda/environment.yml"]
+    assert any("found but not analyzed" in text for text in result.limitations)
+
+
+def test_source_cap_adds_a_limitation_and_an_issue() -> None:
+    """With a cap of 2 the run says how many source files were selected."""
+    result = analyze(URL, AnalysisConfig(max_source_files=2), FakeGitHubClient(MONOREPO))
+    assert "Source-file limit: 2 of 5 source files are selected for scanning." in (
+        result.limitations
+    )
+    assert "SOURCE_CAP_REACHED" in [issue.code for issue in result.issues]
