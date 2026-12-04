@@ -1,0 +1,11 @@
+{
+    "_meta": {"pipfile-spec": 6},
+    "default": {
+        "fastapi": {"version": "==0.115.0"},
+        "starlette": {"version": "==0.38.6"},
+        "pydantic": {"version": "==2.9.2"}
+    },
+    "develop": {
+        "pytest": {"version": "==8.3.4"}
+    }
+}

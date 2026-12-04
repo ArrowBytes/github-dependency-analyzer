@@ -60,6 +60,8 @@ class Project:
     source_files are the files chosen for import scanning (test_files is the subset that are
     tests); source_files_total counts every candidate, so the page can say "Scanned N of M".
     workspace_root is the folder of the Node workspace this project is a member of, if any.
+    transitive_ignored_count counts lockfile/constraint names the project does not declare
+    directly (dependencies of dependencies, out of scope).
     """
 
     id: str
@@ -73,6 +75,7 @@ class Project:
     test_files: list[str] = field(default_factory=list)
     source_files_total: int = 0
     workspace_root: str | None = None
+    transitive_ignored_count: int = 0
 
 
 @dataclass
@@ -116,7 +119,15 @@ class Discovery:
 
 @dataclass
 class Evidence:
-    """One clue: 'file X, line N, says package Y, version Z'. Parsers only ever produce these."""
+    """One clue: 'file X, line N, says package Y, version Z'. Parsers only ever produce these.
+
+    kind: "declared" (manifest) or "resolved" (lockfile); later also observed/infrastructure.
+    source_type: the kind of file, e.g. "requirements", "pipfile", "pipfile-lock".
+    tags: short labels, e.g. "lock-entry", "constraint", "editable", "local", "git",
+          "git-commit", "git-branch", "url", "env-var".
+    extras / marker: PEP 508 extras ("security") and environment marker ('python_version<"3.12"').
+    location / ref: the git URL or local path (no passwords) and the git branch or commit.
+    """
 
     kind: str
     raw_name: str
@@ -127,6 +138,12 @@ class Evidence:
     project_id: str
     scope: str
     file_url: str = ""
+    source_type: str = ""
+    tags: list[str] = field(default_factory=list)
+    extras: list[str] = field(default_factory=list)
+    marker: str = ""
+    location: str = ""
+    ref: str = ""
 
 
 @dataclass

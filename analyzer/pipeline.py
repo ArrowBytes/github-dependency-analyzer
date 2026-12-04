@@ -1,8 +1,9 @@
 """The engine: analyze(url) runs every step and returns an AnalysisResult. No Flask in here."""
 
 from analyzer.config import AnalysisConfig
-from analyzer.discovery import discover, is_requirements_file, workspace_files
-from analyzer.github_client import GitHubClient, Tree, TreeEntry
+from analyzer.discovery import discover, workspace_files
+from analyzer.github_client import GitHubClient, Tree
+from analyzer.manifests import parse_dependency_files
 from analyzer.models import (
     AnalysisResult,
     Discovery,
@@ -12,13 +13,13 @@ from analyzer.models import (
     Snapshot,
     utc_now_iso,
 )
-from analyzer.parsers import python_requirements
-from analyzer.reconcile import reconcile
+from analyzer.reconcile import reconcile, transitive_counts
 from analyzer.url_parser import RepoRef, parse_github_url
 
 SCOPE_LIMITATIONS = [
-    "Only requirements*.txt files are read so far; other manifests (pyproject.toml, Pipfile, "
-    "setup.py, package.json), lockfiles and Docker files are found but not parsed yet.",
+    "Only requirements*.txt, Pipfile and Pipfile.lock are read so far; pyproject.toml, setup.py, "
+    "setup.cfg, poetry.lock, uv.lock, package.json, Node lockfiles and Docker files are found "
+    "but not parsed yet.",
     "Source-code imports are not analyzed yet, so no dependency can be confirmed as used.",
 ]
 NO_TOKEN_LIMITATION = (
@@ -46,11 +47,14 @@ def analyze(
     max_bytes = config.max_manifest_bytes
     config_files = client.download_files(owner, repo, sha, workspace_files(tree, config), max_bytes)
     projects, discovery, discovery_issues = discover(tree, config, config_files.texts)
-    manifests = client.download_files(
-        owner, repo, sha, files_to_download(tree, projects), max_bytes
+    parsed = parse_dependency_files(
+        projects,
+        tree,
+        lambda entries: client.download_files(owner, repo, sha, entries, max_bytes),
     )
-    evidence, parse_issues = parse_manifests(snapshot, projects, manifests.texts)
-    missed = sorted(config_files.missed + manifests.missed)
+    add_line_links(snapshot, parsed.evidence)
+    count_transitive(projects, parsed.evidence)
+    missed = sorted(config_files.missed + parsed.missed)
     return AnalysisResult(
         snapshot=snapshot,
         config=config,
@@ -59,13 +63,9 @@ def analyze(
         api_usage=client.usage(),
         discovery=discovery,
         projects=projects,
-        dependencies=reconcile(evidence),
+        dependencies=reconcile(parsed.evidence),
         limitations=collect_limitations(client, tree, discovery, missed),
-        issues=tree_issues(tree)
-        + config_files.issues
-        + discovery_issues
-        + manifests.issues
-        + parse_issues,
+        issues=tree_issues(tree) + config_files.issues + discovery_issues + parsed.issues,
     )
 
 
@@ -85,35 +85,17 @@ def take_snapshot(client: GitHubClient, repo_ref: RepoRef) -> Snapshot:
     )
 
 
-def requirements_files(project: Project) -> list[str]:
-    """The manifests of a project that the current parsers can read (requirements*.txt)."""
-    if project.ecosystem != "python":
-        return []
-    return [path for path in project.manifests if is_requirements_file(path)]
-
-
-def files_to_download(tree: Tree, projects: list[Project]) -> list[TreeEntry]:
-    """The tree entries of every manifest the parsers need (sizes come from the tree)."""
-    wanted = {path for project in projects for path in requirements_files(project)}
-    return [entry for entry in tree.entries if entry.path in wanted]
-
-
-def parse_manifests(
-    snapshot: Snapshot, projects: list[Project], texts: dict[str, str]
-) -> tuple[list[Evidence], list[Issue]]:
-    """Parse every downloaded manifest and give each evidence item its GitHub line link."""
-    evidence: list[Evidence] = []
-    issues: list[Issue] = []
-    for project in projects:
-        for path in requirements_files(project):
-            if path not in texts:
-                continue  # skipped or failed download: already reported as an issue
-            found, problems = python_requirements.parse(path, texts[path], project)
-            evidence.extend(found)
-            issues.extend(problems)
+def add_line_links(snapshot: Snapshot, evidence: list[Evidence]) -> None:
+    """Give each evidence item its permanent GitHub link to the exact line at the snapshot."""
     for item in evidence:
         item.file_url = snapshot.line_url(item.file_path, item.line)
-    return evidence, issues
+
+
+def count_transitive(projects: list[Project], evidence: list[Evidence]) -> None:
+    """Record per project how many lockfile/constraint names it does not declare directly."""
+    counts = transitive_counts(evidence)
+    for project in projects:
+        project.transitive_ignored_count = counts.get(project.id, 0)
 
 
 def collect_limitations(

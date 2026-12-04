@@ -4,10 +4,24 @@ import pytest
 
 from analyzer.models import Evidence
 from analyzer.normalize import normalize_python_name
-from analyzer.reconcile import STATUS_UNABLE, exact_pin, reconcile, version_certainty
+from analyzer.reconcile import (
+    STATUS_UNABLE,
+    exact_pin,
+    reconcile,
+    transitive_counts,
+    version_certainty,
+)
 
 
-def declared(name: str, spec: str = "", line: int = 1, project_id: str = "python:.") -> Evidence:
+def declared(
+    name: str,
+    spec: str = "",
+    line: int = 1,
+    project_id: str = "python:.",
+    tags: list[str] | None = None,
+    scope: str = "runtime",
+    ref: str = "",
+) -> Evidence:
     """A 'declared' Evidence item for tests."""
     return Evidence(
         kind="declared",
@@ -17,8 +31,30 @@ def declared(name: str, spec: str = "", line: int = 1, project_id: str = "python
         line=line,
         line_text=f"{name}{spec}",
         project_id=project_id,
-        scope="runtime",
+        scope=scope,
+        tags=tags or [],
+        ref=ref,
     )
+
+
+def locked(name: str, spec: str, project_id: str = "python:.", tags: list[str] | None = None):
+    """A lockfile ('resolved') Evidence item for tests."""
+    return Evidence(
+        kind="resolved",
+        raw_name=name,
+        version_spec=spec,
+        file_path="Pipfile.lock",
+        line=1,
+        line_text="",
+        project_id=project_id,
+        scope="runtime",
+        tags=["lock-entry", *(tags or [])],
+    )
+
+
+def constraint(name: str, spec: str) -> Evidence:
+    """An entry from a '-c' constraints file."""
+    return declared(name, spec, tags=["constraint"])
 
 
 @pytest.mark.parametrize(
@@ -53,18 +89,38 @@ def test_exact_pin(spec: str, version: str | None) -> None:
     assert exact_pin(spec) == version
 
 
+SHA = "0123456789abcdef0123456789abcdef01234567"
+
+
 @pytest.mark.parametrize(
-    ("specs", "expected"),
+    ("items", "expected"),
     [
-        (["==3.1.3"], ("exact", "pinned in manifest", "3.1.3")),
-        (["<3,>=2.31"], ("constrained", "range in manifest", None)),
-        (["==1.*"], ("constrained", "range in manifest", None)),
-        ([], ("unbounded", "none", None)),
+        ([declared("x", "==3.1.3")], ("exact", "pinned in manifest", "3.1.3")),
+        ([declared("x", "<3,>=2.31")], ("constrained", "range in manifest", None)),
+        ([declared("x", "==1.*")], ("constrained", "range in manifest", None)),
+        ([declared("x")], ("unbounded", "none", None)),
+        ([declared("x", ">=1"), locked("x", "==1.4.2")], ("exact", "lockfile", "1.4.2")),
+        ([declared("x", "==1.0"), locked("x", "==1.4.2")], ("exact", "lockfile", "1.4.2")),
+        ([declared("x", tags=["git", "git-commit"], ref=SHA)], ("exact", "git commit", SHA)),
+        (
+            [declared("x", tags=["git", "git-branch"], ref="main")],
+            ("unbounded", "git branch", None),
+        ),
+        ([declared("x"), constraint("x", "==2.0")], ("exact", "constraints file", "2.0")),
+        (
+            [declared("x"), constraint("x", ">=2")],
+            ("constrained", "range in constraints file", None),
+        ),
+        ([declared("x", tags=["env-var"])], ("unknown", "unable to determine", None)),
+        ([declared("x", tags=["local"])], ("unknown", "unable to determine", None)),
+        ([declared("x", tags=["url"]), declared("x")], ("unbounded", "none", None)),
+        ([locked("x", "")], ("unbounded", "none", None)),
     ],
 )
-def test_version_certainty(specs: list[str], expected: tuple) -> None:
-    """Exact pin → exact; any other range → constrained; no version → unbounded."""
-    assert version_certainty(specs) == expected
+def test_version_certainty(items: list[Evidence], expected: tuple) -> None:
+    """First matching rule wins: lockfile > git commit > manifest pin > constraint pin > range
+    > git branch > unknown-only (env var / local / URL) > unbounded."""
+    assert version_certainty(items) == expected
 
 
 def test_spellings_are_merged_and_all_evidence_is_kept() -> None:
@@ -89,3 +145,26 @@ def test_output_is_sorted_and_status_is_unable_to_determine() -> None:
     assert dependencies[0].version_certainty == "exact"
     assert dependencies[0].resolved_version == "3.1.3"
     assert dependencies[0].notes
+
+
+def test_lock_and_constraint_only_names_are_not_dependencies() -> None:
+    """Only directly declared names become dependencies; the rest are counted per project."""
+    evidence = [
+        declared("flask", ">=3"),
+        locked("flask", "==3.1.3"),
+        locked("werkzeug", "==3.1.3"),
+        constraint("urllib3", "==2.2.3"),
+        locked("click", "==8.1.7", project_id="python:api"),
+    ]
+    dependencies = reconcile(evidence)
+    assert [d.name for d in dependencies] == ["flask"]
+    assert transitive_counts(evidence) == {"python:.": 2, "python:api": 1}
+
+
+def test_lock_evidence_is_kept_but_adds_no_scope_or_spec() -> None:
+    """The dependency keeps every clue; scopes and declared specs come from declarations."""
+    flask = reconcile([declared("flask", ">=3", scope="dev"), locked("flask", "==3.1.3")])[0]
+    assert flask.scopes == ["dev"]
+    assert flask.declared_specs == [">=3"]
+    assert [e.kind for e in flask.evidence] == ["declared", "resolved"]
+    assert flask.resolved_version == "3.1.3"

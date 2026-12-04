@@ -1,0 +1,23 @@
+# Fixture: Pipfile with every value form from spec 5.5
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+flask = "*"
+requests = {version = ">=2.31", extras = ["socks"]}
+django = "==5.0.4"
+mylib = {git = "https://github.com/acme/mylib.git", ref = "0123456789abcdef0123456789abcdef01234567"}
+devkit = {git = "https://github.com/acme/devkit.git", ref = "main"}
+shared = {path = "./libs/shared", editable = true}
+myproject = {path = ".", editable = true}
+oldpkg = {version = ">=1.0", markers = "python_version < '3.12'"}
+badpkg = "not a version!!"
+
+[dev-packages]
+pytest = ">=8"
+black = "24.4.2"
+
+[requires]
+python_version = "3.12"

@@ -1,0 +1,2 @@
+# Fixture: not a requirements*.txt name, only reached through -r
+requests>=2.31
