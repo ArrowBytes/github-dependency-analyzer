@@ -1,0 +1,19 @@
+# Tool settings only. Libraries are listed in requirements.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Let tests "import analyzer" from the project folder
+pythonpath = ["."]
+# Skip tests that call the real GitHub unless asked for with:  pytest -m live
+addopts = "-m 'not live'"
+markers = [
+    "live: calls the real GitHub API (skipped by default; run with: pytest -m live)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F = basic errors, I = sorted imports, UP = modern Python syntax, B = common bugs
+select = ["E", "F", "I", "UP", "B"]

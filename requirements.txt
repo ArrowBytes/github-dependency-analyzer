@@ -1,0 +1,25 @@
+# Pinned versions of the libraries this project uses directly.
+# Install with:  pip install -r requirements.txt   (Python 3.11 or newer)
+
+# Web server and HTML templates
+Flask==3.1.3
+Jinja2==3.1.6
+
+# Talking to GitHub and reading the token from .env
+requests==2.34.2
+python-dotenv==1.2.4
+
+# Reading dependency files and version ranges
+PyYAML==6.0.4
+packaging==26.4
+semantic-version==2.10.0
+
+# Graph images and the Excel test-results sheet
+networkx==3.7
+matplotlib==3.11.2
+openpyxl==3.1.5
+
+# Testing and linting (developer tools)
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6
