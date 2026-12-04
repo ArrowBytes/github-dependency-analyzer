@@ -73,11 +73,34 @@ function showError(error) {
 function showResults(data) {
   document.getElementById("snapshot-stamp").textContent = data.snapshot.stamp;
   fillList("limitations", data.limitations);
+  document.getElementById("monorepo").textContent = data.discovery.monorepo_reason;
+  fillList("projects", data.projects.map(projectText));
+  fillList(
+    "not-analyzed",
+    data.discovery.not_analyzed.map((item) => `${item.path} (${item.reason})`),
+  );
   fillList("issues", data.issues.map((issue) => `${issue.code}: ${issue.message} ${issue.hint}`));
   document.getElementById("dependency-count").textContent = data.dependencies.length;
   const rows = document.getElementById("dependency-rows");
   rows.replaceChildren(...data.dependencies.map(dependencyRow));
   results.hidden = false;
+}
+
+// One line describing a project: where it is, its files, and how many sources get scanned.
+function projectText(project) {
+  const name = project.has_manifest ? project.id : `${project.id} (no manifest)`;
+  const parts = [
+    `manifests: ${project.manifests.join(", ") || "none"}`,
+    `lockfiles: ${project.lockfiles.join(", ") || "none"}`,
+  ];
+  if (project.docker_files.length > 0) {
+    parts.push(`Docker: ${project.docker_files.join(", ")}`);
+  }
+  if (project.workspace_root !== null) {
+    parts.push(`workspace member of '${project.workspace_root}'`);
+  }
+  parts.push(`source files: scanned ${project.source_files.length} of ${project.source_files_total}`);
+  return `${name}: ${parts.join("; ")}`;
 }
 
 // Replace the items of a <ul> with one <li> per text.

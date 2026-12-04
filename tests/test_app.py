@@ -50,6 +50,7 @@ def test_analyze_returns_result_and_saves_json(tmp_path: Path) -> None:
     assert data["snapshot"]["stamp"].startswith("Analysis of octo/demo")
     assert [d["name"] for d in data["dependencies"]] == [
         "flask",
+        "pytest",
         "python-dotenv",
         "pyyaml",
         "requests",

@@ -28,6 +28,7 @@ def test_dict_has_all_sections_in_order() -> None:
         "incomplete",
         "missed_files",
         "api_usage",
+        "discovery",
         "projects",
         "dependencies",
         "limitations",

@@ -54,12 +54,64 @@ class Snapshot:
 
 @dataclass
 class Project:
-    """One Python or Node.js project inside the repository."""
+    """One Python or Node.js project inside the repository (a folder + an ecosystem).
+
+    has_manifest is False for the "(no manifest)" project that collects loose source files.
+    source_files are the files chosen for import scanning (test_files is the subset that are
+    tests); source_files_total counts every candidate, so the page can say "Scanned N of M".
+    workspace_root is the folder of the Node workspace this project is a member of, if any.
+    """
 
     id: str
     path: str
     ecosystem: str
+    has_manifest: bool = True
     manifests: list[str] = field(default_factory=list)
+    lockfiles: list[str] = field(default_factory=list)
+    docker_files: list[str] = field(default_factory=list)
+    source_files: list[str] = field(default_factory=list)
+    test_files: list[str] = field(default_factory=list)
+    source_files_total: int = 0
+    workspace_root: str | None = None
+
+
+@dataclass
+class LogEntry:
+    """One line of the discovery log: what happened to a file (or a whole folder) and why.
+
+    action is "used" or "skipped". files is how many files the line covers (more than 1 for a
+    whole ignored folder).
+    """
+
+    path: str
+    action: str
+    reason: str
+    files: int = 1
+
+
+@dataclass
+class NotAnalyzed:
+    """A file we recognise but cannot read yet (e.g. bun.lock). Listed, never silently ignored."""
+
+    path: str
+    reason: str
+
+
+@dataclass
+class Discovery:
+    """What discovery found apart from the projects themselves: monorepo answer, counts, log."""
+
+    monorepo: bool
+    monorepo_reason: str
+    repo_docker_files: list[str]
+    not_analyzed: list[NotAnalyzed]
+    source_files_total: int
+    source_files_selected: int
+    files_total: int
+    files_used: int
+    files_skipped: int
+    files_other: int
+    log: list[LogEntry]
 
 
 @dataclass
@@ -126,6 +178,7 @@ class AnalysisResult:
     incomplete: bool
     missed_files: list[str]
     api_usage: ApiUsage
+    discovery: Discovery
     projects: list[Project]
     dependencies: list[Dependency]
     limitations: list[str]

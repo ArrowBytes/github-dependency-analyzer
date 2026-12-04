@@ -1,0 +1,2 @@
+# Fixture: backend runtime dependencies
+fastapi==0.115.0

@@ -2,6 +2,8 @@
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Fixture repos are sample data: never collect (import) their files as tests
+norecursedirs = ["tests/fixtures"]
 # Let tests "import analyzer" from the project folder
 pythonpath = ["."]
 # Skip tests that call the real GitHub unless asked for with:  pytest -m live

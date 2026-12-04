@@ -1,0 +1,5 @@
+{
+  "name": "mixed-monorepo",
+  "private": true,
+  "workspaces": ["packages/*"]
+}

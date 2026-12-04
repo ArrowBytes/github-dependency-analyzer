@@ -1,0 +1,2 @@
+# Fixture: backend dev tools (requirements/ folder belongs to backend)
+pytest>=8

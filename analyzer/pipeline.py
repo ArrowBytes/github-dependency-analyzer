@@ -1,16 +1,24 @@
 """The engine: analyze(url) runs every step and returns an AnalysisResult. No Flask in here."""
 
 from analyzer.config import AnalysisConfig
+from analyzer.discovery import discover, is_requirements_file, workspace_files
 from analyzer.github_client import GitHubClient, Tree, TreeEntry
-from analyzer.models import AnalysisResult, Evidence, Issue, Project, Snapshot, utc_now_iso
+from analyzer.models import (
+    AnalysisResult,
+    Discovery,
+    Evidence,
+    Issue,
+    Project,
+    Snapshot,
+    utc_now_iso,
+)
 from analyzer.parsers import python_requirements
 from analyzer.reconcile import reconcile
 from analyzer.url_parser import RepoRef, parse_github_url
 
-ROOT_REQUIREMENTS = "requirements.txt"
 SCOPE_LIMITATIONS = [
-    "Only the root requirements.txt is read; other dependency files and sub-folders are not "
-    "analyzed yet.",
+    "Only requirements*.txt files are read so far; other manifests (pyproject.toml, Pipfile, "
+    "setup.py, package.json), lockfiles and Docker files are found but not parsed yet.",
     "Source-code imports are not analyzed yet, so no dependency can be confirmed as used.",
 ]
 NO_TOKEN_LIMITATION = (
@@ -34,25 +42,30 @@ def analyze(
     client.check_rate_limit()
     snapshot = take_snapshot(client, repo_ref)
     tree = client.get_tree(snapshot.owner, snapshot.repo, snapshot.sha)
-    projects = root_projects(tree)
-    downloads = client.download_files(
-        snapshot.owner,
-        snapshot.repo,
-        snapshot.sha,
-        files_to_download(tree, projects),
-        config.max_manifest_bytes,
+    owner, repo, sha = snapshot.owner, snapshot.repo, snapshot.sha
+    max_bytes = config.max_manifest_bytes
+    config_files = client.download_files(owner, repo, sha, workspace_files(tree, config), max_bytes)
+    projects, discovery, discovery_issues = discover(tree, config, config_files.texts)
+    manifests = client.download_files(
+        owner, repo, sha, files_to_download(tree, projects), max_bytes
     )
-    evidence, parse_issues = parse_manifests(snapshot, projects, downloads.texts)
+    evidence, parse_issues = parse_manifests(snapshot, projects, manifests.texts)
+    missed = sorted(config_files.missed + manifests.missed)
     return AnalysisResult(
         snapshot=snapshot,
         config=config,
-        incomplete=bool(downloads.missed),
-        missed_files=downloads.missed,
+        incomplete=bool(missed),
+        missed_files=missed,
         api_usage=client.usage(),
+        discovery=discovery,
         projects=projects,
         dependencies=reconcile(evidence),
-        limitations=collect_limitations(client, tree, downloads.missed),
-        issues=tree_issues(tree, projects) + downloads.issues + parse_issues,
+        limitations=collect_limitations(client, tree, discovery, missed),
+        issues=tree_issues(tree)
+        + config_files.issues
+        + discovery_issues
+        + manifests.issues
+        + parse_issues,
     )
 
 
@@ -72,17 +85,16 @@ def take_snapshot(client: GitHubClient, repo_ref: RepoRef) -> Snapshot:
     )
 
 
-def root_projects(tree: Tree) -> list[Project]:
-    """Stand-in for discovery (M3): one Python project if requirements.txt is at the root."""
-    file_paths = {entry.path for entry in tree.entries if entry.type == "blob"}
-    if ROOT_REQUIREMENTS not in file_paths:
+def requirements_files(project: Project) -> list[str]:
+    """The manifests of a project that the current parsers can read (requirements*.txt)."""
+    if project.ecosystem != "python":
         return []
-    return [Project(id="python:.", path=".", ecosystem="python", manifests=[ROOT_REQUIREMENTS])]
+    return [path for path in project.manifests if is_requirements_file(path)]
 
 
 def files_to_download(tree: Tree, projects: list[Project]) -> list[TreeEntry]:
-    """The tree entries of every manifest the projects need (sizes come from the tree)."""
-    wanted = {path for project in projects for path in project.manifests}
+    """The tree entries of every manifest the parsers need (sizes come from the tree)."""
+    wanted = {path for project in projects for path in requirements_files(project)}
     return [entry for entry in tree.entries if entry.path in wanted]
 
 
@@ -93,7 +105,7 @@ def parse_manifests(
     evidence: list[Evidence] = []
     issues: list[Issue] = []
     for project in projects:
-        for path in project.manifests:
+        for path in requirements_files(project):
             if path not in texts:
                 continue  # skipped or failed download: already reported as an issue
             found, problems = python_requirements.parse(path, texts[path], project)
@@ -104,13 +116,25 @@ def parse_manifests(
     return evidence, issues
 
 
-def collect_limitations(client: GitHubClient, tree: Tree, missed: list[str]) -> list[str]:
+def collect_limitations(
+    client: GitHubClient, tree: Tree, discovery: Discovery, missed: list[str]
+) -> list[str]:
     """Everything the reader should know that limits how complete this result is."""
     limitations = list(SCOPE_LIMITATIONS)
     if not client.has_token:
         limitations.append(NO_TOKEN_LIMITATION)
     if tree.truncated:
         limitations.append(TRUNCATED_LIMITATION)
+    if discovery.source_files_selected < discovery.source_files_total:
+        limitations.append(
+            f"Source-file limit: {discovery.source_files_selected} of "
+            f"{discovery.source_files_total} source files are selected for scanning."
+        )
+    if discovery.not_analyzed:
+        limitations.append(
+            f"{len(discovery.not_analyzed)} file(s) were found but not analyzed because their "
+            "format is not supported yet (see 'Found but not analyzed')."
+        )
     if missed:
         limitations.append(
             f"INCOMPLETE: {len(missed)} file(s) could not be downloaded: {', '.join(missed)}."
@@ -118,8 +142,8 @@ def collect_limitations(client: GitHubClient, tree: Tree, missed: list[str]) -> 
     return limitations
 
 
-def tree_issues(tree: Tree, projects: list[Project]) -> list[Issue]:
-    """Issues found from the file list alone (truncated list, nothing to analyze)."""
+def tree_issues(tree: Tree) -> list[Issue]:
+    """Issues found from the file list alone (a truncated list)."""
     issues: list[Issue] = []
     if tree.truncated:
         issues.append(
@@ -129,16 +153,6 @@ def tree_issues(tree: Tree, projects: list[Project]) -> list[Issue]:
                 file="",
                 message="GitHub returned only part of the file list.",
                 hint="Use the 'subfolder' option to analyze a smaller part of the repository.",
-            )
-        )
-    if not projects:
-        issues.append(
-            Issue(
-                code="NO_ROOT_REQUIREMENTS",
-                severity="info",
-                file="",
-                message="No requirements.txt was found at the repository root.",
-                hint="This version reads only the root requirements.txt; more files are coming.",
             )
         )
     return issues
