@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Dependency Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>GitHub Dependency Analyzer</h1>
+
+  <form id="analyze-form" novalidate>
+    <label for="repo-url">Public GitHub repository URL</label><br>
+    <input id="repo-url" type="text" placeholder="https://github.com/owner/repo" size="60">
+    <button id="analyze-button" type="submit">Analyze</button>
+    <div id="url-error" class="error-text" hidden></div>
+  </form>
+
+  <p id="spinner" hidden>Analyzing… this can take a few seconds.</p>
+
+  <div id="error-box" class="error-box" hidden>
+    <strong id="error-message"></strong>
+    <div id="error-hint"></div>
+  </div>
+
+  <section id="results" hidden>
+    <p id="snapshot-stamp" class="stamp"></p>
+
+    <h2>Limitations</h2>
+    <ul id="limitations"></ul>
+
+    <h2>Dependencies (<span id="dependency-count"></span>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Version spec</th>
+          <th>Version certainty</th>
+          <th>Status</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody id="dependency-rows"></tbody>
+    </table>
+
+    <h2>Issues</h2>
+    <ul id="issues"></ul>
+  </section>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
