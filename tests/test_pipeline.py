@@ -98,17 +98,15 @@ def test_ref_in_url_is_used_instead_of_default_branch(fake: FakeGitHubClient) ->
 # --- non-fatal problems: the run continues ---------------------------------------------------
 
 
-def test_project_without_requirements_txt_is_found_but_has_no_dependencies_yet(
-    tmp_path: Path,
-) -> None:
-    """A pyproject.toml-only project is discovered; its file is parsed from M4 on."""
-    (tmp_path / "pyproject.toml").write_text("[project]\nname = 'x'\n")
+def test_pyproject_only_project_is_read(tmp_path: Path) -> None:
+    """A project with only pyproject.toml gets its dependencies from it."""
+    (tmp_path / "pyproject.toml").write_text("[project]\nname = 'x'\ndependencies = ['click']\n")
     fake = FakeGitHubClient(tmp_path)
     result = analyze(URL, client=fake)
     assert [p.id for p in result.projects] == ["python:."]
-    assert result.dependencies == []
+    assert [d.name for d in result.dependencies] == ["click"]
     assert result.issues == []
-    assert fake.downloaded == []
+    assert fake.downloaded == ["pyproject.toml"]
 
 
 def test_non_utf8_requirements_is_an_issue(tmp_path: Path) -> None:
@@ -293,17 +291,29 @@ def test_python_full_dependencies(python_full) -> None:
         ("python:.", "mylib", ["runtime"], "unbounded", "git branch", None),
         ("python:.", "pytest", ["dev"], "constrained", "range in manifest", None),
         ("python:.", "requests", ["runtime"], "exact", "constraints file", "2.32.3"),
+        ("python:legacy", "nose", ["test"], "unbounded", "none", None),
+        ("python:legacy", "pyyaml", ["optional"], "unbounded", "none", None),
+        ("python:legacy", "six", ["runtime"], "constrained", "range in manifest", None),
+        ("python:pdm_app", "httpx", ["runtime"], "constrained", "range in manifest", None),
+        ("python:poetry_app", "httpx", ["runtime"], "exact", "lockfile", "0.27.2"),
+        ("python:poetry_app", "pytest", ["dev"], "exact", "lockfile", "8.3.3"),
         ("python:service", "fastapi", ["runtime"], "exact", "lockfile", "0.115.0"),
         ("python:service", "pytest", ["dev"], "exact", "lockfile", "8.3.4"),
+        ("python:uv_app", "rich", ["runtime"], "exact", "lockfile", "13.9.2"),
+        ("python:uv_app", "ruff", ["dev"], "exact", "lockfile", "0.6.9"),
     ]
 
 
 def test_python_full_transitive_names_are_counted_not_listed(python_full) -> None:
-    """urllib3 (constraints only) and starlette/pydantic (lockfile only) are just counted."""
+    """Constraint-only and lockfile-only names are just counted, per project."""
     result, _ = python_full
     assert [(p.id, p.transitive_ignored_count) for p in result.projects] == [
-        ("python:.", 1),
-        ("python:service", 2),
+        ("python:.", 1),  # urllib3
+        ("python:legacy", 0),
+        ("python:pdm_app", 0),
+        ("python:poetry_app", 1),  # anyio
+        ("python:service", 2),  # starlette, pydantic
+        ("python:uv_app", 1),  # markdown-it-py
     ]
 
 
@@ -312,12 +322,26 @@ def test_python_full_downloads_follow_includes(python_full) -> None:
     _, fake = python_full
     assert sorted(fake.downloaded) == [
         "constraints.txt",
+        "legacy/setup.cfg",
+        "legacy/setup.py",
+        "pdm_app/pyproject.toml",
+        "poetry_app/poetry.lock",
+        "poetry_app/pyproject.toml",
         "requirements-dev.txt",
         "requirements.txt",
         "requirements/base.in",
         "service/Pipfile",
         "service/Pipfile.lock",
+        "uv_app/pyproject.toml",
+        "uv_app/uv.lock",
     ]
+
+
+def test_python_full_pdm_section_is_found_but_not_analyzed(python_full) -> None:
+    """The PDM dev-dependencies section joins discovery's 'found but not analyzed' list."""
+    result, _ = python_full
+    assert [item.path for item in result.discovery.not_analyzed] == ["pdm_app/pyproject.toml"]
+    assert any("found but not analyzed" in text for text in result.limitations)
 
 
 def test_python_full_issues_and_links(python_full) -> None:

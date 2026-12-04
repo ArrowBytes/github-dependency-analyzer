@@ -1,0 +1,28 @@
+# Fixture: PEP 621 + PEP 735 + build-system + uv, as in spec 5.5
+[build-system]
+requires = ["hatchling>=1.25", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "demo-app"
+version = "1.0.0"
+dependencies = [
+    "requests[socks]>=2.31,<3",
+    "click==8.1.7",
+    'tomli>=2.0; python_version < "3.11"',
+    "mylib @ git+https://github.com/acme/mylib.git@main",
+    "not a requirement!!",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.5"]
+test = ["pytest>=8", "pytest-cov"]
+socks = ["pysocks"]
+
+[dependency-groups]
+lint = ["mypy>=1.10"]
+test = ["hypothesis", {include-group = "lint"}]
+release = ["twine"]
+
+[tool.uv]
+dev-dependencies = ["ipython"]

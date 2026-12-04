@@ -1,0 +1,15 @@
+# Fixture: poetry.lock for poetry_app (anyio is a dependency of httpx: transitive)
+[[package]]
+name = "anyio"
+version = "4.6.0"
+groups = ["main"]
+
+[[package]]
+name = "httpx"
+version = "0.27.2"
+groups = ["main"]
+
+[[package]]
+name = "pytest"
+version = "8.3.3"
+groups = ["dev"]

@@ -1,0 +1,28 @@
+# Fixture: Poetry pyproject.toml with every table form from spec 5.5
+[tool.poetry]
+name = "poetry-demo"
+version = "0.1.0"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+requests = "^2.31"
+flask = {version = "~3.0", extras = ["async"]}
+uvicorn = {version = ">=0.30", optional = true}
+mylib = {git = "https://github.com/acme/mylib.git", rev = "0123456789abcdef0123456789abcdef01234567"}
+devkit = {git = "https://github.com/acme/devkit.git", branch = "main"}
+shared = {path = "../shared", develop = true}
+poetry-demo = {path = "."}
+numpy = [
+    {version = "^1.26", python = ">=3.9"},
+    {version = "^1.24", python = "<3.9"},
+]
+weird = "1.0 || 2.0"
+
+[tool.poetry.dev-dependencies]
+black = "24.4.2"
+
+[tool.poetry.group.test.dependencies]
+pytest = "^8.0"
+
+[tool.poetry.group.typing.dependencies]
+mypy = "*"

@@ -59,8 +59,12 @@ def codes(issues: list[Issue]) -> list[str]:
         ("api/requirements/dev.txt", "requirements"),
         ("Pipfile", "pipfile"),
         ("svc/Pipfile.lock", "pipfile-lock"),
-        ("pyproject.toml", None),  # M4b
-        ("poetry.lock", None),  # M4b
+        ("pyproject.toml", "pyproject"),
+        ("poetry.lock", "poetry-lock"),
+        ("uv.lock", "uv-lock"),
+        ("legacy/setup.py", "setup-py"),
+        ("setup.cfg", "setup-cfg"),
+        ("environment.yml", None),
         ("package.json", None),  # M5
     ],
 )
@@ -70,22 +74,42 @@ def test_parser_kind(path: str, kind: str | None) -> None:
 
 
 def test_each_project_file_is_parsed_with_its_parser() -> None:
-    """requirements, Pipfile and Pipfile.lock of every Python project; Node files untouched."""
+    """Every Python manifest and lockfile goes to its parser; Node files are left alone."""
     parsed, fake = run(
         {
             "requirements.txt": "flask\n",
+            "pyproject.toml": '[project]\ndependencies = ["click"]\n',
             "svc/Pipfile": '[packages]\nfastapi = "*"\n',
             "svc/Pipfile.lock": '{"default": {"fastapi": {"version": "==0.115.0"}}}',
+            "old/setup.py": "setup(install_requires=['six'])\n",
+            "old/setup.cfg": "[options]\ntests_require = nose\n",
             "web/package.json": "{}",
-            "pyproject.toml": "[project]\n",
         }
     )
     assert names(parsed.evidence) == [
+        ("nose", "old/setup.cfg", "test"),
+        ("six", "old/setup.py", "runtime"),
+        ("click", "pyproject.toml", "runtime"),
         ("flask", "requirements.txt", "runtime"),
         ("fastapi", "svc/Pipfile", "runtime"),
         ("fastapi", "svc/Pipfile.lock", "runtime"),
     ]
-    assert fake.rounds == [["requirements.txt", "svc/Pipfile", "svc/Pipfile.lock"]]
+    assert fake.rounds == [
+        [
+            "old/setup.cfg",
+            "old/setup.py",
+            "pyproject.toml",
+            "requirements.txt",
+            "svc/Pipfile",
+            "svc/Pipfile.lock",
+        ]
+    ]
+
+
+def test_pdm_sections_are_collected_as_not_analyzed() -> None:
+    """A pyproject.toml with [tool.pdm.dev-dependencies] adds a 'found but not analyzed' entry."""
+    parsed, _ = run({"pyproject.toml": '[tool.pdm.dev-dependencies]\ntest = ["pytest"]\n'})
+    assert [item.path for item in parsed.not_analyzed] == ["pyproject.toml"]
 
 
 def test_included_file_is_parsed_once_with_the_includers_project_and_scope() -> None:

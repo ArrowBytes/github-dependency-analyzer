@@ -1,0 +1,77 @@
+# Fixture: poetry.lock (new format with groups, plus one old-style 'category' entry)
+[[package]]
+name = "flask"
+version = "3.0.3"
+description = "A simple framework for building complex web applications."
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+
+[package.dependencies]
+werkzeug = ">=3.0.0"
+
+[[package]]
+name = "werkzeug"
+version = "3.0.4"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+
+[[package]]
+name = "pytest"
+version = "8.3.3"
+optional = false
+python-versions = ">=3.8"
+groups = ["test"]
+
+[[package]]
+name = "black"
+version = "24.4.2"
+category = "dev"
+optional = false
+python-versions = ">=3.8"
+
+[[package]]
+name = "numpy"
+version = "1.26.4"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+markers = "python_version >= \"3.9\""
+
+[[package]]
+name = "numpy"
+version = "1.24.4"
+optional = false
+python-versions = ">=3.8"
+groups = ["main"]
+markers = "python_version < \"3.9\""
+
+[[package]]
+name = "mylib"
+version = "0.4.0"
+optional = false
+python-versions = "*"
+groups = ["main"]
+
+[package.source]
+type = "git"
+url = "https://github.com/acme/mylib.git"
+reference = "HEAD"
+resolved_reference = "0123456789abcdef0123456789abcdef01234567"
+
+[[package]]
+name = "shared"
+version = "0.1.0"
+optional = false
+python-versions = "*"
+groups = ["main"]
+
+[package.source]
+type = "directory"
+url = "../shared"
+
+[metadata]
+lock-version = "2.1"
+python-versions = "^3.11"
+content-hash = "fixture"

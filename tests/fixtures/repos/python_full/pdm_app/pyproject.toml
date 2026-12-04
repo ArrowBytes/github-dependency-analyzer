@@ -1,0 +1,7 @@
+# Fixture: a PDM sub-project ([tool.pdm.dev-dependencies] is found but not analyzed)
+[project]
+name = "pdm-app"
+dependencies = ["httpx>=0.27"]
+
+[tool.pdm.dev-dependencies]
+test = ["pytest"]

@@ -1,0 +1,7 @@
+# Fixture: dependencies are computed by setuptools from another file
+[project]
+name = "dynamic-demo"
+dynamic = ["version", "dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.in"]}

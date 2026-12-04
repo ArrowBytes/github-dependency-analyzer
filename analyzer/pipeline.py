@@ -17,9 +17,8 @@ from analyzer.reconcile import reconcile, transitive_counts
 from analyzer.url_parser import RepoRef, parse_github_url
 
 SCOPE_LIMITATIONS = [
-    "Only requirements*.txt, Pipfile and Pipfile.lock are read so far; pyproject.toml, setup.py, "
-    "setup.cfg, poetry.lock, uv.lock, package.json, Node lockfiles and Docker files are found "
-    "but not parsed yet.",
+    "Only Python dependency files are read so far; package.json, Node lockfiles and Docker files "
+    "are found but not parsed yet.",
     "Source-code imports are not analyzed yet, so no dependency can be confirmed as used.",
 ]
 NO_TOKEN_LIMITATION = (
@@ -53,6 +52,9 @@ def analyze(
         lambda entries: client.download_files(owner, repo, sha, entries, max_bytes),
     )
     add_line_links(snapshot, parsed.evidence)
+    discovery.not_analyzed = sorted(
+        discovery.not_analyzed + parsed.not_analyzed, key=lambda item: item.path
+    )
     count_transitive(projects, parsed.evidence)
     missed = sorted(config_files.missed + parsed.missed)
     return AnalysisResult(

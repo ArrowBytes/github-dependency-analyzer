@@ -1,0 +1,22 @@
+# Fixture: uv.lock for uv_app (the project itself is skipped; markdown-it-py is transitive)
+version = 1
+
+[[package]]
+name = "uv-app"
+version = "0.1.0"
+source = { editable = "." }
+
+[[package]]
+name = "rich"
+version = "13.9.2"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "markdown-it-py"
+version = "3.0.0"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "ruff"
+version = "0.6.9"
+source = { registry = "https://pypi.org/simple" }

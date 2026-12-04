@@ -3,9 +3,10 @@
 import re
 from dataclasses import dataclass, field
 
+from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
-from analyzer.models import Issue
+from analyzer.models import Evidence, Issue, Project
 
 TEST_WORD = "test"  # matches test, tests, testing
 DEV_WORDS = frozenset({"dev", "develop", "development", "lint", "linting", "doc", "docs"})
@@ -14,6 +15,7 @@ ARCHIVE_SUFFIXES = (".whl", ".tar.gz", ".tar.bz2", ".tgz", ".zip")
 ARCHIVE_NAME = re.compile(r"^(.+?)-\d")  # 'python-dateutil-2.9.0.tar.gz' → 'python-dateutil'
 EGG = re.compile(r"(?:^|&)egg=([^&\[]+)")
 URL_USERINFO = re.compile(r"(://)[^/\s@]+@")  # '://user:token@'
+POETRY_PART = re.compile(r"^(\^|~=|~|==|!=|<=|>=|<|>|=)?\s*(\S+)$")
 
 
 def scope_from_name(name: str, default: str) -> str:
@@ -142,17 +144,151 @@ def find_line(text: str, key: str, section: str | None = None) -> int:
     section's line, or 1.
     """
     lines = text.splitlines()
-    start = 0
-    if section is not None:
-        for index, line in enumerate(lines):
-            if section in line:
-                start = index + 1
-                break
+    start = section_start(lines, section)
     pattern = re.compile(rf"""^\s*["']?{re.escape(key)}["']?\s*[=:]""", re.IGNORECASE)
     for index in range(start, len(lines)):
         if pattern.match(lines[index]):
             return index + 1
     return max(start, 1)
+
+
+def section_start(lines: list[str], section: str | None) -> int:
+    """Index of the line after the first line containing `section` (0 if none given/found)."""
+    if section is not None:
+        for index, line in enumerate(lines):
+            if section in line:
+                return index + 1
+    return 0
+
+
+def find_entry_line(text: str, needle: str, header: str, key: str) -> int:
+    """Best-effort line of a list entry: search for `needle` from `key`'s line under `header`.
+
+    Used for entries such as `"requests>=2.31",` in TOML or setup.cfg lists, which have no key
+    of their own. Falls back to the key's line.
+    """
+    lines = text.splitlines()
+    key_line = find_line(text, key, header)
+    for index in range(max(key_line - 1, section_start(lines, header)), len(lines)):
+        if needle in lines[index]:
+            return index + 1
+    return key_line
+
+
+def requirement_evidence(
+    text: str,
+    path: str,
+    line: int,
+    line_text: str,
+    project: Project,
+    scope: str,
+    source_type: str,
+) -> tuple[Evidence | None, Issue | None]:
+    """A PEP 508 string such as 'requests[socks]>=2.0' → one declared Evidence (or an Issue)."""
+    try:
+        requirement = Requirement(text)
+    except InvalidRequirement as error:
+        return None, malformed_requirement_issue(path, line, text, error)
+    info = describe_url(requirement.url) if requirement.url else UrlInfo()
+    return Evidence(
+        kind="declared",
+        raw_name=requirement.name,
+        version_spec=str(requirement.specifier),
+        file_path=path,
+        line=line,
+        line_text=redact(line_text),
+        project_id=project.id,
+        scope=scope,
+        source_type=source_type,
+        tags=list(info.tags),
+        extras=sorted(requirement.extras),
+        marker=str(requirement.marker) if requirement.marker else "",
+        location=info.location,
+        ref=info.ref,
+    ), None
+
+
+def poetry_spec(value: str) -> str | None:
+    """Turn a Poetry version constraint into a PEP 440 specifier (owner decision 3).
+
+    '*' → ''; '^1.2.3' → '>=1.2.3,<2.0.0'; '^0.2' → '>=0.2,<0.3'; '~1.2' → '>=1.2,<1.3';
+    '1.2.3' → '==1.2.3'; '>=1, <2' stays a range. Returns None when it can't be converted
+    (e.g. '||', which PEP 440 cannot express).
+    """
+    value = value.strip()
+    if value in ("", "*"):
+        return ""
+    if "||" in value:
+        return None
+    parts: list[str] = []
+    for part in value.split(","):
+        match = POETRY_PART.match(part.strip())
+        if match is None:
+            return None
+        operator, version = match.group(1) or "", match.group(2)
+        if operator == "^":
+            parts.extend(caret_range(version))
+        elif operator == "~":
+            parts.extend(tilde_range(version))
+        else:
+            parts.append(f"{'==' if operator in ('', '=') else operator}{version}")
+    try:
+        return str(SpecifierSet(",".join(parts)))
+    except InvalidSpecifier:
+        return None
+
+
+def caret_range(version: str) -> list[str]:
+    """'^1.2.3' → ['>=1.2.3', '<2.0.0']: allow changes that don't touch the first non-zero part."""
+    numbers = version_numbers(version)
+    if numbers is None:
+        return [f"^{version}"]  # left invalid on purpose: SpecifierSet rejects it
+    position = next((i for i, number in enumerate(numbers) if number != 0), len(numbers) - 1)
+    return [f">={version}", f"<{bump(numbers, position)}"]
+
+
+def tilde_range(version: str) -> list[str]:
+    """'~1.2.3' → ['>=1.2.3', '<1.3.0']; '~1' → ['>=1', '<2']."""
+    numbers = version_numbers(version)
+    if numbers is None:
+        return [f"~{version}"]
+    return [f">={version}", f"<{bump(numbers, min(1, len(numbers) - 1))}"]
+
+
+def version_numbers(version: str) -> list[int] | None:
+    """'1.2.3' → [1, 2, 3]; None if it is not plain dotted numbers."""
+    pieces = version.split(".")
+    if not all(piece.isdigit() for piece in pieces):
+        return None
+    return [int(piece) for piece in pieces]
+
+
+def bump(numbers: list[int], position: int) -> str:
+    """Add 1 at position and zero everything after it: ([1, 2, 3], 1) → '1.3.0'."""
+    bumped = numbers[:position] + [numbers[position] + 1] + [0] * (len(numbers) - position - 1)
+    return ".".join(str(number) for number in bumped)
+
+
+def malformed_entry_issue(path: str, name: str, problem: str, hint: str) -> Issue:
+    """Issue for one table entry (Pipfile, Poetry) that can't be read."""
+    return Issue(
+        code="MALFORMED_ENTRY",
+        severity="warning",
+        file=path,
+        message=f"Entry '{name}' could not be read: {problem}.",
+        hint=hint,
+    )
+
+
+def malformed_requirement_issue(path: str, line: int, text: str, error: Exception) -> Issue:
+    """Issue for one requirement string that is not valid PEP 508."""
+    return Issue(
+        code="MALFORMED_LINE",
+        severity="warning",
+        file=path,
+        message=f"Line {line}: could not read '{text}' ({error}).",
+        hint="Each entry should look like 'package', 'package==1.2' or 'package>=1.0,<2'.",
+    )
 
 
 def malformed_file_issue(path: str, detail: str) -> Issue:

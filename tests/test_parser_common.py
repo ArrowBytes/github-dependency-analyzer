@@ -4,9 +4,11 @@ import pytest
 
 from analyzer.parsers.common import (
     describe_url,
+    find_entry_line,
     find_line,
     git_info,
     name_from_path,
+    poetry_spec,
     redact,
     scope_from_name,
     spec_from_text,
@@ -131,3 +133,41 @@ def test_find_line_searches_inside_a_section() -> None:
     assert find_line(text, "flask", "[b]") == 4
     assert find_line(text, "missing", "[b]") == 3  # falls back to the section line
     assert find_line(text, "missing") == 1
+
+
+@pytest.mark.parametrize(
+    ("text", "spec"),
+    [
+        ("*", ""),
+        ("^1.2.3", "<2.0.0,>=1.2.3"),
+        ("^1.2", "<2.0,>=1.2"),
+        ("^0.2.3", "<0.3.0,>=0.2.3"),
+        ("^0.0.3", "<0.0.4,>=0.0.3"),
+        ("^0", "<1,>=0"),
+        ("~1.2.3", "<1.3.0,>=1.2.3"),
+        ("~1", "<2,>=1"),
+        ("1.2.3", "==1.2.3"),
+        ("=1.0", "==1.0"),
+        ("1.2.*", "==1.2.*"),
+        (">=1, <2", "<2,>=1"),
+        (">= 2.0", ">=2.0"),
+        ("~=1.4", "~=1.4"),
+        ("!=1.5", "!=1.5"),
+        ("1.0 || 2.0", None),
+        ("^1.2a1", None),
+        ("~1.x", None),
+        (">=", None),
+        (">=1,", None),
+    ],
+)
+def test_poetry_spec(text: str, spec: str | None) -> None:
+    """Poetry constraints become PEP 440 ranges (owner decision 3); '||' can't be expressed."""
+    assert poetry_spec(text) == spec
+
+
+def test_find_entry_line_starts_at_the_key() -> None:
+    """The same entry under two keys of one section is found under the right key."""
+    text = '[deps]\ndev = ["pytest"]\ntest = [\n    "pytest",\n]\n'
+    assert find_entry_line(text, "pytest", "[deps]", "dev") == 2
+    assert find_entry_line(text, "pytest", "[deps]", "test") == 4
+    assert find_entry_line(text, "missing", "[deps]", "test") == 3
