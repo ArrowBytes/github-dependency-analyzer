@@ -1,0 +1,30 @@
+# Default analysis settings. Loaded on every run unless ANALYZER_CONFIG in .env names another file.
+# Precedence: built-in defaults < this file < options sent with a request.
+# Note: most options only take effect from the milestone that uses them (see docs/PROGRESS.md).
+
+include_dev: true          # include development dependencies (dev-requirements, devDependencies, ...)
+include_tests: true        # scan test files too; their imports are tagged "test"
+analyze_imports: true      # read source code for import/require lines
+ecosystem: auto            # auto | python | node
+output: both               # both | json | report
+
+max_source_files: 500      # 1-5000 source files scanned per run
+max_file_size_mb: 1        # source files bigger than this are skipped (0.001-20)
+max_manifest_size_mb: 20   # manifests/lockfiles bigger than this are skipped (0.001-100)
+
+subfolder: ""              # only analyze this folder, e.g. "backend" ("" = whole repository)
+
+ignored_dirs:              # folders never analyzed
+  - node_modules
+  - .git
+  - venv
+  - .venv
+  - env
+  - dist
+  - build
+  - __pycache__
+  - site-packages
+  - vendor
+  - .tox
+  - .next
+  - coverage

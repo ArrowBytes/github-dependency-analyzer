@@ -3,6 +3,8 @@ body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 1100px; }
 input, button { font-size: 1rem; padding: 0.3rem 0.5rem; }
 .error-text { color: #b00020; margin-top: 0.3rem; }
 .error-box { border: 1px solid #b00020; background: #fdecee; padding: 0.8rem; margin: 1rem 0; }
+.warning-box { border: 1px solid #b38600; background: #fff8e1; padding: 0.8rem; margin: 1rem 0; }
+.error-box p, .warning-box p { margin: 0.3rem 0; }
 .stamp { background: #eef3fb; padding: 0.6rem; font-family: ui-monospace, monospace; }
 table { border-collapse: collapse; width: 100%; }
 th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }

@@ -5,21 +5,26 @@ from pathlib import Path
 import pytest
 from fake_github import FAKE_SHA, FIXTURE_REPOS, FakeGitHubClient
 
-from analyzer.errors import InvalidURL, RepoNotFoundOrPrivate
-from analyzer.pipeline import analyze
+from analyzer.config import AnalysisConfig
+from analyzer.errors import EmptyRepo, InvalidURL, RateLimit, RepoNotFoundOrPrivate
+from analyzer.pipeline import NO_TOKEN_LIMITATION, TRUNCATED_LIMITATION, analyze
 
 URL = "https://github.com/octo/demo"
+BASIC_REPO = FIXTURE_REPOS / "python_basic"
 
 
 @pytest.fixture
 def fake() -> FakeGitHubClient:
     """A fake GitHub serving the python_basic mini-repo as octo/demo."""
-    return FakeGitHubClient(FIXTURE_REPOS / "python_basic")
+    return FakeGitHubClient(BASIC_REPO)
+
+
+# --- the happy path --------------------------------------------------------------------------
 
 
 def test_snapshot_pins_the_commit(fake: FakeGitHubClient) -> None:
     """The snapshot records the default branch and the exact commit SHA."""
-    snapshot = analyze(URL, fake).snapshot
+    snapshot = analyze(URL, client=fake).snapshot
     assert (snapshot.owner, snapshot.repo, snapshot.branch) == ("octo", "demo", "main")
     assert snapshot.sha == FAKE_SHA
     assert snapshot.stamp().startswith(
@@ -29,7 +34,7 @@ def test_snapshot_pins_the_commit(fake: FakeGitHubClient) -> None:
 
 def test_root_requirements_become_dependencies(fake: FakeGitHubClient) -> None:
     """Every valid line of the root requirements.txt becomes a normalized dependency."""
-    result = analyze(URL, fake)
+    result = analyze(URL, client=fake)
     summary = [(d.name, d.version_certainty) for d in result.dependencies]
     assert summary == [
         ("flask", "exact"),
@@ -38,11 +43,12 @@ def test_root_requirements_become_dependencies(fake: FakeGitHubClient) -> None:
         ("requests", "constrained"),
     ]
     assert [p.id for p in result.projects] == ["python:."]
+    assert result.incomplete is False
 
 
 def test_evidence_links_point_to_the_exact_line_at_the_sha(fake: FakeGitHubClient) -> None:
     """Each evidence item links to its line in GitHub at the pinned commit."""
-    flask = analyze(URL, fake).dependencies[0]
+    flask = analyze(URL, client=fake).dependencies[0]
     assert flask.evidence[0].file_url == (
         f"https://github.com/octo/demo/blob/{FAKE_SHA}/requirements.txt#L2"
     )
@@ -50,54 +56,121 @@ def test_evidence_links_point_to_the_exact_line_at_the_sha(fake: FakeGitHubClien
 
 def test_bad_lines_are_issues_not_errors(fake: FakeGitHubClient) -> None:
     """The '-r' line and the invalid line are reported as issues; the run still succeeds."""
-    codes = [issue.code for issue in analyze(URL, fake).issues]
+    codes = [issue.code for issue in analyze(URL, client=fake).issues]
     assert codes == ["UNSUPPORTED_LINE", "MALFORMED_LINE"]
 
 
 def test_only_the_needed_file_is_downloaded(fake: FakeGitHubClient) -> None:
     """Remote-only rule: just requirements.txt is fetched, nothing else in the repo."""
-    analyze(URL, fake)
+    analyze(URL, client=fake)
     assert fake.downloaded == ["requirements.txt"]
+
+
+def test_calls_happen_in_order_starting_with_preflight(fake: FakeGitHubClient) -> None:
+    """Pre-flight first, then repo → commit → tree; 3 counted API calls."""
+    result = analyze(URL, client=fake)
+    assert fake.calls == ["rate_limit", "repo", "commit", "tree"]
+    assert result.api_usage.calls_used == 3
+
+
+def test_config_used_is_part_of_the_result(fake: FakeGitHubClient) -> None:
+    """The settings of the run are stored with the result."""
+    settings = AnalysisConfig(ecosystem="python")
+    assert analyze(URL, settings, fake).config == settings
 
 
 def test_ref_in_url_is_used_instead_of_default_branch(fake: FakeGitHubClient) -> None:
     """A /tree/<ref> URL analyzes that ref."""
-    snapshot = analyze("https://github.com/octo/demo/tree/release-1", fake).snapshot
+    snapshot = analyze("https://github.com/octo/demo/tree/release-1", client=fake).snapshot
     assert fake.requested_refs == ["release-1"]
     assert snapshot.branch == "release-1"
+
+
+# --- non-fatal problems: the run continues ---------------------------------------------------
 
 
 def test_repo_without_requirements_gives_info_issue(tmp_path: Path) -> None:
     """No root requirements.txt → empty inventory plus an explanatory issue, not an error."""
     (tmp_path / "pyproject.toml").write_text("[project]\nname = 'x'\n")
-    result = analyze(URL, FakeGitHubClient(tmp_path))
+    result = analyze(URL, client=FakeGitHubClient(tmp_path))
     assert result.dependencies == []
     assert [issue.code for issue in result.issues] == ["NO_ROOT_REQUIREMENTS"]
 
 
 def test_non_utf8_requirements_is_an_issue(tmp_path: Path) -> None:
-    """A requirements.txt that is not UTF-8 text is skipped with an issue."""
+    """A requirements.txt that is not UTF-8 text is skipped with an issue (not incomplete)."""
     (tmp_path / "requirements.txt").write_bytes(b"\xff\xfe\x00bad")
-    result = analyze(URL, FakeGitHubClient(tmp_path))
+    result = analyze(URL, client=FakeGitHubClient(tmp_path))
     assert result.dependencies == []
-    assert result.issues[0].code == "FILE_UNREADABLE"
+    assert [issue.code for issue in result.issues] == ["NOT_TEXT"]
+    assert result.incomplete is False
+
+
+def test_oversized_manifest_is_skipped_before_download(tmp_path: Path) -> None:
+    """A manifest over the size cap is never downloaded and is reported."""
+    (tmp_path / "requirements.txt").write_text("flask\n" * 300)  # 1,800 bytes
+    fake = FakeGitHubClient(tmp_path)
+    result = analyze(URL, AnalysisConfig(max_manifest_size_mb=0.001), fake)  # 1,048 bytes
+    assert fake.downloaded == []
+    assert [issue.code for issue in result.issues] == ["FILE_TOO_LARGE"]
+
+
+def test_failed_download_marks_the_run_incomplete() -> None:
+    """A file that can't be downloaded after retries → partial result, marked INCOMPLETE."""
+    fake = FakeGitHubClient(BASIC_REPO, failing_files=("requirements.txt",))
+    result = analyze(URL, client=fake)
+    assert result.incomplete is True
+    assert result.missed_files == ["requirements.txt"]
+    assert any(text.startswith("INCOMPLETE") for text in result.limitations)
+    assert [issue.code for issue in result.issues] == ["DOWNLOAD_FAILED"]
+
+
+def test_truncated_tree_continues_with_a_limitation() -> None:
+    """A truncated file list is analyzed anyway, with a limitation and an issue."""
+    result = analyze(URL, client=FakeGitHubClient(BASIC_REPO, truncated=True))
+    assert TRUNCATED_LIMITATION in result.limitations
+    assert result.issues[0].code == "TREE_TRUNCATED"
+    assert result.dependencies
+
+
+def test_missing_token_adds_a_limitation() -> None:
+    """Without a token the run still works but warns about the 60-calls-per-hour limit."""
+    result = analyze(URL, client=FakeGitHubClient(BASIC_REPO, has_token=False))
+    assert NO_TOKEN_LIMITATION in result.limitations
+    assert result.api_usage.has_token is False
+
+
+# --- fatal problems: the run stops -----------------------------------------------------------
 
 
 def test_invalid_url_is_rejected_before_any_github_call(fake: FakeGitHubClient) -> None:
     """A bad URL fails fast with InvalidURL and GitHub is never asked."""
     with pytest.raises(InvalidURL):
-        analyze("https://gitlab.com/octo/demo", fake)
-    assert fake.requested_refs == []
+        analyze("https://gitlab.com/octo/demo", client=fake)
+    assert fake.calls == []
+
+
+def test_preflight_stops_before_any_real_work() -> None:
+    """With too few API calls left, the run stops after the free pre-flight check."""
+    fake = FakeGitHubClient(BASIC_REPO, calls_left=2)
+    with pytest.raises(RateLimit, match="Stopped before starting"):
+        analyze(URL, client=fake)
+    assert fake.calls == ["rate_limit"]
 
 
 def test_unknown_repo_raises_not_found(fake: FakeGitHubClient) -> None:
     """A repo GitHub doesn't know raises RepoNotFoundOrPrivate."""
     with pytest.raises(RepoNotFoundOrPrivate):
-        analyze("https://github.com/octo/missing", fake)
+        analyze("https://github.com/octo/missing", client=fake)
 
 
 def test_private_repo_raises_not_found_or_private() -> None:
     """A private repo is refused."""
-    fake = FakeGitHubClient(FIXTURE_REPOS / "python_basic", private=True)
     with pytest.raises(RepoNotFoundOrPrivate, match="private"):
-        analyze(URL, fake)
+        analyze(URL, client=FakeGitHubClient(BASIC_REPO, private=True))
+
+
+def test_empty_repo_raises_empty_repo() -> None:
+    """A repo with no commits raises EmptyRepo."""
+    with pytest.raises(EmptyRepo):
+        analyze(URL, client=FakeGitHubClient(BASIC_REPO, empty=True))
