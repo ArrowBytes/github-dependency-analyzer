@@ -1,0 +1,12 @@
+{
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "dependencies": "should be an object"
+    },
+    "node_modules/fine": {
+      "version": "1.0.0"
+    },
+    "node_modules/odd": "not an object"
+  }
+}

@@ -17,8 +17,7 @@ from analyzer.reconcile import reconcile, transitive_counts
 from analyzer.url_parser import RepoRef, parse_github_url
 
 SCOPE_LIMITATIONS = [
-    "Only Python dependency files are read so far; package.json, Node lockfiles and Docker files "
-    "are found but not parsed yet.",
+    "Docker and Compose files are found but not parsed yet.",
     "Source-code imports are not analyzed yet, so no dependency can be confirmed as used.",
 ]
 NO_TOKEN_LIMITATION = (
@@ -44,12 +43,14 @@ def analyze(
     tree = client.get_tree(snapshot.owner, snapshot.repo, snapshot.sha)
     owner, repo, sha = snapshot.owner, snapshot.repo, snapshot.sha
     max_bytes = config.max_manifest_bytes
-    config_files = client.download_files(owner, repo, sha, workspace_files(tree, config), max_bytes)
+    config_entries = workspace_files(tree, config)
+    config_files = client.download_files(owner, repo, sha, config_entries, max_bytes)
     projects, discovery, discovery_issues = discover(tree, config, config_files.texts)
     parsed = parse_dependency_files(
         projects,
         tree,
         lambda entries: client.download_files(owner, repo, sha, entries, max_bytes),
+        prefetched={entry.path: config_files.texts.get(entry.path) for entry in config_entries},
     )
     add_line_links(snapshot, parsed.evidence)
     discovery.not_analyzed = sorted(

@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "ok": "^1.0.0",
+    "number": 5,
+    "nonsense": "^^1 !!"
+  },
+  "devDependencies": ["not", "an", "object"],
+  "scripts": {
+    "start": ["not", "text"]
+  }
+}

@@ -1,7 +1,9 @@
 """Helpers shared by the dependency-file parsers: scopes, URLs, versions, line search, issues."""
 
+import json
 import re
 from dataclasses import dataclass, field
+from typing import Any
 
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
@@ -300,3 +302,14 @@ def malformed_file_issue(path: str, detail: str) -> Issue:
         message=f"{path} could not be read: {detail}",
         hint="Fix the file's syntax; the rest of the analysis continues without it.",
     )
+
+
+def read_json_object(path: str, text: str) -> tuple[dict[str, Any], Issue | None]:
+    """Parse a JSON file whose top level must be an object; ({}, MALFORMED_FILE issue) if not."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as error:
+        return {}, malformed_file_issue(path, str(error))
+    if not isinstance(data, dict):
+        return {}, malformed_file_issue(path, "expected a JSON object at the top")
+    return data, None

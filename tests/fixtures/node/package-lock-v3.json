@@ -1,0 +1,62 @@
+{
+  "name": "lock-app",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "lock-app",
+      "workspaces": [
+        "packages/*"
+      ],
+      "dependencies": {
+        "forked": "github:someone/forked#0123456789abcdef0123456789abcdef01234567",
+        "my-dayjs": "npm:dayjs@^1.11.0",
+        "react": "^18.2.0"
+      },
+      "devDependencies": {
+        "jest": "^29.7.0"
+      }
+    },
+    "node_modules/forked": {
+      "version": "1.0.0",
+      "resolved": "git+ssh://git@github.com/someone/forked.git#0123456789abcdef0123456789abcdef01234567"
+    },
+    "node_modules/jest": {
+      "version": "29.7.0",
+      "dev": true
+    },
+    "node_modules/jest/node_modules/semver": {
+      "version": "6.3.1",
+      "dev": true
+    },
+    "node_modules/lodash": {
+      "version": "4.17.21"
+    },
+    "node_modules/loose-envify": {
+      "version": "1.4.0"
+    },
+    "node_modules/my-dayjs": {
+      "name": "dayjs",
+      "version": "1.11.13"
+    },
+    "node_modules/react": {
+      "version": "18.3.1"
+    },
+    "node_modules/web": {
+      "resolved": "packages/web",
+      "link": true
+    },
+    "packages/web": {
+      "name": "web",
+      "version": "0.1.0",
+      "dependencies": {
+        "lodash": "^3.10.0",
+        "react": "^18.0.0"
+      }
+    },
+    "packages/web/node_modules/lodash": {
+      "version": "3.10.1"
+    }
+  }
+}

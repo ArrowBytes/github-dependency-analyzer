@@ -1,0 +1,39 @@
+{
+  "name": "old-app",
+  "version": "1.0.0",
+  "lockfileVersion": 1,
+  "requires": true,
+  "dependencies": {
+    "accepts": {
+      "version": "1.3.8",
+      "requires": {
+        "mime-types": "~2.1.34"
+      },
+      "dependencies": {
+        "mime-types": {
+          "version": "2.1.30"
+        }
+      }
+    },
+    "express": {
+      "version": "4.19.2"
+    },
+    "forked": {
+      "version": "github:someone/forked#0123456789abcdef0123456789abcdef01234567"
+    },
+    "local-lib": {
+      "version": "file:../local-lib"
+    },
+    "mime-types": {
+      "version": "2.1.35",
+      "dev": true
+    },
+    "my-dayjs": {
+      "version": "npm:dayjs@1.11.13"
+    },
+    "nodemon": {
+      "version": "3.1.0",
+      "dev": true
+    }
+  }
+}

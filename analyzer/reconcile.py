@@ -3,19 +3,24 @@
 Still basic (the full decision table of spec 5.10 arrives in M9):
 - only names a project declares directly become dependencies; names seen only in lockfiles or
   constraints files are dependencies of dependencies and are just counted (transitive_counts);
-- no imports are scanned yet, so every status is 'Unable to determine'.
+- names are compared per ecosystem: Python names by PEP 503, npm names in lowercase;
+- no imports are scanned yet. A Node package whose command is run by a package.json script is
+  'Declared and observed' (status rule 2, owner decision); every other status is
+  'Unable to determine'.
 """
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
 from analyzer.models import Dependency, Evidence
-from analyzer.normalize import normalize_python_name
+from analyzer.normalize import normalize_name
+from analyzer.parsers.npm_spec import exact_version
 
 STATUS_UNABLE = "Unable to determine"
+STATUS_DECLARED_OBSERVED = "Declared and observed"
 NOTE_NO_IMPORTS = (
     "Source-code imports are not analyzed yet, so it is unknown whether this dependency is used."
 )
-UNKNOWN_VERSION_TAGS = frozenset({"env-var", "local", "url"})
+UNKNOWN_VERSION_TAGS = frozenset({"env-var", "local", "url", "catalog"})
 
 
 def is_declaration(item: Evidence) -> bool:
@@ -23,11 +28,20 @@ def is_declaration(item: Evidence) -> bool:
     return item.kind == "declared" and "constraint" not in item.tags
 
 
+def ecosystem_of(project_id: str) -> str:
+    """'python' or 'node', from a project id such as 'node:packages/web'."""
+    return project_id.split(":", 1)[0]
+
+
 def group_evidence(evidence: list[Evidence]) -> dict[tuple[str, str], list[Evidence]]:
-    """Group evidence by (project, normalized name), keeping file order inside each group."""
+    """Group evidence by (project, normalized name), keeping file order inside each group.
+
+    The project id starts with the ecosystem, so this is also the spec's merge key
+    (project, ecosystem, name).
+    """
     groups: dict[tuple[str, str], list[Evidence]] = {}
     for item in evidence:
-        key = (item.project_id, normalize_python_name(item.raw_name))
+        key = (item.project_id, normalize_name(item.raw_name, ecosystem_of(item.project_id)))
         groups.setdefault(key, []).append(item)
     return groups
 
@@ -43,9 +57,15 @@ def reconcile(evidence: list[Evidence]) -> list[Dependency]:
 
 
 def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
-    """Per project: how many names appear only in lockfiles/constraints (not declared directly)."""
+    """Per project: how many names appear only in lockfiles/constraints (not declared directly).
+
+    Links to the repo's own workspace packages are not dependencies of dependencies, so they
+    are not counted.
+    """
     counts: dict[str, int] = {}
     for (project_id, _), items in group_evidence(evidence).items():
+        if all("workspace" in item.tags for item in items):
+            continue
         if not any(is_declaration(item) for item in items):
             counts[project_id] = counts.get(project_id, 0) + 1
     return counts
@@ -53,35 +73,44 @@ def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
 
 def build_dependency(project_id: str, name: str, items: list[Evidence]) -> Dependency:
     """Turn all the evidence for one package in one project into a Dependency."""
+    ecosystem = ecosystem_of(project_id)
     declarations = [item for item in items if is_declaration(item)]
-    certainty, source, resolved = version_certainty(items)
+    scripts = sorted({item.location for item in items if item.kind == "referenced"})
+    certainty, source, resolved = version_certainty(items, ecosystem)
     return Dependency(
         name=name,
-        ecosystem="python",
+        ecosystem=ecosystem,
         project_id=project_id,
         scopes=sorted({item.scope for item in declarations}),
-        status=STATUS_UNABLE,
-        observed=False,
+        status=STATUS_DECLARED_OBSERVED if scripts else STATUS_UNABLE,
+        observed=bool(scripts),
         version_certainty=certainty,
         version_source=source,
         resolved_version=resolved,
         declared_specs=sorted({item.version_spec for item in declarations if item.version_spec}),
         evidence=items,
-        notes=[NOTE_NO_IMPORTS],
+        notes=[f"Run by package.json script(s): {', '.join(scripts)}."]
+        if scripts
+        else [NOTE_NO_IMPORTS],
     )
 
 
-def version_certainty(items: list[Evidence]) -> tuple[str, str, str | None]:
+def version_certainty(
+    items: list[Evidence], ecosystem: str = "python"
+) -> tuple[str, str, str | None]:
     """Return (certainty, version source, exact version or None); the first rule that fits wins.
 
     exact: lockfile pin > git commit > pin in a manifest > pin in a constraints file;
+    unknown (workspace package): another package of this repo, whatever range is asked for;
     constrained: any version range; unbounded: a git branch, or no version at all;
-    unknown: only versions we cannot know (environment variable, local path, plain URL).
+    unknown: only versions we cannot know (environment variable, local path, plain URL,
+    pnpm catalog).
     """
+    exact = exact_version if ecosystem == "node" else exact_pin  # '1.2.3' vs '==1.2.3'
     declarations = [item for item in items if is_declaration(item)]
     constraints = [item for item in items if "constraint" in item.tags]
     for item in items:
-        version = exact_pin(item.version_spec) if "lock-entry" in item.tags else None
+        version = exact(item.version_spec) if "lock-entry" in item.tags else None
         if version is not None:
             return "exact", "lockfile", version
     for item in declarations:
@@ -89,9 +118,11 @@ def version_certainty(items: list[Evidence]) -> tuple[str, str, str | None]:
             return "exact", "git commit", item.ref
     for group, label in ((declarations, "pinned in manifest"), (constraints, "constraints file")):
         for item in group:
-            version = exact_pin(item.version_spec)
+            version = exact(item.version_spec)
             if version is not None:
                 return "exact", label, version
+    if any("workspace" in item.tags for item in items):
+        return "unknown", "workspace package", None
     if any(item.version_spec for item in declarations):
         return "constrained", "range in manifest", None
     if any(item.version_spec for item in constraints):

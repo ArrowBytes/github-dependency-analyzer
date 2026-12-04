@@ -3,8 +3,9 @@
 import pytest
 
 from analyzer.models import Evidence
-from analyzer.normalize import normalize_python_name
+from analyzer.normalize import normalize_name, normalize_npm_name, normalize_python_name
 from analyzer.reconcile import (
+    STATUS_DECLARED_OBSERVED,
     STATUS_UNABLE,
     exact_pin,
     reconcile,
@@ -168,3 +169,130 @@ def test_lock_evidence_is_kept_but_adds_no_scope_or_spec() -> None:
     assert flask.declared_specs == [">=3"]
     assert [e.kind for e in flask.evidence] == ["declared", "resolved"]
     assert flask.resolved_version == "3.1.3"
+
+
+# --- Node (M5a) -------------------------------------------------------------------------------
+
+NODE = "node:web"
+
+
+def node_declared(name: str, spec: str = "", tags: list[str] | None = None, scope: str = "runtime"):
+    """A package.json declaration for the node:web project."""
+    return declared(name, spec, project_id=NODE, tags=tags, scope=scope)
+
+
+def node_locked(name: str, version: str, tags: list[str] | None = None) -> Evidence:
+    """A package-lock.json entry for the node:web project (plain version, no '==')."""
+    return locked(name, version, project_id=NODE, tags=tags)
+
+
+def script(name: str, script_name: str) -> Evidence:
+    """A 'referenced' clue: package.json script script_name runs name's command."""
+    return Evidence(
+        kind="referenced",
+        raw_name=name,
+        version_spec="",
+        file_path="package.json",
+        line=3,
+        line_text="",
+        project_id=NODE,
+        scope="",
+        tags=["script"],
+        location=script_name,
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "normalized"),
+    [
+        ("React", "react"),
+        ("@Babel/Core", "@babel/core"),
+        ("lodash.merge", "lodash.merge"),
+        ("my_pkg", "my_pkg"),
+    ],
+)
+def test_normalize_npm_name(raw: str, normalized: str) -> None:
+    """npm names: lowercase only; dots, underscores and @scope/ are kept."""
+    assert normalize_npm_name(raw) == normalized
+    assert normalize_name(raw, "node") == normalized
+
+
+def test_normalize_name_picks_the_ecosystem_rule() -> None:
+    """The same text normalizes differently for Python and npm."""
+    assert normalize_name("My_Pkg", "python") == "my-pkg"
+    assert normalize_name("My_Pkg", "node") == "my_pkg"
+
+
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [
+        (
+            [node_declared("react", "^18.0.0"), node_locked("react", "18.3.1")],
+            ("exact", "lockfile", "18.3.1"),
+        ),
+        ([node_declared("lodash", "4.17.21")], ("exact", "pinned in manifest", "4.17.21")),
+        ([node_declared("lodash", "^4.17.0")], ("constrained", "range in manifest", None)),
+        ([node_declared("chalk", "", ["dist-tag"])], ("unbounded", "none", None)),
+        (
+            [node_declared("x", "", ["git", "git-commit"])],
+            ("exact", "git commit", ""),
+        ),
+        ([node_declared("x", "", ["git", "git-branch"])], ("unbounded", "git branch", None)),
+        ([node_declared("ui", "", ["workspace"])], ("unknown", "workspace package", None)),
+        (
+            [node_declared("ui", "^1.0.0"), node_locked("ui", "", ["workspace"])],
+            ("unknown", "workspace package", None),
+        ),
+        ([node_declared("x", "", ["catalog"])], ("unknown", "unable to determine", None)),
+        ([node_declared("x", "", ["url"])], ("unknown", "unable to determine", None)),
+        ([node_declared("x", "", ["local"])], ("unknown", "unable to determine", None)),
+    ],
+)
+def test_node_version_certainty(items: list[Evidence], expected: tuple) -> None:
+    """Node rows of the certainty table (plain versions, not '==1.2.3')."""
+    assert version_certainty(items, "node") == expected
+
+
+def test_npm_names_are_grouped_case_insensitively() -> None:
+    """'React' in package.json and 'react' in the lockfile are one dependency, ecosystem node."""
+    [dependency] = reconcile([node_declared("React", "^18.0.0"), node_locked("react", "18.3.1")])
+    assert (dependency.name, dependency.ecosystem, dependency.resolved_version) == (
+        "react",
+        "node",
+        "18.3.1",
+    )
+    assert len(dependency.evidence) == 2
+
+
+def test_npm_names_keep_dots_and_underscores() -> None:
+    """Unlike Python, 'lodash.merge' and 'lodash-merge' are different npm packages."""
+    dependencies = reconcile([node_declared("lodash.merge"), node_declared("lodash-merge")])
+    assert [d.name for d in dependencies] == ["lodash-merge", "lodash.merge"]
+
+
+def test_script_reference_means_declared_and_observed() -> None:
+    """Owner decision (M5): a package run by a script is observed; others stay unable."""
+    jest, react = reconcile(
+        [
+            node_declared("jest", "^29.0.0", scope="dev"),
+            script("jest", "test"),
+            script("jest", "ci"),
+            node_declared("react", "^18.0.0"),
+        ]
+    )
+    assert (jest.status, jest.observed, jest.scopes) == (STATUS_DECLARED_OBSERVED, True, ["dev"])
+    assert jest.notes == ["Run by package.json script(s): ci, test."]
+    assert (react.status, react.observed) == (STATUS_UNABLE, False)
+
+
+def test_workspace_links_are_not_transitive() -> None:
+    """A lockfile link to a sibling workspace package is not a dependency of a dependency."""
+    counts = transitive_counts(
+        [
+            node_declared("react", "^18.0.0"),
+            node_locked("react", "18.3.1"),
+            node_locked("loose-envify", "1.4.0"),
+            node_locked("ui", "", ["workspace"]),
+        ]
+    )
+    assert counts == {NODE: 1}

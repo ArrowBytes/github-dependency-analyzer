@@ -18,6 +18,7 @@ from analyzer.pipeline import NO_TOKEN_LIMITATION, TRUNCATED_LIMITATION, analyze
 URL = "https://github.com/octo/demo"
 BASIC_REPO = FIXTURE_REPOS / "python_basic"
 MONOREPO = FIXTURE_REPOS / "mixed_monorepo"
+NODE_FULL = FIXTURE_REPOS / "node_full"
 PYTHON_FULL = FIXTURE_REPOS / "python_full"
 
 
@@ -232,21 +233,25 @@ def test_monorepo_backend_files_are_assigned(monorepo_result) -> None:
     assert result.projects[0].docker_files == ["docker-compose.yml"]
 
 
-def test_monorepo_dependencies_come_from_backend_requirements(monorepo_result) -> None:
-    """Only requirements files are parsed so far; their evidence belongs to python:backend."""
+def test_monorepo_dependencies_come_from_each_project(monorepo_result) -> None:
+    """Each workspace member's package.json and the backend's requirements files are read."""
     result, _ = monorepo_result
     assert [(d.name, d.project_id) for d in result.dependencies] == [
+        ("lodash", "node:packages/ui"),
+        ("react", "node:packages/web"),
         ("fastapi", "python:backend"),
         ("pytest", "python:backend"),
     ]
 
 
 def test_monorepo_downloads_only_workspace_configs_and_requirements(monorepo_result) -> None:
-    """Remote-only rule: package.json files (for workspaces) + requirements; no source code."""
+    """Remote-only rule: dependency files only, each once; no source code."""
     _, fake = monorepo_result
+    assert len(fake.downloaded) == len(set(fake.downloaded))  # nothing fetched twice
     assert sorted(fake.downloaded) == [
         "backend/requirements.txt",
         "backend/requirements/dev.txt",
+        "package-lock.json",
         "package.json",
         "packages/ui/package.json",
         "packages/web/package.json",
@@ -353,3 +358,82 @@ def test_python_full_issues_and_links(python_full) -> None:
     requests = next(d for d in result.dependencies if d.name == "requests")
     links = sorted(item.file_url.rsplit("/", 2)[-2:][-1] for item in requests.evidence)
     assert links == ["base.in#L2", "constraints.txt#L2"]
+
+
+# --- Node dependency files end to end (node_full fixture) ------------------------------------
+
+
+@pytest.fixture
+def node_full():
+    """analyze() on the node_full fixture (npm workspace), plus the fake to see downloads."""
+    fake = FakeGitHubClient(NODE_FULL)
+    return analyze(URL, client=fake), fake
+
+
+def test_node_full_dependencies(node_full) -> None:
+    """Shared lockfile versions per member, a manifest pin, a workspace link, script use."""
+    result, _ = node_full
+    summary = [
+        (d.project_id, d.name, d.ecosystem, d.scopes, d.version_certainty, d.version_source,
+         d.resolved_version, d.status)
+        for d in result.dependencies
+    ]  # fmt: skip
+    unable, observed = "Unable to determine", "Declared and observed"
+    assert summary == [
+        ("node:.", "typescript", "node", ["dev"], "exact", "lockfile", "5.6.3", observed),
+        ("node:packages/api", "@types/express", "node", ["dev"], "exact", "lockfile", "4.17.21",
+         unable),
+        ("node:packages/api", "express", "node", ["runtime"], "exact", "lockfile", "4.19.2",
+         unable),
+        ("node:packages/api", "nodemon", "node", ["dev"], "exact", "lockfile", "3.1.7", observed),
+        ("node:packages/legacy", "left-pad", "node", ["runtime"], "exact", "pinned in manifest",
+         "1.3.0", unable),
+        ("node:packages/web", "api", "node", ["runtime"], "unknown", "workspace package", None,
+         unable),
+        ("node:packages/web", "react", "node", ["runtime"], "exact", "lockfile", "18.3.1",
+         unable),
+    ]  # fmt: skip
+
+
+def test_node_full_evidence_links_to_the_right_lines(node_full) -> None:
+    """React (package.json, any case) and react (lockfile) merge; both link to their lines."""
+    result, _ = node_full
+    react = next(d for d in result.dependencies if d.name == "react")
+    assert [(e.raw_name, e.file_path, e.line) for e in react.evidence] == [
+        ("react", "package-lock.json", 37),  # evidence follows file path order
+        ("React", "packages/web/package.json", 5),
+    ]
+    assert react.evidence[1].file_url.endswith("/packages/web/package.json#L5")
+
+
+def test_node_full_projects_info_and_transitive_counts(node_full) -> None:
+    """Project facts from package.json; lockfile names not declared are only counted."""
+    result, _ = node_full
+    assert [(p.id, p.info, p.transitive_ignored_count) for p in result.projects] == [
+        ("node:.", {"name": "node-full", "engines.node": ">=20", "packageManager": "npm@10.8.2"},
+         5),
+        ("node:packages/api", {"name": "api"}, 3),
+        ("node:packages/legacy", {"name": "legacy"}, 6),
+        ("node:packages/web", {"name": "web"}, 5),
+    ]  # fmt: skip
+
+
+def test_node_full_downloads_each_file_once_and_no_source(node_full) -> None:
+    """package.json files come from discovery's download; the lockfile is fetched once."""
+    _, fake = node_full
+    assert sorted(fake.downloaded) == [
+        "package-lock.json",
+        "package.json",
+        "packages/api/package.json",
+        "packages/legacy/package.json",
+        "packages/web/package.json",
+    ]
+
+
+def test_node_full_lists_yarn_lock_as_not_analyzed(node_full) -> None:
+    """yarn.lock is found (a lockfile of packages/legacy) but only parsed from M5b."""
+    result, _ = node_full
+    assert [(n.path, n.reason) for n in result.discovery.not_analyzed] == [
+        ("packages/legacy/yarn.lock", "yarn.lock is not parsed yet")
+    ]
+    assert result.issues == []
