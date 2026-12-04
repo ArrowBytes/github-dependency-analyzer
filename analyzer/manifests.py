@@ -1,4 +1,4 @@
-"""Download and parse every Python dependency file discovery found (Node files: M5).
+"""Download and parse every Python and Node dependency file discovery found.
 
 requirements files can include others with '-r' (more requirements) and '-c' (constraints).
 Rule (owner decision): every file is parsed exactly once, as itself. An include only makes sure
@@ -6,6 +6,10 @@ its target is downloaded and parsed too. A target that discovery did not already
 '-r base.in') is parsed under the project and scope of the file that included it. Includes are
 collected first and the files parsed afterwards, so a '-c' target is known to be a constraints
 file before it is read. A 'seen' set stops include loops.
+
+A Node lockfile shared by a workspace is downloaded once and parsed once per project that uses
+it (Job.more_projects). package.json files that discovery already downloaded are not fetched
+again. A manifest or lockfile that has no parser yet is listed as "found but not analyzed".
 """
 
 import posixpath
@@ -16,6 +20,8 @@ from analyzer.discovery import is_requirements_file
 from analyzer.github_client import Downloads, Tree, TreeEntry
 from analyzer.models import Evidence, Issue, NotAnalyzed, Project
 from analyzer.parsers import (
+    node_locks,
+    node_package_json,
     python_locks,
     python_pipfile,
     python_pyproject,
@@ -32,6 +38,8 @@ POETRY_LOCK = "poetry-lock"
 UV_LOCK = "uv-lock"
 SETUP_PY = "setup-py"
 SETUP_CFG = "setup-cfg"
+PACKAGE_JSON = "package-json"
+NPM_LOCK = "npm-lock"
 FILE_NAMES = {
     "Pipfile": PIPFILE,
     "Pipfile.lock": PIPFILE_LOCK,
@@ -40,6 +48,9 @@ FILE_NAMES = {
     "uv.lock": UV_LOCK,
     "setup.py": SETUP_PY,
     "setup.cfg": SETUP_CFG,
+    "package.json": PACKAGE_JSON,
+    "package-lock.json": NPM_LOCK,
+    "npm-shrinkwrap.json": NPM_LOCK,
 }
 Parser = Callable[[str, str, Project], tuple[list[Evidence], list[Issue]]]
 PARSERS: dict[str, Parser] = {
@@ -50,6 +61,8 @@ PARSERS: dict[str, Parser] = {
     UV_LOCK: python_locks.parse_uv_lock,
     SETUP_PY: python_setup.parse_setup_py,
     SETUP_CFG: python_setup.parse_setup_cfg,
+    PACKAGE_JSON: node_package_json.parse,
+    NPM_LOCK: node_locks.parse_npm_lock,
 }
 
 Downloader = Callable[[list[TreeEntry]], Downloads]
@@ -57,13 +70,23 @@ Downloader = Callable[[list[TreeEntry]], Downloads]
 
 @dataclass
 class Job:
-    """One file to parse: which parser, for which project, and how it was reached."""
+    """One file to parse: which parser, for which project(s), and how it was reached.
+
+    more_projects: other projects that share the file (Node workspace members and the shared
+    root lockfile); the file is parsed once for each of them too.
+    """
 
     path: str
     parser: str
     project: Project
     scope: str | None = None  # None: take the scope hint from the file name
     constraint: bool = False
+    more_projects: list[Project] = field(default_factory=list)
+
+    @property
+    def projects(self) -> list[Project]:
+        """Every project this file is parsed for, first one first."""
+        return [self.project, *self.more_projects]
 
 
 @dataclass
@@ -86,28 +109,42 @@ def parser_kind(path: str) -> str | None:
     return None
 
 
-def initial_jobs(projects: list[Project]) -> dict[str, Job]:
-    """A job for every manifest and lockfile of every Python project that has a parser."""
+def initial_jobs(projects: list[Project]) -> tuple[dict[str, Job], list[NotAnalyzed]]:
+    """A job for every manifest and lockfile that has a parser; the others are not analyzed."""
     jobs: dict[str, Job] = {}
+    not_analyzed: dict[str, NotAnalyzed] = {}
     for project in projects:
-        if project.ecosystem != "python":
-            continue
         for path in project.manifests + project.lockfiles:
             kind = parser_kind(path)
-            if kind is not None and path not in jobs:
+            if kind is None:
+                reason = f"{posixpath.basename(path)} is not parsed yet"
+                not_analyzed.setdefault(path, NotAnalyzed(path, reason))
+            elif path not in jobs:
                 jobs[path] = Job(path, kind, project)
-    return jobs
+            elif project.id not in {known.id for known in jobs[path].projects}:
+                jobs[path].more_projects.append(project)
+    return jobs, sorted(not_analyzed.values(), key=lambda item: item.path)
 
 
 def parse_dependency_files(
-    projects: list[Project], tree: Tree, download: Downloader
+    projects: list[Project],
+    tree: Tree,
+    download: Downloader,
+    prefetched: dict[str, str | None] | None = None,
 ) -> ParsedFiles:
-    """Download the projects' dependency files (following includes), then parse each once."""
+    """Download the projects' dependency files (following includes), then parse each once.
+
+    prefetched: files already downloaded earlier (discovery's package.json files), path → text,
+    or None when that download failed; these are not requested (or reported) again.
+    """
     entries = {entry.path: entry for entry in tree.entries if entry.type == "blob"}
-    jobs = initial_jobs(projects)
-    result = ParsedFiles()
-    texts: dict[str, str] = {}
-    pending = sorted(jobs)
+    jobs, not_analyzed = initial_jobs(projects)
+    result = ParsedFiles(not_analyzed=not_analyzed)
+    known = prefetched or {}
+    texts: dict[str, str] = {
+        path: text for path, text in known.items() if text is not None and path in jobs
+    }
+    pending = sorted(path for path in jobs if path not in known)
     while pending:
         downloads = download([entries[path] for path in pending])
         texts.update(downloads.texts)
@@ -116,12 +153,20 @@ def parse_dependency_files(
         pending = follow_includes(pending, jobs, texts, entries, result.issues)
     for path in sorted(jobs):
         if path in texts:
-            evidence, issues = run_parser(jobs[path], texts[path])
-            result.evidence.extend(evidence)
-            result.issues.extend(issues)
-            if jobs[path].parser == PYPROJECT:
-                result.not_analyzed.extend(python_pyproject.find_not_analyzed(path, texts[path]))
+            parse_job(jobs[path], texts[path], result)
     return result
+
+
+def parse_job(job: Job, text: str, result: ParsedFiles) -> None:
+    """Parse one downloaded file for each of its projects and collect what it gives."""
+    for project in job.projects:
+        evidence, issues = run_parser(job, text, project)
+        result.evidence.extend(evidence)
+        result.issues.extend(issues)
+    if job.parser == PYPROJECT:
+        result.not_analyzed.extend(python_pyproject.find_not_analyzed(job.path, text))
+    if job.parser == PACKAGE_JSON:
+        job.project.info = node_package_json.project_info(text)
 
 
 def follow_includes(
@@ -161,8 +206,8 @@ def follow_includes(
     return sorted(new)
 
 
-def run_parser(job: Job, text: str) -> tuple[list[Evidence], list[Issue]]:
-    """Call the parser that belongs to the job."""
+def run_parser(job: Job, text: str, project: Project) -> tuple[list[Evidence], list[Issue]]:
+    """Call the parser that belongs to the job, for one of its projects."""
     if job.parser == REQUIREMENTS:
-        return python_requirements.parse(job.path, text, job.project, job.scope, job.constraint)
-    return PARSERS[job.parser](job.path, text, job.project)
+        return python_requirements.parse(job.path, text, project, job.scope, job.constraint)
+    return PARSERS[job.parser](job.path, text, project)

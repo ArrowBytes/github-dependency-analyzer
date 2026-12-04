@@ -1,0 +1,7 @@
+{
+  "name": "web",
+  "dependencies": {
+    "api": "*",
+    "React": "^18.2.0"
+  }
+}

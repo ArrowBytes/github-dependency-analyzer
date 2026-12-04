@@ -1,0 +1,39 @@
+# Command names ("bins") of npm packages whose command differs from the package name.
+#
+# Used to spot a declared package being run from package.json "scripts" (evidence kind
+# "referenced"). An unscoped package's own name always counts as its command too
+# (jest → jest, eslint → eslint), so only the different ones are listed here. A scoped
+# package (@scope/name) is matched only through this list.
+#
+# Format:  package-name: [command, command, ...]
+# Add entries freely; names are compared in lowercase.
+
+typescript: [tsc, tsserver]
+"@typescript/native-preview": [tsgo]
+"@biomejs/biome": [biome]
+"@playwright/test": [playwright]
+"@angular/cli": [ng]
+"@vue/cli-service": [vue-cli-service]
+"@nestjs/cli": [nest]
+"@babel/cli": [babel]
+"@babel/node": [babel-node]
+"@swc/cli": [swc]
+"@storybook/cli": [storybook, sb]
+"@changesets/cli": [changeset]
+"@sveltejs/kit": [svelte-kit]
+"@remix-run/dev": [remix]
+"@docusaurus/core": [docusaurus]
+"@11ty/eleventy": [eleventy]
+"@tailwindcss/cli": [tailwindcss]
+"@cucumber/cucumber": [cucumber-js]
+"@commitlint/cli": [commitlint]
+"@electron-forge/cli": [electron-forge]
+"@expo/cli": [expo]
+"@graphql-codegen/cli": [graphql-codegen]
+"@redocly/cli": [redocly]
+webpack-cli: [webpack, webpack-cli]
+npm-run-all: [npm-run-all, run-s, run-p]
+npm-run-all2: [npm-run-all, run-s, run-p]
+postcss-cli: [postcss]
+less: [lessc]
+http-server: [http-server, hs]

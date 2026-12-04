@@ -99,6 +99,10 @@ function projectText(project) {
   if (project.workspace_root !== null) {
     parts.push(`workspace member of '${project.workspace_root}'`);
   }
+  const info = Object.entries(project.info).map(([key, value]) => `${key} ${value}`);
+  if (info.length > 0) {
+    parts.push(`info: ${info.join(", ")}`);
+  }
   parts.push(`source files: scanned ${project.source_files.length} of ${project.source_files_total}`);
   return `${name}: ${parts.join("; ")}`;
 }

@@ -65,7 +65,11 @@ def codes(issues: list[Issue]) -> list[str]:
         ("legacy/setup.py", "setup-py"),
         ("setup.cfg", "setup-cfg"),
         ("environment.yml", None),
-        ("package.json", None),  # M5
+        ("web/package.json", "package-json"),
+        ("package-lock.json", "npm-lock"),
+        ("npm-shrinkwrap.json", "npm-lock"),
+        ("yarn.lock", None),  # M5b
+        ("pnpm-lock.yaml", None),  # M5b
     ],
 )
 def test_parser_kind(path: str, kind: str | None) -> None:
@@ -74,7 +78,7 @@ def test_parser_kind(path: str, kind: str | None) -> None:
 
 
 def test_each_project_file_is_parsed_with_its_parser() -> None:
-    """Every Python manifest and lockfile goes to its parser; Node files are left alone."""
+    """Every manifest and lockfile goes to its parser (an empty package.json gives nothing)."""
     parsed, fake = run(
         {
             "requirements.txt": "flask\n",
@@ -102,6 +106,7 @@ def test_each_project_file_is_parsed_with_its_parser() -> None:
             "requirements.txt",
             "svc/Pipfile",
             "svc/Pipfile.lock",
+            "web/package.json",
         ]
     ]
 
@@ -193,3 +198,80 @@ def test_failed_include_download_is_reported() -> None:
     )
     assert parsed.missed == ["base.in"]
     assert [item.raw_name for item in parsed.evidence] == ["flask"]
+
+
+# --- Node files (M5a) -------------------------------------------------------------------------
+
+WORKSPACE_REPO = {
+    "package.json": '{"workspaces": ["packages/*"], "devDependencies": {"jest": "^29.0.0"}}',
+    "package-lock.json": (
+        '{"lockfileVersion": 3, "packages": {'
+        '"": {"devDependencies": {"jest": "^29.0.0"}},'
+        '"node_modules/jest": {"version": "29.7.0", "dev": true},'
+        '"node_modules/react": {"version": "18.3.1"},'
+        '"node_modules/web": {"link": true, "resolved": "packages/web"},'
+        '"packages/web": {"dependencies": {"react": "^18.0.0"}}}}'
+    ),
+    "packages/web/package.json": '{"name": "web", "engines": {"node": ">=20"},'
+    ' "dependencies": {"react": "^18.0.0"}}',
+}
+
+
+def run_with_workspaces(
+    files: dict[str, str], prefetched: dict[str, str | None] | None = None
+) -> tuple[ParsedFiles, FakeFiles, list]:
+    """Like run(), but discovery sees the files' texts, so Node workspaces are found."""
+    fake = FakeFiles(files)
+    projects, _, _ = discover(fake.tree, AnalysisConfig(), files)
+    parsed = parse_dependency_files(projects, fake.tree, fake.download, prefetched)
+    return parsed, fake, projects
+
+
+def test_shared_lockfile_is_downloaded_once_and_parsed_per_member() -> None:
+    """The root lockfile serves the root and packages/web: one download, two parses."""
+    parsed, fake, _ = run_with_workspaces(WORKSPACE_REPO)
+    assert fake.rounds == [["package-lock.json", "package.json", "packages/web/package.json"]]
+    locks = [(e.project_id, e.raw_name) for e in parsed.evidence if e.kind == "resolved"]
+    assert locks == [
+        ("node:.", "jest"),
+        ("node:.", "react"),
+        ("node:.", "web"),
+        ("node:packages/web", "jest"),
+        ("node:packages/web", "react"),
+    ]
+
+
+def test_prefetched_files_are_not_downloaded_again() -> None:
+    """package.json texts from discovery are reused; a failed one (None) is not retried."""
+    prefetched: dict[str, str | None] = {
+        "package.json": WORKSPACE_REPO["package.json"],
+        "packages/web/package.json": None,
+    }
+    parsed, fake, _ = run_with_workspaces(WORKSPACE_REPO, prefetched)
+    assert fake.rounds == [["package-lock.json"]]
+    declared = [(e.project_id, e.raw_name) for e in parsed.evidence if e.kind == "declared"]
+    assert declared == [("node:.", "jest")]  # web's package.json could not be read
+
+
+def test_package_json_sets_project_info() -> None:
+    """engines / name from package.json land on the project."""
+    _, _, projects = run_with_workspaces(WORKSPACE_REPO)
+    web = next(project for project in projects if project.id == "node:packages/web")
+    assert web.info == {"name": "web", "engines.node": ">=20"}
+
+
+def test_lockfiles_without_a_parser_are_not_analyzed() -> None:
+    """yarn.lock and pnpm-lock.yaml (M5b) are listed as found but not analyzed, not downloaded."""
+    parsed, fake = run(
+        {
+            "package.json": '{"dependencies": {"a": "1.0.0"}}',
+            "yarn.lock": "a@1.0.0:\n  version 1.0.0\n",
+            "app/package.json": "{}",
+            "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+        }
+    )
+    assert [(item.path, item.reason) for item in parsed.not_analyzed] == [
+        ("app/pnpm-lock.yaml", "pnpm-lock.yaml is not parsed yet"),
+        ("yarn.lock", "yarn.lock is not parsed yet"),
+    ]
+    assert fake.rounds == [["app/package.json", "package.json"]]
