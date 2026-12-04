@@ -1,0 +1,3 @@
+# Fixture: broken TOML
+[project
+dependencies = ["x"]

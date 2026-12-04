@@ -15,6 +15,7 @@ from analyzer.parsers.common import (
     describe_url,
     find_line,
     git_info,
+    malformed_entry_issue,
     malformed_file_issue,
     redact,
     spec_from_text,
@@ -97,10 +98,9 @@ def read_entry(
 
 def bad_entry_issue(path: str, name: str, problem: str) -> Issue:
     """Issue for one package entry that can't be read."""
-    return Issue(
-        code="MALFORMED_ENTRY",
-        severity="warning",
-        file=path,
-        message=f"Entry '{name}' could not be read: {problem}.",
-        hint='Use a version like "==1.2", "*" or a table such as {version = ">=1.0"}.',
+    return malformed_entry_issue(
+        path,
+        name,
+        problem,
+        'Use a version like "==1.2", "*" or a table such as {version = ">=1.0"}.',
     )

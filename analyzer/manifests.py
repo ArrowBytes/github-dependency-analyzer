@@ -1,4 +1,4 @@
-"""Download and parse every dependency file discovery found (M4a: requirements, Pipfile, locks).
+"""Download and parse every Python dependency file discovery found (Node files: M5).
 
 requirements files can include others with '-r' (more requirements) and '-c' (constraints).
 Rule (owner decision): every file is parsed exactly once, as itself. An include only makes sure
@@ -14,13 +14,43 @@ from dataclasses import dataclass, field
 
 from analyzer.discovery import is_requirements_file
 from analyzer.github_client import Downloads, Tree, TreeEntry
-from analyzer.models import Evidence, Issue, Project
-from analyzer.parsers import python_locks, python_pipfile, python_requirements
+from analyzer.models import Evidence, Issue, NotAnalyzed, Project
+from analyzer.parsers import (
+    python_locks,
+    python_pipfile,
+    python_pyproject,
+    python_requirements,
+    python_setup,
+)
 from analyzer.parsers.common import scope_from_name
 
 REQUIREMENTS = "requirements"
 PIPFILE = "pipfile"
 PIPFILE_LOCK = "pipfile-lock"
+PYPROJECT = "pyproject"
+POETRY_LOCK = "poetry-lock"
+UV_LOCK = "uv-lock"
+SETUP_PY = "setup-py"
+SETUP_CFG = "setup-cfg"
+FILE_NAMES = {
+    "Pipfile": PIPFILE,
+    "Pipfile.lock": PIPFILE_LOCK,
+    "pyproject.toml": PYPROJECT,
+    "poetry.lock": POETRY_LOCK,
+    "uv.lock": UV_LOCK,
+    "setup.py": SETUP_PY,
+    "setup.cfg": SETUP_CFG,
+}
+Parser = Callable[[str, str, Project], tuple[list[Evidence], list[Issue]]]
+PARSERS: dict[str, Parser] = {
+    PIPFILE: python_pipfile.parse,
+    PIPFILE_LOCK: python_locks.parse_pipfile_lock,
+    PYPROJECT: python_pyproject.parse,
+    POETRY_LOCK: python_locks.parse_poetry_lock,
+    UV_LOCK: python_locks.parse_uv_lock,
+    SETUP_PY: python_setup.parse_setup_py,
+    SETUP_CFG: python_setup.parse_setup_cfg,
+}
 
 Downloader = Callable[[list[TreeEntry]], Downloads]
 
@@ -38,20 +68,19 @@ class Job:
 
 @dataclass
 class ParsedFiles:
-    """Everything parsing produced, plus download problems."""
+    """Everything parsing produced, plus download problems and unsupported sections found."""
 
     evidence: list[Evidence] = field(default_factory=list)
     issues: list[Issue] = field(default_factory=list)
     missed: list[str] = field(default_factory=list)
+    not_analyzed: list[NotAnalyzed] = field(default_factory=list)
 
 
 def parser_kind(path: str) -> str | None:
     """Which parser reads this file, or None if no parser exists for it yet."""
     name = posixpath.basename(path)
-    if name == "Pipfile":
-        return PIPFILE
-    if name == "Pipfile.lock":
-        return PIPFILE_LOCK
+    if name in FILE_NAMES:
+        return FILE_NAMES[name]
     if is_requirements_file(path):
         return REQUIREMENTS
     return None
@@ -90,6 +119,8 @@ def parse_dependency_files(
             evidence, issues = run_parser(jobs[path], texts[path])
             result.evidence.extend(evidence)
             result.issues.extend(issues)
+            if jobs[path].parser == PYPROJECT:
+                result.not_analyzed.extend(python_pyproject.find_not_analyzed(path, texts[path]))
     return result
 
 
@@ -134,6 +165,4 @@ def run_parser(job: Job, text: str) -> tuple[list[Evidence], list[Issue]]:
     """Call the parser that belongs to the job."""
     if job.parser == REQUIREMENTS:
         return python_requirements.parse(job.path, text, job.project, job.scope, job.constraint)
-    if job.parser == PIPFILE:
-        return python_pipfile.parse(job.path, text, job.project)
-    return python_locks.parse_pipfile_lock(job.path, text, job.project)
+    return PARSERS[job.parser](job.path, text, job.project)

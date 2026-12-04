@@ -1,0 +1,8 @@
+# Fixture: a uv sub-project (PEP 621 + PEP 735)
+[project]
+name = "uv-app"
+version = "0.1.0"
+dependencies = ["rich>=13"]
+
+[dependency-groups]
+dev = ["ruff"]
