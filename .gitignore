@@ -1,0 +1,22 @@
+# Secrets: the GitHub token lives here and must never be committed
+.env
+
+# Run results written by the app (leading / = only the top-level folder, not analyzer/output/)
+/output/
+
+# Virtual environment
+.venv/
+venv/
+
+# Python and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
