@@ -18,9 +18,11 @@
 
   <p id="spinner" hidden>Analyzing… this can take a few seconds.</p>
 
-  <div id="error-box" class="error-box" hidden>
-    <strong id="error-message"></strong>
-    <div id="error-hint"></div>
+  <!-- One box for problems: red for errors, yellow for warnings (e.g. the rate-limit stop). -->
+  <div id="message-box" class="error-box" role="alert" hidden>
+    <strong id="message-title"></strong>
+    <p id="message-text"></p>
+    <div id="message-hint"></div>
   </div>
 
   <section id="results" hidden>

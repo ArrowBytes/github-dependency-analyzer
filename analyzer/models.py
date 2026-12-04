@@ -4,10 +4,17 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from urllib.parse import quote
 
+from analyzer.config import AnalysisConfig
+
 
 def utc_now_iso() -> str:
     """Return the current UTC time as ISO 8601 text, e.g. '2026-11-30T15:02:11Z'."""
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def epoch_to_iso(epoch_seconds: int) -> str:
+    """Turn a Unix time (seconds since 1970, as GitHub sends) into ISO text in UTC."""
+    return datetime.fromtimestamp(epoch_seconds, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def format_utc(iso_text: str) -> str:
@@ -100,10 +107,25 @@ class Dependency:
 
 
 @dataclass
+class ApiUsage:
+    """How much of GitHub's hourly API allowance this run used and what is left."""
+
+    has_token: bool
+    calls_used: int
+    remaining: int | None
+    limit: int | None
+    resets_at: str | None
+
+
+@dataclass
 class AnalysisResult:
     """Everything one run found. This is what becomes analysis.json."""
 
     snapshot: Snapshot
+    config: AnalysisConfig
+    incomplete: bool
+    missed_files: list[str]
+    api_usage: ApiUsage
     projects: list[Project]
     dependencies: list[Dependency]
     limitations: list[str]

@@ -9,7 +9,7 @@ const urlInput = document.getElementById("repo-url");
 const analyzeButton = document.getElementById("analyze-button");
 const urlError = document.getElementById("url-error");
 const spinner = document.getElementById("spinner");
-const errorBox = document.getElementById("error-box");
+const messageBox = document.getElementById("message-box");
 const results = document.getElementById("results");
 
 form.addEventListener("submit", async (event) => {
@@ -20,7 +20,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   urlError.hidden = true;
-  errorBox.hidden = true;
+  messageBox.hidden = true;
   results.hidden = true;
   setBusy(true);
   try {
@@ -58,11 +58,15 @@ function showUrlError(message) {
   urlError.hidden = false;
 }
 
-// Show the error box with the server's message and hint.
+// Show the server's message and hint: a yellow warning box (e.g. the rate-limit
+// pre-flight stop, which is temporary) or a red error box for everything else.
 function showError(error) {
-  document.getElementById("error-message").textContent = error.message;
-  document.getElementById("error-hint").textContent = error.hint || "";
-  errorBox.hidden = false;
+  const isWarning = error.severity === "warning";
+  messageBox.className = isWarning ? "warning-box" : "error-box";
+  document.getElementById("message-title").textContent = isWarning ? "Warning" : "Error";
+  document.getElementById("message-text").textContent = error.message;
+  document.getElementById("message-hint").textContent = error.hint || "";
+  messageBox.hidden = false;
 }
 
 // Fill in every results section from the analysis JSON.
