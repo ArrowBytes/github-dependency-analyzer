@@ -18,6 +18,7 @@ from analyzer.pipeline import NO_TOKEN_LIMITATION, TRUNCATED_LIMITATION, analyze
 URL = "https://github.com/octo/demo"
 BASIC_REPO = FIXTURE_REPOS / "python_basic"
 MONOREPO = FIXTURE_REPOS / "mixed_monorepo"
+PYTHON_FULL = FIXTURE_REPOS / "python_full"
 
 
 @pytest.fixture
@@ -63,9 +64,9 @@ def test_evidence_links_point_to_the_exact_line_at_the_sha(fake: FakeGitHubClien
 
 
 def test_bad_lines_are_issues_not_errors(fake: FakeGitHubClient) -> None:
-    """The '-r' line and the invalid line are reported as issues; the run still succeeds."""
+    """The invalid line is reported as an issue; the run still succeeds ('-r' is followed)."""
     codes = [issue.code for issue in analyze(URL, client=fake).issues]
-    assert codes == ["UNSUPPORTED_LINE", "MALFORMED_LINE"]
+    assert codes == ["MALFORMED_LINE"]
 
 
 def test_only_the_needed_files_are_downloaded(fake: FakeGitHubClient) -> None:
@@ -268,3 +269,63 @@ def test_source_cap_adds_a_limitation_and_an_issue() -> None:
         result.limitations
     )
     assert "SOURCE_CAP_REACHED" in [issue.code for issue in result.issues]
+
+
+# --- Python dependency files end to end (python_full fixture) --------------------------------
+
+
+@pytest.fixture
+def python_full():
+    """analyze() on the python_full fixture, plus the fake so tests can see downloads."""
+    fake = FakeGitHubClient(PYTHON_FULL)
+    return analyze(URL, client=fake), fake
+
+
+def test_python_full_dependencies(python_full) -> None:
+    """Includes, constraints, git refs and Pipfile.lock versions all reach the inventory."""
+    result, _ = python_full
+    summary = [
+        (d.project_id, d.name, d.scopes, d.version_certainty, d.version_source, d.resolved_version)
+        for d in result.dependencies
+    ]
+    assert summary == [
+        ("python:.", "flask", ["runtime"], "exact", "pinned in manifest", "3.1.3"),
+        ("python:.", "mylib", ["runtime"], "unbounded", "git branch", None),
+        ("python:.", "pytest", ["dev"], "constrained", "range in manifest", None),
+        ("python:.", "requests", ["runtime"], "exact", "constraints file", "2.32.3"),
+        ("python:service", "fastapi", ["runtime"], "exact", "lockfile", "0.115.0"),
+        ("python:service", "pytest", ["dev"], "exact", "lockfile", "8.3.4"),
+    ]
+
+
+def test_python_full_transitive_names_are_counted_not_listed(python_full) -> None:
+    """urllib3 (constraints only) and starlette/pydantic (lockfile only) are just counted."""
+    result, _ = python_full
+    assert [(p.id, p.transitive_ignored_count) for p in result.projects] == [
+        ("python:.", 1),
+        ("python:service", 2),
+    ]
+
+
+def test_python_full_downloads_follow_includes(python_full) -> None:
+    """The -r/-c targets that discovery doesn't list are downloaded too; source code isn't."""
+    _, fake = python_full
+    assert sorted(fake.downloaded) == [
+        "constraints.txt",
+        "requirements-dev.txt",
+        "requirements.txt",
+        "requirements/base.in",
+        "service/Pipfile",
+        "service/Pipfile.lock",
+    ]
+
+
+def test_python_full_issues_and_links(python_full) -> None:
+    """The missing include is reported; evidence from an included file links to its line."""
+    result, _ = python_full
+    assert [(i.code, i.file) for i in result.issues] == [
+        ("INCLUDE_NOT_FOUND", "requirements-dev.txt")
+    ]
+    requests = next(d for d in result.dependencies if d.name == "requests")
+    links = sorted(item.file_url.rsplit("/", 2)[-2:][-1] for item in requests.evidence)
+    assert links == ["base.in#L2", "constraints.txt#L2"]

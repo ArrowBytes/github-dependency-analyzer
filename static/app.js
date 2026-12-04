@@ -121,6 +121,7 @@ function fillList(listId, texts) {
 // Build one table row for a dependency.
 function dependencyRow(dependency) {
   const row = document.createElement("tr");
+  addCell(row, dependency.project_id);
   addCell(row, dependency.name);
   addCell(row, dependency.declared_specs.join(", ") || "(none)");
   addCell(row, dependency.version_certainty);

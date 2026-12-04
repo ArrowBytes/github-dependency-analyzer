@@ -1,0 +1,33 @@
+{
+    "_meta": {
+        "hash": {"sha256": "fixture"},
+        "pipfile-spec": 6,
+        "requires": {"python_version": "3.12"},
+        "sources": [{"name": "pypi", "url": "https://pypi.org/simple", "verify_ssl": true}]
+    },
+    "default": {
+        "flask": {
+            "hashes": ["sha256:aaaa"],
+            "markers": "python_version >= '3.9'",
+            "version": "==3.1.3"
+        },
+        "werkzeug": {
+            "hashes": ["sha256:bbbb"],
+            "version": "==3.1.3"
+        },
+        "mylib": {
+            "git": "https://github.com/acme/mylib.git",
+            "ref": "0123456789abcdef0123456789abcdef01234567"
+        },
+        "shared": {
+            "editable": true,
+            "path": "./libs/shared"
+        }
+    },
+    "develop": {
+        "pytest": {
+            "hashes": ["sha256:cccc"],
+            "version": "==8.3.4"
+        }
+    }
+}

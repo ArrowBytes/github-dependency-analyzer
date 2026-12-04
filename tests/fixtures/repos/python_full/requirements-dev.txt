@@ -1,0 +1,5 @@
+# Fixture: dev requirements that include the runtime ones (parsed once, as itself)
+-r requirements.txt
+pytest>=8 \
+    --hash=sha256:aaaa
+-r missing.txt
