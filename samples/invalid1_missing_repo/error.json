@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/octo-nobody-xyz/this-repo-does-not-exist-123",
+  "error": {
+    "code": "RepoNotFoundOrPrivate",
+    "severity": "error",
+    "message": "The repository was not found, or it is private.",
+    "hint": "Check the spelling. Only public repositories can be analyzed."
+  },
+  "http_status": 404
+}

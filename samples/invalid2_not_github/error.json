@@ -1,0 +1,10 @@
+{
+  "url": "https://gitlab.com/gitlab-org/gitlab",
+  "error": {
+    "code": "InvalidURL",
+    "severity": "error",
+    "message": "'gitlab.com' is not github.com. Only GitHub repositories are supported.",
+    "hint": "Use a link like https://github.com/owner/repo"
+  },
+  "http_status": 400
+}

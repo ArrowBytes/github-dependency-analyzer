@@ -1,0 +1,5 @@
+# Example: analyze only the Node.js / JavaScript / TypeScript projects (Python is ignored).
+# Use it by adding  ANALYZER_CONFIG=config/node-only.yaml  to .env, then restart the app.
+# Options not listed here keep their built-in defaults (see default.yaml for all of them).
+
+ecosystem: node            # auto | python | node

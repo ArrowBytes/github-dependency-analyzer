@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/spf13/cobra",
+  "error": {
+    "code": "UnsupportedRepo",
+    "severity": "error",
+    "message": "No Python or Node.js project was found in this repository.",
+    "hint": "Only Python and Node.js / JavaScript projects are supported."
+  },
+  "http_status": 422
+}

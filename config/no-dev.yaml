@@ -1,0 +1,7 @@
+# Example: only what the application needs to run.
+# Hides dependencies declared only for development or testing (dev / test scopes, e.g.
+# devDependencies, requirements-dev.txt, [dependency-groups] dev) and skips test files.
+# Use it by adding  ANALYZER_CONFIG=config/no-dev.yaml  to .env, then restart the app.
+
+include_dev: false         # hide dev- and test-only dependencies
+include_tests: false       # do not read test files (tests/, *_test.py, *.spec.ts, ...)

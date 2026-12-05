@@ -54,9 +54,13 @@ def new_run_folder(output_root: Path, name: str) -> Path:
             folder = output_root / f"{name}_{number}"
 
 
-def save_run(result: AnalysisResult, output_root: Path) -> SavedRun:
-    """Write the files the 'output' setting asks for into a new run folder."""
-    folder = new_run_folder(output_root, run_folder_name(result.snapshot))
+def save_run(result: AnalysisResult, output_root: Path, name: str = "") -> SavedRun:
+    """Write the files the 'output' setting asks for into a new run folder.
+
+    name: the folder name to use instead of the usual one (the samples script gives each
+    scenario a fixed name, e.g. 'python1_flask').
+    """
+    folder = new_run_folder(output_root, name or run_folder_name(result.snapshot))
     saved = SavedRun(run_id=folder.name, folder=folder)
     if result.config.output in WRITES_JSON:
         write_json(result, folder)

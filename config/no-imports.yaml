@@ -1,0 +1,6 @@
+# Example: read only dependency files (manifests, lockfiles, Docker files), no source code.
+# Fast and uses few downloads, but nothing can be "observed", so no dependency reaches High
+# confidence and the overall analysis confidence is Low (the run says why).
+# Use it by adding  ANALYZER_CONFIG=config/no-imports.yaml  to .env, then restart the app.
+
+analyze_imports: false     # do not scan .py / .js / .ts / .ipynb files for imports
