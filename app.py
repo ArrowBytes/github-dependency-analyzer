@@ -1,18 +1,24 @@
 """Flask web app: a thin wrapper that passes the URL to the engine and returns its JSON."""
 
 import logging
+import re
 from collections.abc import Callable
 from pathlib import Path
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 
 from analyzer.config import build_config, find_config_file
 from analyzer.errors import AnalyzerError
 from analyzer.github_client import GitHubClient
-from analyzer.output.json_writer import result_to_dict, write_json
+from analyzer.output.json_writer import result_to_dict
+from analyzer.output.run_folder import save_run
 from analyzer.pipeline import analyze
 
 OUTPUT_ROOT = Path(__file__).resolve().parent / "output"
+# The download route serves only these names, so a crafted path ('../.env') can't reach any
+# other file: a run id is a folder name, a file is analysis.json, report.html or an image.
+RUN_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+DOWNLOAD_PATTERN = re.compile(r"analysis\.json|report\.html|graphs/[a-z0-9_]+\.(png|svg)")
 GENERIC_ERROR = {
     "code": "InternalError",
     "severity": "error",
@@ -44,15 +50,24 @@ def create_app(
         try:
             config = build_config(config_file_finder(), options)
             result = analyze(url, config, client_factory())
-            saved_to = write_json(result, output_root)
+            saved = save_run(result, output_root)
         except AnalyzerError as error:
             logger.info("Analysis of %r failed: %s %s", url, error.code, error.message)
             return jsonify({"error": error.to_dict()}), error.http_status
         except Exception:
             logger.exception("Unexpected error while analyzing %r", url)
             return jsonify({"error": GENERIC_ERROR}), 500
-        logger.info("Saved %s", saved_to)
-        return jsonify(result_to_dict(result)), 200
+        logger.info("Saved %s: %s", saved.folder, ", ".join(saved.files))
+        data = result_to_dict(result)
+        data["run"] = {"id": saved.run_id, "files": saved.files}
+        return jsonify(data), 200
+
+    @app.get("/download/<run_id>/<path:file_name>")
+    def download(run_id: str, file_name: str) -> Response:
+        """Send one saved file of a run as a download; anything else is 404 Not Found."""
+        if not RUN_ID_PATTERN.fullmatch(run_id) or not DOWNLOAD_PATTERN.fullmatch(file_name):
+            abort(404)
+        return send_from_directory(output_root / run_id, file_name, as_attachment=True)
 
     return app
 

@@ -72,6 +72,7 @@ function showError(error) {
 // Fill in every results section from the analysis JSON.
 function showResults(data) {
   document.getElementById("snapshot-stamp").textContent = data.snapshot.stamp;
+  showDownloads(data.run);
   fillList("limitations", data.limitations);
   document.getElementById("monorepo").textContent = data.summary.monorepo_reason;
   fillList("projects", data.projects.map(projectText));
@@ -92,6 +93,23 @@ function showResults(data) {
   }
   document.getElementById("observations").replaceChildren(...observations);
   results.hidden = false;
+}
+
+// "Download JSON" / "Download HTML report" links for the files this run saved
+// (the "output" setting decides which exist).
+const DOWNLOADS = [
+  ["analysis.json", "Download JSON"],
+  ["report.html", "Download HTML report"],
+];
+function showDownloads(run) {
+  const links = DOWNLOADS.filter(([file]) => run.files.includes(file)).map(([file, text]) => {
+    const link = document.createElement("a");
+    link.href = `/download/${encodeURIComponent(run.id)}/${file}`;
+    link.textContent = text;
+    link.className = "download";
+    return link;
+  });
+  document.getElementById("downloads").replaceChildren(...links);
 }
 
 // One observation: severity, code, project, dependency, message, then up to 5 evidence links.
