@@ -13,5 +13,10 @@
   },
   "devDependencies": {
     "typescript": "~5.6.2"
+  },
+  "overrides": {
+    "express": {
+      "qs": "6.13.0"
+    }
   }
 }

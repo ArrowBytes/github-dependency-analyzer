@@ -217,12 +217,20 @@ def test_image_conflicts(items: list[Evidence], expected: bool) -> None:
 def test_conflict_sentences_name_the_files_and_lines() -> None:
     """Each conflict is one plain sentence; repeats are dropped."""
     items = [clue("==1.0", line=3), clue(">=2", file="pyproject.toml", line=7), lock("==2.1")]
-    assert find_conflicts(items, "python") == [
+    assert [c.message for c in find_conflicts(items, "python")] == [
         "requirements.txt line 3 has version 1.0, but poetry.lock line 1 has version 2.1.",
         "requirements.txt line 3 has version 1.0, which is outside the range '>=2' from "
         "pyproject.toml line 7.",
     ]
     digests = [image(["image-digest"], "sha256:aa"), image(["image-digest"], "sha256:bb", "c.yml")]
-    assert find_conflicts(digests, "docker") == [
+    assert [c.message for c in find_conflicts(digests, "docker")] == [
         "Dockerfile line 1 pins digest sha256:aa, but c.yml line 1 pins digest sha256:bb."
     ]
+
+
+def test_a_conflict_says_whether_a_lockfile_is_involved() -> None:
+    """Lockfile vs manifest → with_lockfile (OBS-03); manifest vs manifest → not (OBS-10)."""
+    with_lock = find_conflicts([clue("==1.0"), lock("==1.1")], "python")
+    between_files = find_conflicts([clue("==1.0"), clue("==2.0", file="dev.txt")], "python")
+    assert [c.with_lockfile for c in with_lock + between_files] == [True, False]
+    assert [item.file_path for item in between_files[0].items] == ["dev.txt", "requirements.txt"]

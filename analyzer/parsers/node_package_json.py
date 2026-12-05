@@ -8,6 +8,8 @@ duplicate check comes with the observations (M10).
 "scripts" are commands the project runs (e.g. "test": "jest --ci"). When a declared package's
 command appears in a script, that is a "referenced" clue: the package is really used.
 "engines", "packageManager" and "name" are project facts, not dependencies (project_info).
+yarn "resolutions", npm "overrides" and pnpm "pnpm.overrides" force a version whatever the
+packages ask for; override_names lists the packages they name.
 """
 
 import functools
@@ -214,3 +216,45 @@ def project_info(text: str) -> dict[str, str]:
     if isinstance(data.get("packageManager"), str):
         info["packageManager"] = data["packageManager"]
     return info
+
+
+def override_names(text: str) -> list[str]:
+    """The packages that yarn "resolutions", npm "overrides" or "pnpm.overrides" force to a
+    version, sorted and in lowercase.
+
+    Keys can name a path or a range: '**/@types/node', 'parent/child', 'pkg@^1', 'a>b'
+    (pnpm) → the last package named. npm's nested overrides are read at every level.
+    """
+    data, problem = read_json_object("", text)
+    if problem is not None:
+        return []
+    tables: list[Any] = [data.get("resolutions"), data.get("overrides")]
+    pnpm = data.get("pnpm")
+    if isinstance(pnpm, dict):
+        tables.append(pnpm.get("overrides"))
+    names: set[str] = set()
+    while tables:
+        table = tables.pop()
+        if not isinstance(table, dict):
+            continue
+        for key, value in table.items():
+            name = override_target(str(key))
+            if name:
+                names.add(name)
+            if isinstance(value, dict):  # npm: {"parent": {"child": "1.0"}}
+                tables.append(value)
+    return sorted(names)
+
+
+def override_target(key: str) -> str:
+    """'**/@types/node' → '@types/node'; 'a/b' → 'b'; 'a>b@^1' → 'b'; 'pkg@^1' → 'pkg';
+    '.' (npm's 'this package') → ''."""
+    last = key.split(">")[-1].strip()
+    parts = [part for part in last.split("/") if part and part != "**"]
+    if len(parts) >= 2 and parts[-2].startswith("@"):
+        name = f"{parts[-2]}/{parts[-1]}"
+    else:
+        name = parts[-1] if parts else ""
+    if "@" in name[1:]:
+        name = name[: name.index("@", 1)]  # drop '@range', keep a leading scope '@'
+    return name.lower() if name not in ("", ".") else ""

@@ -36,6 +36,7 @@ from analyzer.parsers.common import (
 PEP621 = "pyproject"
 POETRY = "poetry"
 UV = "uv"
+GROUP_TAG = "group"  # entry of a PEP 735 dependency group or a Poetry group
 POETRY_HINT = 'Use a Poetry version like "^1.2", ">=1.0,<2" or "1.2.3".'
 DYNAMIC_KEYS = ("dependencies", "optional-dependencies")
 
@@ -61,6 +62,11 @@ class Collector:
             self.evidence.append(found)
         if problem is not None:
             self.issues.append(problem)
+
+    def tag_since(self, start: int, tag: str) -> None:
+        """Add tag to every evidence item found since len(self.evidence) was start."""
+        for item in self.evidence[start:]:
+            item.tags.append(tag)
 
     def line_text(self, line: int) -> str:
         """The text of a 1-based line ('' if out of range), with credentials removed."""
@@ -136,10 +142,16 @@ def read_pep621(project_table: dict[str, Any], collector: Collector) -> None:
 
 
 def read_dependency_groups(groups: dict[str, Any], collector: Collector) -> None:
-    """PEP 735 groups. {include-group = "x"} entries are skipped: group x is read on its own."""
+    """PEP 735 groups. {include-group = "x"} entries are skipped: group x is read on its own.
+
+    Each entry gets the tag "group": a group is a separate install set, so the same package
+    in two groups is not a duplicate declaration (OBS-09).
+    """
     for group, values in groups.items():
         scope = scope_from_name(group, "dev")
+        start = len(collector.evidence)
         read_strings(values, "[dependency-groups]", group, scope, PEP621, collector)
+        collector.tag_since(start, GROUP_TAG)
 
 
 def read_strings(
@@ -178,12 +190,15 @@ def read_poetry(poetry: dict[str, Any], collector: Collector) -> None:
         header = f"[tool.poetry.group.{name}.dependencies]"
         sections.append((header, table(group, "dependencies"), scope_from_name(name, "dev")))
     for header, entries, scope in sections:
+        start = len(collector.evidence)
         for name, value in entries.items():
             if name.lower() == "python":
                 continue  # the Python version itself, not a package
             line = find_line(collector.text, name, header)
             for item in value if isinstance(value, list) else [value]:  # list = several constraints
                 collector.add(*poetry_entry(name, item, line, scope, collector))
+        if header.startswith("[tool.poetry.group."):
+            collector.tag_since(start, GROUP_TAG)  # a named group: see read_dependency_groups
 
 
 def poetry_entry(

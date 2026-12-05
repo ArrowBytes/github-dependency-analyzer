@@ -31,6 +31,7 @@ def test_dict_has_all_sections_in_order() -> None:
         "discovery",
         "projects",
         "dependencies",
+        "observations",
         "limitations",
         "issues",
     ]

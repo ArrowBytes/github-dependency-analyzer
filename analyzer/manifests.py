@@ -198,6 +198,7 @@ def parse_job(job: Job, text: str, result: ParsedFiles) -> None:
         result.not_analyzed.extend(python_pyproject.find_not_analyzed(job.path, text))
     if job.parser == PACKAGE_JSON:
         job.project.info = node_package_json.project_info(text)
+        job.project.overrides = node_package_json.override_names(text)
     if job.parser in PROJECT_NAME_READERS and "name" not in job.project.info:
         name = PROJECT_NAME_READERS[job.parser](text)
         if name:

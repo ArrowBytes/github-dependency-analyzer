@@ -15,6 +15,7 @@ from analyzer.models import (
     Snapshot,
     utc_now_iso,
 )
+from analyzer.observations import build_observations
 from analyzer.reconcile import reconcile, transitive_counts, uncertain_mappings
 from analyzer.sources import ScannedSources, scan_sources
 from analyzer.url_parser import RepoRef, parse_github_url
@@ -76,6 +77,7 @@ def analyze(
         reconcile(evidence, sources.scanned_projects), config
     )
     limitations += hidden_limitation(config, hidden)
+    observations = build_observations(projects, dependencies, evidence, snapshot.file_url)
     return AnalysisResult(
         snapshot=snapshot,
         config=config,
@@ -85,6 +87,7 @@ def analyze(
         discovery=discovery,
         projects=projects,
         dependencies=dependencies,
+        observations=observations,
         limitations=limitations,
         issues=tree_issues(tree)
         + config_files.issues

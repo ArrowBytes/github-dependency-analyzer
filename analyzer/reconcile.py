@@ -210,7 +210,7 @@ def build_dependency(
     uncertain = not declarations and any(map(is_uncertain, imports))
     scanned = project_id in scanned_projects and project_id.startswith(f"{ecosystem}:")
     status, notes = status_and_notes(items, ecosystem, observed_by, scanned, base)
-    conflicts = find_conflicts(items, ecosystem)
+    conflicts = [conflict.message for conflict in find_conflicts(items, ecosystem)]
     certainty, source, resolved = version_certainty(items, ecosystem)
     if conflicts:
         status, certainty, source, resolved = STATUS_CONFLICTING, "conflicting", "conflict", None

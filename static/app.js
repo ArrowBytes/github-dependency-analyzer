@@ -83,7 +83,41 @@ function showResults(data) {
   document.getElementById("dependency-count").textContent = data.dependencies.length;
   const rows = document.getElementById("dependency-rows");
   rows.replaceChildren(...data.dependencies.map(dependencyRow));
+  document.getElementById("observation-count").textContent = data.observations.length;
+  const observations = data.observations.map(observationItem);
+  if (observations.length === 0) {
+    const none = document.createElement("li");
+    none.textContent = "(none)";
+    observations.push(none);
+  }
+  document.getElementById("observations").replaceChildren(...observations);
   results.hidden = false;
+}
+
+// One observation: severity, code, project, dependency, message, then up to 5 evidence links.
+const MAX_OBSERVATION_LINKS = 5;
+function observationItem(observation) {
+  const item = document.createElement("li");
+  item.className = observation.severity === "warning" ? "observation-warning" : "observation-info";
+  const about = observation.dependency ? ` ${observation.dependency}` : "";
+  item.append(
+    `[${observation.severity}] ${observation.code} ${observation.project_id}${about}: `,
+    observation.message,
+    " ",
+  );
+  observation.evidence.slice(0, MAX_OBSERVATION_LINKS).forEach((place) => {
+    const link = document.createElement("a");
+    link.href = place.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = place.line === null ? place.file : `${place.file}:${place.line}`;
+    item.append(link, " ");
+  });
+  const more = observation.evidence.length - MAX_OBSERVATION_LINKS;
+  if (more > 0) {
+    item.append(`(+${more} more)`);
+  }
+  return item;
 }
 
 // One line describing a project: where it is, its files, and how many sources get scanned.
