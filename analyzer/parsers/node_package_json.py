@@ -100,6 +100,7 @@ def declared_evidence(
         location=info.location,
         ref=info.ref,
         alias=name if info.real_name else "",
+        requested=spec.strip(),  # the exact text, to find the matching lockfile entry
     ), None
 
 

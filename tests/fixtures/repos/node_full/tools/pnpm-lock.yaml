@@ -1,0 +1,76 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+catalogs:
+  default:
+    chalk:
+      specifier: ^5.3.0
+      version: 5.3.0
+
+importers:
+
+  .:
+    devDependencies:
+      prettier:
+        specifier: ^3.3.0
+        version: 3.3.3
+
+  cli:
+    dependencies:
+      chalk:
+        specifier: 'catalog:'
+        version: 5.3.0
+      lodash:
+        specifier: ^4.17.0
+        version: 4.17.21
+      shared:
+        specifier: workspace:*
+        version: link:../shared
+      yargs:
+        specifier: ^17.7.0
+        version: 17.7.2
+
+  shared:
+    dependencies:
+      lodash:
+        specifier: ^3.10.0
+        version: 3.10.1
+
+packages:
+
+  chalk@5.3.0:
+    resolution: {integrity: sha512-a}
+
+  cliui@8.0.1:
+    resolution: {integrity: sha512-b}
+
+  lodash@3.10.1:
+    resolution: {integrity: sha512-c}
+
+  lodash@4.17.21:
+    resolution: {integrity: sha512-d}
+
+  prettier@3.3.3:
+    resolution: {integrity: sha512-e}
+
+  yargs@17.7.2:
+    resolution: {integrity: sha512-f}
+
+snapshots:
+
+  chalk@5.3.0: {}
+
+  cliui@8.0.1: {}
+
+  lodash@3.10.1: {}
+
+  lodash@4.17.21: {}
+
+  prettier@3.3.3: {}
+
+  yargs@17.7.2:
+    dependencies:
+      cliui: 8.0.1

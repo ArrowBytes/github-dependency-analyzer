@@ -134,8 +134,9 @@ class Evidence:
           script reference, location is the script's name.
     alias: the name a Node package is installed under when it is an alias
           ('"my-react": "npm:react@18"' → raw_name "react", alias "my-react").
-    requested: in a Node lockfile, the version range the project asked for, as the lockfile
-          recorded it (compared with package.json in M9/M10).
+    requested: the exact version text a Node project asked for: in package.json the spec as
+          written, in a lockfile the range the lockfile recorded. The reconciler uses the
+          lockfile entry whose range matches package.json (yarn/pnpm can hold several versions).
     """
 
     kind: str

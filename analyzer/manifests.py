@@ -9,7 +9,7 @@ file before it is read. A 'seen' set stops include loops.
 
 A Node lockfile shared by a workspace is downloaded once and parsed once per project that uses
 it (Job.more_projects). package.json files that discovery already downloaded are not fetched
-again. A manifest or lockfile that has no parser yet is listed as "found but not analyzed".
+again.
 """
 
 import posixpath
@@ -22,6 +22,8 @@ from analyzer.models import Evidence, Issue, NotAnalyzed, Project
 from analyzer.parsers import (
     node_locks,
     node_package_json,
+    node_pnpm,
+    node_yarn,
     python_locks,
     python_pipfile,
     python_pyproject,
@@ -40,6 +42,8 @@ SETUP_PY = "setup-py"
 SETUP_CFG = "setup-cfg"
 PACKAGE_JSON = "package-json"
 NPM_LOCK = "npm-lock"
+YARN_LOCK = "yarn-lock"
+PNPM_LOCK = "pnpm-lock"
 FILE_NAMES = {
     "Pipfile": PIPFILE,
     "Pipfile.lock": PIPFILE_LOCK,
@@ -51,6 +55,8 @@ FILE_NAMES = {
     "package.json": PACKAGE_JSON,
     "package-lock.json": NPM_LOCK,
     "npm-shrinkwrap.json": NPM_LOCK,
+    "yarn.lock": YARN_LOCK,
+    "pnpm-lock.yaml": PNPM_LOCK,
 }
 Parser = Callable[[str, str, Project], tuple[list[Evidence], list[Issue]]]
 PARSERS: dict[str, Parser] = {
@@ -63,6 +69,8 @@ PARSERS: dict[str, Parser] = {
     SETUP_CFG: python_setup.parse_setup_cfg,
     PACKAGE_JSON: node_package_json.parse,
     NPM_LOCK: node_locks.parse_npm_lock,
+    YARN_LOCK: node_yarn.parse_yarn_lock,
+    PNPM_LOCK: node_pnpm.parse_pnpm_lock,
 }
 
 Downloader = Callable[[list[TreeEntry]], Downloads]
@@ -109,21 +117,19 @@ def parser_kind(path: str) -> str | None:
     return None
 
 
-def initial_jobs(projects: list[Project]) -> tuple[dict[str, Job], list[NotAnalyzed]]:
-    """A job for every manifest and lockfile that has a parser; the others are not analyzed."""
+def initial_jobs(projects: list[Project]) -> dict[str, Job]:
+    """A job for every manifest and lockfile of every project (all of them have a parser)."""
     jobs: dict[str, Job] = {}
-    not_analyzed: dict[str, NotAnalyzed] = {}
     for project in projects:
         for path in project.manifests + project.lockfiles:
             kind = parser_kind(path)
             if kind is None:
-                reason = f"{posixpath.basename(path)} is not parsed yet"
-                not_analyzed.setdefault(path, NotAnalyzed(path, reason))
-            elif path not in jobs:
+                continue  # discovery only assigns files that have a parser
+            if path not in jobs:
                 jobs[path] = Job(path, kind, project)
             elif project.id not in {known.id for known in jobs[path].projects}:
                 jobs[path].more_projects.append(project)
-    return jobs, sorted(not_analyzed.values(), key=lambda item: item.path)
+    return jobs
 
 
 def parse_dependency_files(
@@ -138,8 +144,8 @@ def parse_dependency_files(
     or None when that download failed; these are not requested (or reported) again.
     """
     entries = {entry.path: entry for entry in tree.entries if entry.type == "blob"}
-    jobs, not_analyzed = initial_jobs(projects)
-    result = ParsedFiles(not_analyzed=not_analyzed)
+    jobs = initial_jobs(projects)
+    result = ParsedFiles()
     known = prefetched or {}
     texts: dict[str, str] = {
         path: text for path, text in known.items() if text is not None and path in jobs

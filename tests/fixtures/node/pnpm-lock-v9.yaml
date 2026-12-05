@@ -1,0 +1,68 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+catalogs:
+  default:
+    react:
+      specifier: ^18.2.0
+      version: 18.3.1
+
+importers:
+
+  .:
+    devDependencies:
+      typescript:
+        specifier: ~5.6.2
+        version: 5.6.3
+
+  packages/web:
+    dependencies:
+      '@scope/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: 'catalog:'
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+      string-width-cjs:
+        specifier: npm:string-width@^4.2.0
+        version: string-width@4.2.3
+
+  packages/ui:
+    dependencies:
+      react:
+        specifier: ^18.0.0
+        version: 18.3.1
+
+packages:
+
+  loose-envify@1.4.0:
+    resolution: {integrity: sha512-abc}
+
+  react-dom@18.3.1:
+    resolution: {integrity: sha512-def}
+    peerDependencies:
+      react: ^18.3.1
+
+  react@18.3.1:
+    resolution: {integrity: sha512-ghi}
+
+  string-width@4.2.3:
+    resolution: {integrity: sha512-jkl}
+
+  typescript@5.6.3:
+    resolution: {integrity: sha512-mno}
+
+snapshots:
+
+  loose-envify@1.4.0: {}
+
+  react-dom@18.3.1(react@18.3.1):
+    dependencies:
+      loose-envify: 1.4.0
+      react: 18.3.1

@@ -1,0 +1,6 @@
+packages:
+  - "cli"
+  - "shared"
+
+catalog:
+  chalk: ^5.3.0

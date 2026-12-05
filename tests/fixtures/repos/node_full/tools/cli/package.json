@@ -1,0 +1,9 @@
+{
+  "name": "cli",
+  "dependencies": {
+    "chalk": "catalog:",
+    "lodash": "^4.17.0",
+    "shared": "workspace:*",
+    "yargs": "^17.7.0"
+  }
+}

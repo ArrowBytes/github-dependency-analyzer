@@ -371,7 +371,7 @@ def node_full():
 
 
 def test_node_full_dependencies(node_full) -> None:
-    """Shared lockfile versions per member, a manifest pin, a workspace link, script use."""
+    """npm, yarn and pnpm lockfiles; workspace links; script use; the matching lodash copy."""
     result, _ = node_full
     summary = [
         (d.project_id, d.name, d.ecosystem, d.scopes, d.version_certainty, d.version_source,
@@ -386,13 +386,36 @@ def test_node_full_dependencies(node_full) -> None:
         ("node:packages/api", "express", "node", ["runtime"], "exact", "lockfile", "4.19.2",
          unable),
         ("node:packages/api", "nodemon", "node", ["dev"], "exact", "lockfile", "3.1.7", observed),
-        ("node:packages/legacy", "left-pad", "node", ["runtime"], "exact", "pinned in manifest",
-         "1.3.0", unable),
+        ("node:packages/legacy", "left-pad", "node", ["runtime"], "exact", "lockfile", "1.3.0",
+         unable),  # from packages/legacy/yarn.lock
         ("node:packages/web", "api", "node", ["runtime"], "unknown", "workspace package", None,
          unable),
         ("node:packages/web", "react", "node", ["runtime"], "exact", "lockfile", "18.3.1",
          unable),
+        ("node:tools", "prettier", "node", ["dev"], "exact", "lockfile", "3.3.3", observed),
+        ("node:tools/cli", "chalk", "node", ["runtime"], "exact", "lockfile", "5.3.0", unable),
+        ("node:tools/cli", "lodash", "node", ["runtime"], "exact", "lockfile", "4.17.21", unable),
+        ("node:tools/cli", "shared", "node", ["runtime"], "unknown", "workspace package", None,
+         unable),
+        ("node:tools/cli", "yargs", "node", ["runtime"], "exact", "lockfile", "17.7.2", unable),
+        ("node:tools/shared", "lodash", "node", ["runtime"], "exact", "lockfile", "3.10.1",
+         unable),
     ]  # fmt: skip
+
+
+def test_node_full_pnpm_picks_the_copy_package_json_asked_for(node_full) -> None:
+    """tools/pnpm-lock.yaml holds lodash 3.10.1 and 4.17.21; cli asked ^4.17.0 → 4.17.21.
+
+    The lockfile line used is the importer entry whose specifier matches package.json.
+    """
+    result, _ = node_full
+    lodash = next(d for d in result.dependencies if d.project_id == "node:tools/cli"
+                  and d.name == "lodash")  # fmt: skip
+    matched = [e for e in lodash.evidence if e.requested == "^4.17.0"]
+    assert [(e.file_path, e.line, e.version_spec) for e in matched] == [
+        ("tools/cli/package.json", 5, "^4.17.0"),
+        ("tools/pnpm-lock.yaml", 26, "4.17.21"),
+    ]
 
 
 def test_node_full_evidence_links_to_the_right_lines(node_full) -> None:
@@ -415,25 +438,34 @@ def test_node_full_projects_info_and_transitive_counts(node_full) -> None:
         ("node:packages/api", {"name": "api"}, 3),
         ("node:packages/legacy", {"name": "legacy"}, 6),
         ("node:packages/web", {"name": "web"}, 5),
+        ("node:tools", {"name": "tools"}, 4),
+        ("node:tools/cli", {"name": "cli"}, 2),  # cliui, prettier
+        ("node:tools/shared", {"name": "shared"}, 4),
     ]  # fmt: skip
 
 
 def test_node_full_downloads_each_file_once_and_no_source(node_full) -> None:
-    """package.json files come from discovery's download; the lockfile is fetched once."""
+    """package.json files come from discovery's download; each lockfile is fetched once."""
     _, fake = node_full
+    assert len(fake.downloaded) == len(set(fake.downloaded))
     assert sorted(fake.downloaded) == [
         "package-lock.json",
         "package.json",
         "packages/api/package.json",
         "packages/legacy/package.json",
+        "packages/legacy/yarn.lock",
         "packages/web/package.json",
+        "tools/cli/package.json",
+        "tools/package.json",
+        "tools/pnpm-lock.yaml",
+        "tools/pnpm-workspace.yaml",
+        "tools/shared/package.json",
     ]
 
 
-def test_node_full_lists_yarn_lock_as_not_analyzed(node_full) -> None:
-    """yarn.lock is found (a lockfile of packages/legacy) but only parsed from M5b."""
+def test_node_full_has_nothing_unparsed_and_no_issues(node_full) -> None:
+    """Every Node lockfile kind is read now; the fixture has no broken files."""
     result, _ = node_full
-    assert [(n.path, n.reason) for n in result.discovery.not_analyzed] == [
-        ("packages/legacy/yarn.lock", "yarn.lock is not parsed yet")
-    ]
+    assert result.discovery.not_analyzed == []
     assert result.issues == []
+    assert result.discovery.monorepo_reason == "Yes, 7 projects (workspaces)"

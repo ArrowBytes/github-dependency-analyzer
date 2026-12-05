@@ -109,8 +109,11 @@ def version_certainty(
     exact = exact_version if ecosystem == "node" else exact_pin  # '1.2.3' vs '==1.2.3'
     declarations = [item for item in items if is_declaration(item)]
     constraints = [item for item in items if "constraint" in item.tags]
-    for item in items:
-        version = exact(item.version_spec) if "lock-entry" in item.tags else None
+    locks = [item for item in items if "lock-entry" in item.tags]
+    if ecosystem == "node":
+        locks = matching_locks(locks, declarations)
+    for item in locks:
+        version = exact(item.version_spec)
         if version is not None:
             return "exact", "lockfile", version
     for item in declarations:
@@ -132,6 +135,32 @@ def version_certainty(
     if declarations and all(UNKNOWN_VERSION_TAGS & set(item.tags) for item in declarations):
         return "unknown", "unable to determine", None
     return "unbounded", "none", None
+
+
+def matching_locks(locks: list[Evidence], declarations: list[Evidence]) -> list[Evidence]:
+    """The Node lockfile entries that really belong to what package.json asked for.
+
+    yarn and pnpm lockfiles can hold several versions of one name ('lodash@^3' → 3.10.1 and
+    'lodash@^4' → 4.17.21), so an entry counts only if the range it records ('requested')
+    is the range package.json wrote. A lockfile that records ranges for this name but not
+    package.json's range is out of date for it (OBS-03, M10) and gives no version. Entries
+    from files that record no range (npm v1, other packages' copies) are used only when
+    they all agree on one version.
+    """
+    asked = {same_spacing(item.requested) for item in declarations if item.requested}
+    matched = [item for item in locks if item.requested and same_spacing(item.requested) in asked]
+    if matched:
+        return matched
+    files_with_ranges = {item.file_path for item in locks if item.requested}
+    others = [
+        item for item in locks if not item.requested and item.file_path not in files_with_ranges
+    ]
+    return others if len({item.version_spec for item in others}) == 1 else []
+
+
+def same_spacing(text: str) -> str:
+    """'>= 1.0   <2' and '>= 1.0 <2' compare equal: runs of spaces become one."""
+    return " ".join(text.split())
 
 
 def exact_pin(spec: str) -> str | None:

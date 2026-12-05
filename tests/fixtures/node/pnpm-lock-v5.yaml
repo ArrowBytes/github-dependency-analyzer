@@ -1,0 +1,35 @@
+lockfileVersion: 5.4
+
+specifiers:
+  jest: ^29.7.0
+  my-react: npm:react@^18.2.0
+  react-dom: ^18.2.0
+
+dependencies:
+  my-react: /react/18.3.1
+  react-dom: 18.3.1_react@18.3.1
+
+devDependencies:
+  jest: 29.7.0
+
+packages:
+
+  /@jest/core/29.7.0:
+    resolution: {integrity: sha512-abc}
+    dev: true
+
+  /jest/29.7.0:
+    resolution: {integrity: sha512-def}
+    dev: true
+
+  /loose-envify/1.4.0:
+    resolution: {integrity: sha512-ghi}
+    dev: false
+
+  /react-dom/18.3.1_react@18.3.1:
+    resolution: {integrity: sha512-jkl}
+    dev: false
+
+  /react/18.3.1:
+    resolution: {integrity: sha512-mno}
+    dev: false

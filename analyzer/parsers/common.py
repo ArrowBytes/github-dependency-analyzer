@@ -1,10 +1,12 @@
 """Helpers shared by the dependency-file parsers: scopes, URLs, versions, line search, issues."""
 
+import functools
 import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
 
+import yaml
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
@@ -18,6 +20,8 @@ ARCHIVE_NAME = re.compile(r"^(.+?)-\d")  # 'python-dateutil-2.9.0.tar.gz' → 'p
 EGG = re.compile(r"(?:^|&)egg=([^&\[]+)")
 URL_USERINFO = re.compile(r"(://)[^/\s@]+@")  # '://user:token@'
 POETRY_PART = re.compile(r"^(\^|~=|~|==|!=|<=|>=|<|>|=)?\s*(\S+)$")
+YAML_KEY = re.compile(r"^(.*?):(?:\s|$)")  # 'key: value' or 'key:' → key
+YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the fast C loader when installed
 
 
 def scope_from_name(name: str, default: str) -> str:
@@ -313,3 +317,71 @@ def read_json_object(path: str, text: str) -> tuple[dict[str, Any], Issue | None
     if not isinstance(data, dict):
         return {}, malformed_file_issue(path, "expected a JSON object at the top")
     return data, None
+
+
+@functools.lru_cache(maxsize=8)
+def load_yaml(text: str) -> Any:
+    """Parse YAML safely (no code runs) with the fast loader; raises yaml.YAMLError.
+
+    Cached, because a lockfile shared by a workspace is parsed once per member: the second
+    member gets the same (read-only) data without parsing the text again.
+    """
+    return yaml.load(text, Loader=YAML_LOADER)  # a safe loader: builds plain data only
+
+
+class YamlLines:
+    """Line numbers of the keys in a YAML file, found by following the indentation.
+
+    YAML parsers don't report line numbers, so one pass over the text records the line of every
+    'key:' under its path, e.g. ('importers', 'packages/web', 'dependencies', 'react') → 12.
+    The first occurrence of a path wins. Quoted keys are unquoted; list items are skipped.
+    """
+
+    def __init__(self, text: str, first_line: int = 1) -> None:
+        """Index every key line once, starting at first_line (to read one YAML document of
+        several); line numbers always count from the top of the whole text."""
+        self.lines = text.splitlines()
+        self.paths: dict[tuple[str, ...], int] = {}
+        stack: list[tuple[int, str]] = []  # (indent, key) of the open parents
+        for index, line in enumerate(self.lines):
+            if index + 1 < first_line:
+                continue
+            stripped = line.strip()
+            if not stripped or stripped.startswith(("#", "- ")):
+                continue
+            key = yaml_key(stripped)
+            if key is None:
+                continue
+            indent = len(line) - len(line.lstrip(" "))
+            while stack and stack[-1][0] >= indent:
+                stack.pop()
+            stack.append((indent, key))
+            self.paths.setdefault(tuple(item[1] for item in stack), index + 1)
+
+    def line_of(self, *path: str) -> int:
+        """1-based line of the deepest part of path that exists (1 if none does)."""
+        for end in range(len(path), 0, -1):
+            if path[:end] in self.paths:
+                return self.paths[path[:end]]
+        return 1
+
+    def text_of(self, line: int) -> str:
+        """The stripped text of a 1-based line."""
+        return self.lines[line - 1].strip() if 0 < line <= len(self.lines) else ""
+
+
+@functools.lru_cache(maxsize=8)
+def yaml_lines(text: str, first_line: int = 1) -> YamlLines:
+    """A cached YamlLines, so a lockfile shared by a workspace is indexed only once."""
+    return YamlLines(text, first_line)
+
+
+def yaml_key(stripped: str) -> str | None:
+    """The key of a stripped YAML line: '"a@1, a@2": ...' → 'a@1, a@2'; None if no key."""
+    if stripped[0] in "\"'":
+        end = stripped.find(stripped[0], 1)
+        if end > 0 and stripped[end + 1 : end + 2] == ":":
+            return stripped[1:end]
+        return None
+    match = YAML_KEY.match(stripped)
+    return match.group(1).strip() if match else None

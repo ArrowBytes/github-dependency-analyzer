@@ -1,18 +1,22 @@
 """Tests for the helpers shared by all parsers (analyzer/parsers/common.py)."""
 
 import pytest
+import yaml
 
 from analyzer.parsers.common import (
+    YamlLines,
     describe_url,
     find_entry_line,
     find_line,
     git_info,
+    load_yaml,
     name_from_path,
     poetry_spec,
     redact,
     scope_from_name,
     spec_from_text,
     strip_password,
+    yaml_key,
 )
 
 
@@ -171,3 +175,69 @@ def test_find_entry_line_starts_at_the_key() -> None:
     assert find_entry_line(text, "pytest", "[deps]", "dev") == 2
     assert find_entry_line(text, "pytest", "[deps]", "test") == 4
     assert find_entry_line(text, "missing", "[deps]", "test") == 3
+
+
+# --- YAML helpers (M5b) -----------------------------------------------------------------------
+
+YAML_TEXT = """\
+# a comment
+importers:
+
+  .:
+    dependencies:
+      react:
+        specifier: ^18.2.0
+  'packages/web':
+    dependencies:
+      react: {specifier: ^18.0.0}
+      - not a key
+packages:
+  "a@npm:1, a@npm:2":
+    version: 1.0.0
+  bad "quote: x
+  plain continuation text
+"""
+
+
+def test_yaml_lines_follow_indentation() -> None:
+    """The same key under two parents gets two lines; quoted keys are unquoted."""
+    lines = YamlLines(YAML_TEXT)
+    assert lines.line_of("importers", ".", "dependencies", "react") == 6
+    assert lines.line_of("importers", "packages/web", "dependencies", "react") == 10
+    assert lines.line_of("packages", "a@npm:1, a@npm:2") == 13
+    assert lines.text_of(13) == '"a@npm:1, a@npm:2":'
+
+
+def test_yaml_lines_fall_back_to_the_deepest_known_parent() -> None:
+    """A missing key → its parent's line; nothing known → line 1; text_of guards the range."""
+    lines = YamlLines(YAML_TEXT)
+    assert lines.line_of("importers", "docs", "dependencies") == 2
+    assert lines.line_of("nothing") == 1
+    assert lines.text_of(0) == ""
+    assert lines.text_of(999) == ""
+
+
+@pytest.mark.parametrize(
+    ("line", "key"),
+    [
+        ("react: 18.2.0", "react"),
+        ("react:", "react"),
+        ("'@scope/ui':", "@scope/ui"),
+        ('"a@npm:^1, a@npm:^2":', "a@npm:^1, a@npm:^2"),
+        ("/react@18.2.0(x@1):", "/react@18.2.0(x@1)"),
+        ("no colon here", None),
+        ('"unterminated', None),
+        ('"quoted" without colon', None),
+    ],
+)
+def test_yaml_key(line: str, key: str | None) -> None:
+    """The key part of a YAML line."""
+    assert yaml_key(line) == key
+
+
+def test_load_yaml_is_cached_and_safe() -> None:
+    """The same text is parsed once; tags that would build Python objects are refused."""
+    text = "a: 1\n"
+    assert load_yaml(text) is load_yaml(text)
+    with pytest.raises(yaml.YAMLError):
+        load_yaml("x: !!python/object/apply:os.system ['echo hi']\n")
