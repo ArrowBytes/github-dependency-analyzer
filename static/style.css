@@ -12,3 +12,4 @@ th { background: #f4f4f4; }
 .note { color: #555; font-style: italic; margin-top: 0; }
 .observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.3rem 0; }
 .observation-info { border-left: 4px solid #9db3d6; padding-left: 0.4rem; margin: 0.3rem 0; }
+.download { display: inline-block; margin-right: 1rem; padding: 0.3rem 0.7rem; border: 1px solid #1565c0; border-radius: 4px; text-decoration: none; }

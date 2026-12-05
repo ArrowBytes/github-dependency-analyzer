@@ -1,0 +1,23 @@
+/* Styles of report.html: inlined into the report, so it needs no other file. Basic on purpose. */
+body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 1200px; color: #1c1c1c; }
+h1 { margin-bottom: 0.3rem; }
+h2 { border-bottom: 1px solid #ddd; padding-bottom: 0.2rem; margin-top: 2.2rem; }
+.stamp { background: #eef3fb; padding: 0.6rem; font-family: ui-monospace, monospace; }
+.note { color: #555; font-style: italic; }
+.warning { border: 1px solid #b38600; background: #fff8e1; padding: 0.6rem; }
+table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; font-size: 0.92rem; }
+th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: #f4f4f4; }
+td.number { text-align: right; }
+code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; }
+.level { font-weight: bold; }
+.level-High { color: #2e7d32; }
+.level-Medium { color: #a06b00; }
+.level-Low { color: #c62828; }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: middle; }
+.legend span.item { margin-right: 1rem; white-space: nowrap; }
+.graph { height: 640px; border: 1px solid #ccc; margin: 0.5rem 0 1.5rem; }
+.observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.4rem 0; }
+.observation-info { border-left: 4px solid #9db3d6; padding-left: 0.4rem; margin: 0.4rem 0; }
+.appendix h3 { margin: 1.4rem 0 0.2rem; font-size: 1rem; }
+.graph-tooltip { max-width: 420px; white-space: normal; }

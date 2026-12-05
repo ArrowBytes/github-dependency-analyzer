@@ -1,0 +1,258 @@
+<!doctype html>
+{#- The self-contained report (spec 5.12). Every value is escaped by Jinja (autoescape);
+    only our own CSS and vis-network are inserted with |safe (checked in html_report.py). -#}
+{%- set s = data.summary -%}
+{%- set snap = data.snapshot -%}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency report: {{ snap.owner }}/{{ snap.repo }} @ {{ snap.sha[:7] }}</title>
+<style>
+{{ stylesheet | safe }}
+</style>
+</head>
+<body>
+
+<!-- 1. Snapshot -->
+<h1>Dependency report: {{ snap.owner }}/{{ snap.repo }}</h1>
+<p class="stamp">{{ snap.stamp }}</p>
+<p class="note">Every result below describes this exact commit
+  (<a href="https://github.com/{{ snap.owner }}/{{ snap.repo }}/tree/{{ snap.sha }}">{{ snap.sha }}</a>).
+  Made by the GitHub Dependency Analyzer; no code from the repository was run.</p>
+
+<!-- 2. Summary and overall confidence -->
+<h2 id="summary">Summary</h2>
+{% if s.incomplete %}
+<p class="warning"><strong>INCOMPLETE:</strong> {{ s.missed_files | length }} file(s) could not be
+  downloaded: {{ s.missed_files | join(", ") }}.</p>
+{% endif %}
+<p>Overall analysis confidence:
+  <span class="level level-{{ s.overall_confidence.level }}">{{ s.overall_confidence.level }}</span></p>
+<ul>
+{% for reason in s.overall_confidence.reasons %}  <li>{{ reason }}</li>
+{% endfor %}</ul>
+<table>
+  <tr><th>Project types</th><td>{{ s.project_types | join(", ") or "none" }}</td></tr>
+  <tr><th>Projects</th><td>{{ s.project_count }}</td></tr>
+  <tr><th>Monorepo</th><td>{{ s.monorepo_reason }}</td></tr>
+  <tr><th>Files</th><td>{{ s.files_total }} in the repository: {{ s.files_examined }} examined,
+    {{ s.files_skipped }} in skipped folders, {{ s.files_other }} of no interest</td></tr>
+  <tr><th>Source files</th><td>{{ s.source_files_scanned }} of {{ s.source_files_total }} scanned for imports</td></tr>
+  <tr><th>Direct dependencies</th><td>{{ s.dependency_count }}</td></tr>
+  <tr><th>By status</th><td>
+    {%- for status, count in s.by_status.items() %}
+    <span class="swatch" style="background: {{ colors.status.get(status, colors.unknown) }}"></span>{{ status }}: {{ count }}{% if not loop.last %};{% endif %}
+    {%- else %}none{% endfor %}</td></tr>
+  <tr><th>By confidence</th><td>
+    {%- for level, count in s.by_confidence.items() %}{{ level }}: {{ count }}{% if not loop.last %}; {% endif %}
+    {%- else %}none{% endfor %}</td></tr>
+  <tr><th>Observations</th><td>
+    {%- for severity, count in s.observations.items() %}{{ severity }}: {{ count }}{% if not loop.last %}; {% endif %}
+    {%- else %}none{% endfor %}</td></tr>
+  <tr><th>GitHub API</th><td>{{ s.api_usage.calls_used }} call(s) used
+    {%- if s.api_usage.remaining is not none %}, {{ s.api_usage.remaining }} of {{ s.api_usage.limit }} left{% endif %}
+    {%- if not s.api_usage.has_token %} (no token: 60 calls per hour){% endif %}</td></tr>
+</table>
+<details>
+  <summary>Settings used</summary>
+  <table>
+  {% for key, value in data.config.items() %}  <tr><th>{{ key }}</th><td>{{ value | join(", ") if value is iterable and value is not string else value }}</td></tr>
+  {% endfor %}</table>
+</details>
+
+<!-- 3. Limitations -->
+<h2 id="limitations">Limitations</h2>
+<p class="note">"Declared but not observed" is {{ not_proof[0] | lower }}{{ not_proof[1:] }}</p>
+<ul>
+{% for limitation in data.limitations %}  <li>{{ limitation }}</li>
+{% else %}  <li>(none)</li>
+{% endfor %}</ul>
+{% if data.issues %}
+<h3>Problems met while reading files ({{ data.issues | length }})</h3>
+<ul>
+{% for issue in data.issues %}  <li>[{{ issue.severity }}] {{ issue.code }} {{ issue.file }}: {{ issue.message }} {{ issue.hint }}</li>
+{% endfor %}</ul>
+{% endif %}
+
+<!-- 4. How we score -->
+<h2 id="scoring">How we score</h2>
+<p>Each dependency gets a confidence level from the rules below, and a score that adds up
+  the points of the clues found, kept inside the level's band.</p>
+<table>
+  <tr><th>Level</th><th>When</th><th>Score band</th></tr>
+{% for level, rule in level_rules %}  <tr><td class="level level-{{ level }}">{{ level }}</td><td>{{ rule }}</td>
+    <td>{% for band_level, low, high in bands if band_level == level %}{{ low }}–{{ high }}{% endfor %}</td></tr>
+{% endfor %}</table>
+<table>
+  <tr><th>Clue</th><th>Points</th></tr>
+{% for clue, points in scoring %}  <tr><td>{{ clue }}</td><td class="number">{{ points }}</td></tr>
+{% endfor %}</table>
+
+<!-- 5. Projects -->
+<h2 id="projects">Projects ({{ data.projects | length }})</h2>
+<table>
+  <tr><th>Project</th><th>Manifests</th><th>Lockfiles</th><th>Docker files</th><th>Details</th></tr>
+{% for p in data.projects %}  <tr>
+    <td>{{ p.id }}{% if not p.has_manifest %} (no manifest){% endif %}</td>
+    <td>{{ p.manifests | join(", ") or "none" }}</td>
+    <td>{{ p.lockfiles | join(", ") or "none" }}</td>
+    <td>{{ p.docker_files | join(", ") or "none" }}</td>
+    <td>source files: {{ p.source_files | length }} of {{ p.source_files_total }} scanned
+      {%- if p.workspace_root is not none %}; workspace member of '{{ p.workspace_root }}'{% endif %}
+      {%- for key, value in p.info.items() %}; {{ key }} {{ value }}{% endfor %}
+      {%- if p.overrides %}; overrides: {{ p.overrides | join(", ") }}{% endif %}
+      {%- if p.transitive_ignored_count %}; {{ p.transitive_ignored_count }} indirect package(s) in lockfiles not listed{% endif %}</td>
+  </tr>
+{% endfor %}</table>
+{% if data.discovery.not_analyzed %}
+<p>Found but not analyzed:</p>
+<ul>
+{% for item in data.discovery.not_analyzed %}  <li>{{ item.path }} ({{ item.reason }})</li>
+{% endfor %}</ul>
+{% endif %}
+
+<!-- 6. Dependency inventory -->
+<h2 id="dependencies">Dependencies ({{ data.dependencies | length }})</h2>
+<table>
+  <tr><th>Project</th><th>Name</th><th>Version</th><th>Certainty</th><th>Status</th>
+    <th>Confidence</th><th>Purpose</th><th>Notes</th></tr>
+{% for d in data.dependencies %}  <tr>
+    <td>{{ d.project_id }}</td>
+    <td><a href="#dep-{{ loop.index }}">{{ d.name }}</a> <small>({{ d.ecosystem }})</small></td>
+    <td>{{ d.resolved_version or (d.declared_specs | join(", ")) or "none" }}</td>
+    <td>{{ d.version_certainty }}</td>
+    <td><span class="swatch" style="background: {{ colors.status.get(d.status, colors.unknown) }}"></span>{{ d.status }}</td>
+    <td title="{{ d.confidence_breakdown }}"><span class="level level-{{ d.confidence }}">{{ d.confidence }}</span> {{ d.confidence_score }}</td>
+    <td>{{ d.purpose }}</td>
+    <td>{% for conflict in d.conflicts %}<strong>Conflict:</strong> {{ conflict }}<br>{% endfor %}
+      {%- for note in d.notes %}{{ note }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+  </tr>
+{% endfor %}</table>
+
+<!-- 7. Observations -->
+<h2 id="observations">Observations ({{ data.observations | length }})</h2>
+<p class="note">Dependency-management observations, not vulnerability findings.</p>
+<ul>
+{% for o in data.observations %}  <li class="observation-{{ o.severity }}">[{{ o.severity }}] {{ o.code }} {{ o.project_id }}
+    {%- if o.dependency %} {{ o.dependency }}{% endif %}: {{ o.message }}
+    {%- for place in o.evidence %} <a href="{{ place.url }}">{{ place.file }}{% if place.line is not none %}:{{ place.line }}{% endif %}</a>{% endfor %}</li>
+{% else %}  <li>(none)</li>
+{% endfor %}</ul>
+
+<!-- 8. Graphs -->
+<h2 id="graphs">Graphs</h2>
+<p class="legend">
+{% for status, color in colors.status.items() %}  <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
+{% endfor %}</p>
+<p><label for="graph-project">Show:</label>
+  <select id="graph-project">
+    <option value="">All projects</option>
+{% for project_id in projects_with_graphs %}    <option value="{{ project_id }}">{{ project_id }}</option>
+{% endfor %}  </select>
+  <span id="graph-note" class="note"></span></p>
+<h3>Project graph: repository → project → direct dependency</h3>
+<div id="project-graph" class="graph"></div>
+<h3>Evidence graph: file → declares / resolves / imports / references → dependency</h3>
+<div id="evidence-graph" class="graph"></div>
+{% if images %}
+<p class="note">Pictures of the project graph (PNG and SVG) are saved next to this report:
+  {{ images | join(", ") }}.</p>
+{% endif %}
+
+<!-- 9. Evidence appendix -->
+<h2 id="evidence">Evidence appendix</h2>
+<div class="appendix">
+{% for d in data.dependencies %}<h3 id="dep-{{ loop.index }}">{{ d.name }} ({{ d.ecosystem }}, {{ d.project_id }}): {{ d.status }}</h3>
+<p>{{ d.confidence_breakdown }}</p>
+<table>
+  <tr><th>Kind</th><th>Where</th><th>Line</th><th>Scope</th><th>Tags</th></tr>
+{% for e in d.evidence %}  <tr><td>{{ e.kind }}</td>
+    <td><a href="{{ e.file_url }}">{{ e.file_path }}:{% if e.cell is not none %}cell {{ e.cell }}:{% endif %}{{ e.line }}</a></td>
+    <td><code>{{ e.line_text }}</code></td><td>{{ e.scope }}</td><td>{{ e.tags | join(", ") }}</td></tr>
+{% endfor %}</table>
+{% endfor %}</div>
+
+<script>
+{{ vis_network | safe }}
+</script>
+<script>
+// Draws the two interactive graphs with vis-network, with a project filter for big repos.
+// Text from the repository is only ever set as plain text (labels, textContent tooltips).
+const GRAPHS = {{ graphs | tojson }};
+const COLORS = {{ colors | tojson }};
+const BIG_GRAPH_NODES = {{ big_graph_nodes | tojson }};
+const SIZES = { repository: 26, project: 18, file: 10, dependency: 10 };
+const networks = {};
+
+function nodeColor(node) {
+  if (node.kind === "dependency") return COLORS.status[node.status] || COLORS.unknown;
+  return COLORS.kind[node.kind] || COLORS.unknown;
+}
+
+function tooltip(text) {
+  const element = document.createElement("div");
+  element.className = "graph-tooltip";
+  element.textContent = text;
+  return element;
+}
+
+// The part of a graph that belongs to one project ("" = everything).
+function part(graph, project) {
+  if (project === "") return graph;
+  const nodes = graph.nodes.filter((n) => n.kind === "repository" || n.projects.includes(project));
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges = graph.edges.filter(
+    (e) => e.project_id === project && ids.has(e.source) && ids.has(e.target),
+  );
+  return { nodes: nodes, edges: edges };
+}
+
+function draw(containerId, graph, showEdgeLabels) {
+  const nodes = graph.nodes.map((n) => ({
+    id: n.id,
+    label: n.label,
+    title: tooltip(n.title || n.label),
+    color: nodeColor(n),
+    shape: n.kind === "file" ? "box" : "dot",
+    size: SIZES[n.kind] || 10,
+    font: n.kind === "file" ? { color: "#1c1c1c" } : undefined,
+  }));
+  const edges = graph.edges.map((e, index) => ({
+    id: index,
+    from: e.source,
+    to: e.target,
+    label: showEdgeLabels ? e.label : undefined,
+    title: e.title ? tooltip(e.title) : undefined,
+  }));
+  const options = {
+    layout: { randomSeed: 7, improvedLayout: nodes.length <= 150 },
+    physics: { stabilization: { iterations: 250 }, barnesHut: { springLength: 110 } },
+    edges: { arrows: "to", color: COLORS.edge, smooth: false, font: { size: 10, align: "middle" } },
+    nodes: { font: { size: 12 } },
+    interaction: { hover: true, tooltipDelay: 150 },
+  };
+  if (networks[containerId]) networks[containerId].destroy();
+  const container = document.getElementById(containerId);
+  const network = new vis.Network(container, { nodes: nodes, edges: edges }, options);
+  network.once("stabilizationIterationsDone", () => network.setOptions({ physics: false }));
+  networks[containerId] = network;
+}
+
+function show(project) {
+  draw("project-graph", part(GRAPHS.project, project), false);
+  draw("evidence-graph", part(GRAPHS.evidence, project), true);
+}
+
+const select = document.getElementById("graph-project");
+const note = document.getElementById("graph-note");
+const total = Math.max(GRAPHS.project.nodes.length, GRAPHS.evidence.nodes.length);
+if (total > BIG_GRAPH_NODES && select.options.length > 1) {
+  select.selectedIndex = 1;
+  note.textContent = `This repository's graphs have up to ${total} nodes, so one project is shown at a time. "All projects" can be slow.`;
+}
+select.addEventListener("change", () => show(select.value));
+show(select.value);
+</script>
+</body>
+</html>

@@ -106,3 +106,75 @@ def test_unexpected_error_returns_generic_500(tmp_path: Path) -> None:
     assert response.status_code == 500
     assert response.get_json()["error"]["code"] == "InternalError"
     assert b"secret internal detail" not in response.data
+
+
+# --- saved files and downloads (spec 5.12) ----------------------------------------------------
+
+
+def analyzed(tmp_path: Path, options: dict | None = None) -> tuple[FlaskClient, dict]:
+    """A client and the JSON of one successful run."""
+    client = make_client(tmp_path, FakeGitHubClient(BASIC_REPO))
+    body: dict[str, Any] = {"url": URL}
+    if options is not None:
+        body["options"] = options
+    response = post(client, body)
+    assert response.status_code == 200
+    return client, response.get_json()
+
+
+def test_response_names_the_run_and_its_files(tmp_path: Path) -> None:
+    """The API answer says where the run was saved; the folder holds those files."""
+    _, data = analyzed(tmp_path)
+    run = data["run"]
+    assert run["files"][:2] == ["analysis.json", "report.html"]
+    assert "graphs/overview.png" in run["files"]
+    assert all((tmp_path / run["id"] / name).is_file() for name in run["files"])
+
+
+def test_download_saved_files(tmp_path: Path) -> None:
+    """Saved files download as attachments with the right content."""
+    client, data = analyzed(tmp_path)
+    run_id = data["run"]["id"]
+    response = client.get(f"/download/{run_id}/analysis.json")
+    assert response.status_code == 200
+    assert "attachment" in response.headers["Content-Disposition"]
+    assert response.get_json()["snapshot"] == data["snapshot"]
+    report = client.get(f"/download/{run_id}/report.html")
+    assert report.status_code == 200
+    assert b"<!doctype html>" in report.data
+    assert client.get(f"/download/{run_id}/graphs/overview.svg").status_code == 200
+
+
+def test_output_option_json_saves_no_report(tmp_path: Path) -> None:
+    """With output 'json' only analysis.json exists, so the report can't be downloaded."""
+    client, data = analyzed(tmp_path, {"output": "json"})
+    assert data["run"]["files"] == ["analysis.json"]
+    assert client.get(f"/download/{data['run']['id']}/report.html").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/download/RUN/../../.env",
+        "/download/RUN/..%2F..%2F.env",
+        "/download/RUN/graphs/../analysis.json",
+        "/download/RUN/notes.txt",
+        "/download/RUN/graphs/x.html",
+        "/download/../analysis.json",
+        "/download/.hidden/analysis.json",
+        "/download/no_such_run/analysis.json",
+    ],
+)
+def test_download_refuses_other_paths(tmp_path: Path, path: str) -> None:
+    """Crafted, unknown or missing paths are 404, never another file."""
+    (tmp_path / ".env").write_text("GITHUB_TOKEN=secret", encoding="utf-8")  # next to output/
+    client, data = analyzed(tmp_path / "output")
+    response = client.get(path.replace("RUN", data["run"]["id"]))
+    assert response.status_code == 404
+    assert b"secret" not in response.data
+
+
+def test_page_has_download_area(tmp_path: Path) -> None:
+    """The page has a place for the download links."""
+    response = make_client(tmp_path, FakeGitHubClient(BASIC_REPO)).get("/")
+    assert b'id="downloads"' in response.data
