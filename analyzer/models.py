@@ -78,7 +78,8 @@ class Project:
     source_files are the files chosen for import scanning (test_files is the subset that are
     tests); source_files_total counts every candidate, so the page can say "Scanned N of M".
     workspace_root is the folder of the Node workspace this project is a member of, if any.
-    info holds facts about a Node project that are not dependencies: its package "name",
+    info holds facts about a project that are not dependencies: its package "name" (Python:
+    pyproject.toml, setup.cfg or setup.py; Node: package.json), and for Node
     "engines.<tool>" (e.g. engines.node = ">=18") and "packageManager" (e.g. "pnpm@9.1.0").
     file_links lists Docker files pointing at other files (requirements files, Dockerfiles).
     The repo-level "infrastructure:." group (ecosystem "docker") holds Docker files that sit
@@ -154,7 +155,9 @@ class Evidence:
     tags: short labels, e.g. "lock-entry", "constraint", "editable", "local", "git",
           "git-commit", "git-branch", "url", "env-var", "workspace", "alias", "bundled";
           images: "image-digest", "image-tag", "image-latest", "image-untagged", "service",
-          "copy-from"; imports: "optional", "type-only", "dynamic", "regex-fallback", "test".
+          "copy-from"; imports: "optional", "type-only", "dynamic", "regex-fallback", "test",
+          "builtin" (a Node module), "stdlib" (Python standard library), "workspace"
+          (another package of this repository).
     extras / marker: PEP 508 extras ("security") and environment marker ('python_version<"3.12"').
     location / ref: the git URL or local path (no passwords) and the git branch or commit; for a
           script reference, location is the script's name; for an image, location is the
@@ -167,6 +170,8 @@ class Evidence:
           lockfile entry whose range matches package.json (yarn/pnpm can hold several versions).
     cell: for an import in a Jupyter notebook, the cell number (1-based); line is then the line
           inside that cell.
+    package / mapping: for an import, the normalized package it was matched to and how
+          ("exact", "swap", "import map", "namespace" or "unmapped"; spec 5.9).
     """
 
     kind: str
@@ -188,6 +193,8 @@ class Evidence:
     requested: str = ""
     ecosystem: str = ""
     cell: int | None = None
+    package: str = ""
+    mapping: str = ""
 
 
 @dataclass

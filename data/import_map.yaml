@@ -1,0 +1,162 @@
+# Import name → package name, for packages installed under a different name than the one the
+# code imports (spec 5.9). Example: 'import yaml' needs 'pip install pyyaml'.
+#
+# - Only names that differ even after normalization belong here: 'sentry_sdk' already becomes
+#   'sentry-sdk' by itself, so it is not listed.
+# - A key may be a dotted import path ('google.protobuf'); the longest matching path wins.
+# - A value may be a list when several packages provide the same import ('psycopg2' comes
+#   from 'psycopg2' or 'psycopg2-binary'); whichever one the project declares is used, else
+#   the first.
+# - "namespaces" says how many name parts make the package name for namespace packages
+#   ('google.cloud.storage' → 3 parts → google-cloud-storage). The longest prefix wins.
+# Add entries freely.
+
+python:
+  # imaging, vision, media
+  PIL: pillow
+  cv2: [opencv-python, opencv-python-headless, opencv-contrib-python, opencv-contrib-python-headless]
+  skimage: scikit-image
+  fitz: pymupdf
+  cairo: pycairo
+  OpenGL: pyopengl
+  wx: wxpython
+  speech_recognition: speechrecognition
+  ffmpeg: ffmpeg-python
+  vlc: python-vlc
+  # data science, machine learning
+  sklearn: scikit-learn
+  umap: umap-learn
+  faiss: [faiss-cpu, faiss-gpu]
+  mpl_toolkits: matplotlib
+  pylab: matplotlib
+  Bio: biopython
+  osgeo: gdal
+  haystack: farm-haystack
+  pyximport: cython
+  skbuild: scikit-build
+  # formats and parsing
+  yaml: pyyaml
+  ruamel.yaml: ruamel-yaml
+  bs4: beautifulsoup4
+  docx: python-docx
+  pptx: python-pptx
+  pdfminer: pdfminer-six
+  markdown_it: markdown-it-py
+  magic: python-magic
+  snappy: python-snappy
+  debian: python-debian
+  # dates, configuration, utilities
+  dateutil: python-dateutil
+  dotenv: python-dotenv
+  decouple: python-decouple
+  slugify: python-slugify
+  attr: attrs
+  Levenshtein: [levenshtein, python-levenshtein]
+  pkg_resources: setuptools
+  _pytest: pytest
+  xdist: pytest-xdist
+  factory: factory-boy
+  vcr: vcrpy
+  pydispatch: pydispatcher
+  pythonjsonlogger: python-json-logger
+  crontab: python-crontab
+  # security, crypto, auth
+  jwt: pyjwt
+  jose: python-jose
+  Crypto: [pycryptodome, pycrypto]
+  Cryptodome: pycryptodomex
+  OpenSSL: pyopenssl
+  nacl: pynacl
+  argon2: argon2-cffi
+  ldap: python-ldap
+  # networking, protocols, services
+  zmq: pyzmq
+  grpc: grpcio
+  kafka: kafka-python
+  dns: dnspython
+  socks: pysocks
+  sockshandler: pysocks
+  websocket: websocket-client
+  socketio: python-socketio
+  engineio: python-engineio
+  multipart: python-multipart
+  telegram: python-telegram-bot
+  paho.mqtt: paho-mqtt
+  memcache: python-memcached
+  nmap: python-nmap
+  github: pygithub
+  discord: discord-py
+  consul: python-consul
+  whois: python-whois
+  googlesearch: googlesearch-python
+  git: gitpython
+  # databases
+  MySQLdb: mysqlclient
+  psycopg2: [psycopg2, psycopg2-binary]
+  bson: pymongo
+  gridfs: pymongo
+  # Google and other cloud SDKs (others follow the "namespaces" rule below)
+  google.protobuf: protobuf
+  google.auth: google-auth
+  google.oauth2: google-auth
+  google.api_core: google-api-core
+  google.generativeai: google-generativeai
+  google.genai: google-genai
+  googleapiclient: google-api-python-client
+  apiclient: google-api-python-client
+  # Django and Flask add-ons whose import name differs
+  rest_framework: djangorestframework
+  rest_framework_simplejwt: djangorestframework-simplejwt
+  corsheaders: django-cors-headers
+  debug_toolbar: django-debug-toolbar
+  django_filters: django-filter
+  crispy_forms: django-crispy-forms
+  allauth: django-allauth
+  storages: django-storages
+  environ: django-environ
+  strawberry: strawberry-graphql
+  # hardware, desktop, operating system
+  serial: pyserial
+  usb: pyusb
+  RPi: rpi-gpio
+  dbus: dbus-python
+  gi: pygobject
+  Xlib: python-xlib
+  win32api: pywin32
+  win32con: pywin32
+  win32com: pywin32
+  win32gui: pywin32
+  win32file: pywin32
+  win32event: pywin32
+  win32process: pywin32
+  pythoncom: pywin32
+  pywintypes: pywin32
+
+node: {}  # npm import names are package names; add exceptions here if any appear
+
+namespaces:
+  google: 2
+  google.cloud: 3
+  azure: 2
+  azure.mgmt: 3
+  azure.storage: 3
+  azure.ai: 3
+  opentelemetry: 2
+  opentelemetry.instrumentation: 3
+  opentelemetry.exporter: 3
+  zope: 2
+  jaraco: 2
+  backports: 2
+  sphinxcontrib: 2
+
+# Standard-library modules that Python 3's own list (sys.stdlib_module_names) lacks: Python 2's
+# old names, still imported by compatibility code ('try: import StringIO / except ImportError'),
+# and typeshed's '_typeshed' (used under 'if TYPE_CHECKING:'). Treated like the standard library.
+extra_stdlib: [
+  __builtin__, _typeshed, anydbm, BaseHTTPServer, CGIHTTPServer, commands, ConfigParser, Cookie,
+  cookielib, copy_reg, cPickle, cStringIO, dbhash, DocXMLRPCServer, dummy_thread, exceptions,
+  htmlentitydefs, HTMLParser, httplib, md5, mimetools, new, popen2, Queue, repr, rfc822,
+  robotparser, ScrolledText, sets, sha, SimpleHTTPServer, SimpleXMLRPCServer, SocketServer,
+  StringIO, thread, Tkinter, tkFileDialog, tkMessageBox, ttk, urllib2, urlparse, UserDict,
+  UserList, UserString, whichdb, xmlrpclib,
+]

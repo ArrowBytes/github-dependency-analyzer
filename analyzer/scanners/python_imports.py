@@ -30,6 +30,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
+from analyzer.mapping import namespace_parts
 from analyzer.models import Evidence, Issue, Project
 from analyzer.parsers.common import malformed_file_issue
 from analyzer.scanners.common import ScanResult, dynamic_issue, observed_evidence
@@ -87,9 +88,19 @@ class ImportFinder(ast.NodeVisitor):
             self.add(alias.name, node.lineno)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        """'from a.b import c' → a.b; relative imports (level > 0) are the project's own code."""
-        if node.level == 0 and node.module:
-            self.add(node.module, node.lineno)
+        """'from a.b import c' → a.b; relative imports (level > 0) are the project's own code.
+
+        In a namespace package the imported names are the packages: 'from google.cloud import
+        storage, bigquery' → google.cloud.storage and google.cloud.bigquery (spec 5.9)."""
+        if node.level != 0 or not node.module:
+            return
+        parts = namespace_parts(node.module)
+        names = [alias.name for alias in node.names if alias.name != "*"]
+        if parts is not None and node.module.count(".") + 1 < parts and names:
+            for name in names:
+                self.add(f"{node.module}.{name}", node.lineno)
+            return
+        self.add(node.module, node.lineno)
 
     def visit_Try(self, node: ast.Try | ast.TryStar) -> None:
         """Imports in a try that catches ImportError (body and handlers) are optional."""

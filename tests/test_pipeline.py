@@ -15,6 +15,7 @@ from analyzer.errors import (
 )
 from analyzer.output.json_writer import result_to_dict
 from analyzer.pipeline import NO_TOKEN_LIMITATION, TRUNCATED_LIMITATION, analyze
+from analyzer.reconcile import NOTE_MAPPING_UNCERTAIN
 
 URL = "https://github.com/octo/demo"
 BASIC_REPO = FIXTURE_REPOS / "python_basic"
@@ -135,7 +136,12 @@ def test_failed_download_marks_the_run_incomplete() -> None:
     fake = FakeGitHubClient(BASIC_REPO, failing_files=("requirements.txt",))
     result = analyze(URL, client=fake)
     assert result.incomplete is True
-    assert [d.name for d in result.dependencies] == ["pytest"]  # the other file still counts
+    rows = [(d.name, d.status) for d in result.dependencies]
+    assert rows == [  # the other file still counts; main.py's imports are now undeclared
+        ("flask", "Observed but not declared"),
+        ("pytest", "Unable to determine"),
+        ("requests", "Observed but not declared"),
+    ]
     assert result.missed_files == ["requirements.txt"]
     assert any(text.startswith("INCOMPLETE") for text in result.limitations)
     assert [issue.code for issue in result.issues] == ["DOWNLOAD_FAILED"]
@@ -242,6 +248,7 @@ def test_monorepo_dependencies_come_from_each_project(monorepo_result) -> None:
     assert [(d.name, d.project_id, d.ecosystem) for d in result.dependencies] == [
         ("postgres", "node:.", "docker"),
         ("lodash", "node:packages/ui", "node"),
+        ("@testing-library/react", "node:packages/web", "node"),  # imported by a test only
         ("react", "node:packages/web", "node"),
         ("fastapi", "python:backend", "python"),
         ("pytest", "python:backend", "python"),
@@ -305,8 +312,10 @@ def test_python_full_dependencies(python_full) -> None:
     ]
     assert summary == [
         ("python:.", "flask", ["runtime"], "exact", "pinned in manifest", "3.1.3"),
+        ("python:.", "google-cloud-storage", ["runtime (inferred)"], "unbounded", "none", None),
         ("python:.", "mylib", ["runtime"], "unbounded", "git branch", None),
         ("python:.", "pytest", ["dev"], "constrained", "range in manifest", None),
+        ("python:.", "python-dateutil", ["runtime (inferred)"], "unbounded", "none", None),
         ("python:.", "requests", ["runtime"], "exact", "constraints file", "2.32.3"),
         ("python:legacy", "nose", ["test"], "unbounded", "none", None),
         ("python:legacy", "pyyaml", ["optional"], "unbounded", "none", None),
@@ -315,7 +324,9 @@ def test_python_full_dependencies(python_full) -> None:
         ("python:poetry_app", "httpx", ["runtime"], "exact", "lockfile", "0.27.2"),
         ("python:poetry_app", "pytest", ["dev"], "exact", "lockfile", "8.3.3"),
         ("python:service", "fastapi", ["runtime"], "exact", "lockfile", "0.115.0"),
+        ("python:service", "httpx", ["runtime (inferred)"], "unbounded", "none", None),
         ("python:service", "pytest", ["dev"], "exact", "lockfile", "8.3.4"),
+        ("python:service", "ujson", ["runtime (inferred)"], "unbounded", "none", None),
         ("python:uv_app", "rich", ["runtime"], "exact", "lockfile", "13.9.2"),
         ("python:uv_app", "ruff", ["dev"], "exact", "lockfile", "0.6.9"),
     ]
@@ -382,30 +393,44 @@ def test_python_full_issues_and_links(python_full) -> None:
 
 
 def test_python_full_import_statuses(python_full) -> None:
-    """An import with the package's exact name → 'Declared and observed' (also from a test file,
-    a notebook, or a Python 2 file read line by line); a dynamic-only import stays 'Unable to
-    determine'; pdm_app has no source files, so it was not scanned."""
+    """An import of a declared package → 'Declared and observed' (also from a test file, a
+    notebook, a Python 2 file read line by line, or under another name: 'import yaml' for
+    pyyaml); an undeclared import → 'Observed but not declared' (also a type-only or optional
+    one; M9 may weigh those differently); a dynamic-only import stays 'Unable to determine';
+    pdm_app has no source files, so it was not scanned; 'os' (stdlib) and 'app' (the project's
+    own folder) give no row."""
     result, _ = python_full
     found = [(d.project_id, d.name, d.status, d.observed) for d in result.dependencies]
     assert found == [
         ("python:.", "flask", "Declared and observed", True),
+        ("python:.", "google-cloud-storage", "Observed but not declared", True),
         ("python:.", "mylib", "Unable to determine", False),
         ("python:.", "pytest", "Unable to determine", False),
+        ("python:.", "python-dateutil", "Observed but not declared", True),
         ("python:.", "requests", "Unable to determine", False),
         ("python:legacy", "nose", "Declared and observed", True),
-        ("python:legacy", "pyyaml", "Unable to determine", False),  # 'import yaml': M8
+        ("python:legacy", "pyyaml", "Declared and observed", True),  # 'import yaml'
         ("python:legacy", "six", "Declared and observed", True),
         ("python:pdm_app", "httpx", "Unable to determine", False),
         ("python:poetry_app", "httpx", "Unable to determine", True),  # dynamic only
         ("python:poetry_app", "pytest", "Unable to determine", False),
         ("python:service", "fastapi", "Declared and observed", True),
+        ("python:service", "httpx", "Observed but not declared", True),  # type-only
         ("python:service", "pytest", "Declared and observed", True),
+        ("python:service", "ujson", "Observed but not declared", True),  # optional
         ("python:uv_app", "rich", "Declared and observed", True),
         ("python:uv_app", "ruff", "Unable to determine", False),
     ]
     notes = {(d.project_id, d.name): d.notes for d in result.dependencies}
     assert notes[("python:pdm_app", "httpx")][0].startswith("Source-code imports were not")
-    assert notes[("python:legacy", "pyyaml")][0].startswith("No import with this exact name")
+    assert notes[("python:legacy", "pyyaml")] == [
+        "Imported as 'yaml' (matched by data/import_map.yaml)."
+    ]
+    assert notes[("python:.", "google-cloud-storage")] == [
+        "Imported as 'google.cloud.storage' (matched by namespace)."
+    ]
+    assert notes[("python:uv_app", "ruff")][0].startswith("No import of this package was found")
+    assert notes[("python:service", "ujson")] == [NOTE_MAPPING_UNCERTAIN]
     assert notes[("python:poetry_app", "httpx")][0].startswith("Only loaded by a dynamic")
 
 
@@ -425,10 +450,18 @@ def test_python_full_import_evidence(python_full) -> None:
 
 
 def test_python_full_import_limitations(python_full) -> None:
-    """Exact-name matching and computed dynamic imports are named as limitations."""
+    """Guessed package names, set-aside local imports and computed dynamic imports are named
+    as limitations; Python projects record their own name."""
     result, _ = python_full
-    assert result.limitations[0].startswith("Imports are matched to declared packages by exact")
-    assert "6 imported name(s) matched no declared package" in result.limitations[0]
+    assert result.limitations[0].startswith("Imports are matched to packages by name, by swap")
+    assert "2 imported name(s) that no project declares are not in" in result.limitations[0]
+    assert "1 import(s) of the projects' own modules were set aside" in result.limitations[0]
+    names = {project.id: project.info.get("name") for project in result.projects}
+    assert (names["python:legacy"], names["python:uv_app"], names["python:."]) == (
+        "legacy",
+        "uv-app",
+        None,
+    )
     assert result.limitations[1] == (
         "1 dynamic import(s) use a computed module name, which can't be known without running "
         "the code."
@@ -458,7 +491,8 @@ def node_full():
 
 def test_node_full_dependencies(node_full) -> None:
     """npm, yarn and pnpm lockfiles; workspace links; script use; imports in .js / .tsx /
-    .mjs files (M7b); the matching lodash copy."""
+    .mjs files (M7b); the matching lodash copy; @types/express counts as used because express
+    is imported, and the undeclared react-dom import is a row of its own (M8)."""
     result, _ = node_full
     summary = [
         (d.project_id, d.name, d.ecosystem, d.scopes, d.version_certainty, d.version_source,
@@ -466,10 +500,11 @@ def test_node_full_dependencies(node_full) -> None:
         for d in result.dependencies
     ]  # fmt: skip
     unable, observed = "Unable to determine", "Declared and observed"
+    undeclared = "Observed but not declared"
     assert summary == [
         ("node:.", "typescript", "node", ["dev"], "exact", "lockfile", "5.6.3", observed),
         ("node:packages/api", "@types/express", "node", ["dev"], "exact", "lockfile", "4.17.21",
-         unable),
+         observed),
         ("node:packages/api", "express", "node", ["runtime"], "exact", "lockfile", "4.19.2",
          observed),
         ("node:packages/api", "nodemon", "node", ["dev"], "exact", "lockfile", "3.1.7", observed),
@@ -479,6 +514,8 @@ def test_node_full_dependencies(node_full) -> None:
          observed),
         ("node:packages/web", "react", "node", ["runtime"], "exact", "lockfile", "18.3.1",
          observed),
+        ("node:packages/web", "react-dom", "node", ["runtime (inferred)"], "unbounded", "none",
+         None, undeclared),
         ("node:tools", "prettier", "node", ["dev"], "exact", "lockfile", "3.3.3", observed),
         ("node:tools/cli", "chalk", "node", ["runtime"], "exact", "lockfile", "5.3.0", observed),
         ("node:tools/cli", "lodash", "node", ["runtime"], "exact", "lockfile", "4.17.21",
@@ -526,7 +563,7 @@ def test_node_full_aliases_and_builtins_are_not_packages(node_full) -> None:
     via extends) are the project's own files; 'node:fs' and 'path' are Node built-ins; only
     react-dom is an imported package without a declaration."""
     result, _ = node_full
-    assert "1 imported name(s) matched no declared package" in result.limitations[0]
+    assert "1 imported name(s) that no project declares" in result.limitations[0]
     names = {e.raw_name for d in result.dependencies for e in d.evidence if e.kind == "observed"}
     assert not {"@web/App", "@shared/utils", "fs", "path"} & names
 

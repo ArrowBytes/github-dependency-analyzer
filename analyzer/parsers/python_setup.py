@@ -86,6 +86,34 @@ def parse_setup_py(path: str, text: str, project: Project) -> tuple[list[Evidenc
     return evidence, issues
 
 
+def setup_py_name(text: str) -> str | None:
+    """The name=... of the setup(...) call, if written literally (or as a simple variable)."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return None
+    call = find_setup_call(tree)
+    keyword = next((k for k in call.keywords if k.arg == "name"), None) if call else None
+    if keyword is None:
+        return None
+    try:
+        name = resolve(keyword.value, module_variables(tree))
+    except Unresolvable:
+        return None
+    return name.text.strip() or None if isinstance(name, Located) else None
+
+
+def setup_cfg_name(text: str) -> str | None:
+    """[metadata] name = ... of setup.cfg."""
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read_string(text)
+    except configparser.Error:
+        return None
+    name = parser.get("metadata", "name", fallback="").strip()
+    return name or None
+
+
 def find_setup_call(tree: ast.Module) -> ast.Call | None:
     """The first setup(...) / setuptools.setup(...) call anywhere in the file."""
     calls = [

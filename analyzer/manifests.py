@@ -198,6 +198,17 @@ def parse_job(job: Job, text: str, result: ParsedFiles) -> None:
         result.not_analyzed.extend(python_pyproject.find_not_analyzed(job.path, text))
     if job.parser == PACKAGE_JSON:
         job.project.info = node_package_json.project_info(text)
+    if job.parser in PROJECT_NAME_READERS and "name" not in job.project.info:
+        name = PROJECT_NAME_READERS[job.parser](text)
+        if name:
+            job.project.info["name"] = name
+
+
+PROJECT_NAME_READERS = {
+    PYPROJECT: python_pyproject.project_name,
+    SETUP_CFG: python_setup.setup_cfg_name,
+    SETUP_PY: python_setup.setup_py_name,
+}
 
 
 def docker_owner(ecosystem: str, projects: list[Project]) -> Project:
