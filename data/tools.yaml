@@ -1,0 +1,180 @@
+# Packages that are *tools*: used while developing, testing, building or checking the code,
+# usually run as a command or loaded by another tool, not imported by the application.
+# A package on this list gets category "tool" (spec 5.10). When a tool is declared but never
+# imported, its row gets the note "commonly used without being imported".
+#
+# names:    exact package names, compared after normalization (Python: PEP 503; npm: lowercase).
+# patterns: shell-style patterns for plugin families ('*' matches anything), e.g.
+#           'eslint-plugin-*' or 'pytest-*'. A plugin is a tool too.
+# Add entries freely.
+
+python:
+  names:
+    # testing
+    - pytest
+    - coverage
+    - tox
+    - nox
+    - hypothesis
+    - mock
+    - responses
+    - freezegun
+    - faker
+    - factory-boy
+    - behave
+    - nose
+    - nose2
+    # linting, formatting, typing
+    - ruff
+    - black
+    - isort
+    - flake8
+    - pylint
+    - mypy
+    - pyright
+    - pyflakes
+    - pycodestyle
+    - pydocstyle
+    - autopep8
+    - yapf
+    - bandit
+    - pre-commit
+    - codespell
+    - vulture
+    # building, packaging, releasing
+    - setuptools
+    - setuptools-scm
+    - wheel
+    - build
+    - twine
+    - hatchling
+    - hatch
+    - hatch-vcs
+    - flit
+    - flit-core
+    - poetry
+    - poetry-core
+    - pdm-backend
+    - scikit-build-core
+    - maturin
+    - cython
+    - pip-tools
+    - bump2version
+    - towncrier
+    # docs
+    - sphinx
+    - mkdocs
+    - mkdocs-material
+    - furo
+    - sphinx-rtd-theme
+    - pdoc
+    # interactive work
+    - ipython
+    - ipykernel
+    - jupyter
+    - jupyterlab
+    - notebook
+  patterns:
+    - pytest-*
+    - flake8-*
+    - sphinx-*
+    - sphinxcontrib-*
+    - mkdocs-*
+    - mypy-*
+    - pylint-*
+
+node:
+  names:
+    # languages, compilers, bundlers
+    - typescript
+    - "@typescript/native-preview"
+    - tsx
+    - ts-node
+    - vite
+    - webpack
+    - webpack-cli
+    - webpack-dev-server
+    - rollup
+    - esbuild
+    - parcel
+    - "@swc/core"
+    - "@babel/core"
+    - "@babel/cli"
+    - tsup
+    - turbo
+    - nx
+    - lerna
+    - nodemon
+    - concurrently
+    - cross-env
+    - rimraf
+    - npm-run-all
+    - npm-run-all2
+    - postcss
+    - autoprefixer
+    - tailwindcss
+    - sass
+    - less
+    # testing
+    - jest
+    - vitest
+    - mocha
+    - chai
+    - jasmine
+    - ava
+    - tap
+    - c8
+    - nyc
+    - supertest
+    - sinon
+    - cypress
+    - playwright
+    - "@playwright/test"
+    - "@testing-library/react"
+    - "@testing-library/jest-dom"
+    - "@testing-library/user-event"
+    - "@testing-library/dom"
+    - jsdom
+    - happy-dom
+    - msw
+    # linting, formatting
+    - eslint
+    - prettier
+    - "@biomejs/biome"
+    - stylelint
+    - husky
+    - lint-staged
+    - "@commitlint/cli"
+    - typescript-eslint
+    - standard
+    - xo
+    # releasing, docs
+    - semantic-release
+    - "@changesets/cli"
+    - typedoc
+    - storybook
+  patterns:
+    - eslint-plugin-*
+    - eslint-config-*
+    - "@typescript-eslint/*"
+    - "@eslint/*"
+    - prettier-plugin-*
+    - babel-plugin-*
+    - babel-preset-*
+    - "@babel/plugin-*"
+    - "@babel/preset-*"
+    - "@vitejs/plugin-*"
+    - vite-plugin-*
+    - rollup-plugin-*
+    - "@rollup/plugin-*"
+    - webpack-*
+    - "*-loader"
+    - postcss-*
+    - stylelint-*
+    - "@commitlint/*"
+    - "@storybook/*"
+    - "@vitest/*"
+    - "@jest/*"
+    - jest-*
+    - karma
+    - karma-*

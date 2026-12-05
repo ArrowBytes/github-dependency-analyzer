@@ -2,8 +2,8 @@
 # Precedence: built-in defaults < this file < options sent with a request.
 # Note: most options only take effect from the milestone that uses them (see docs/PROGRESS.md).
 
-include_dev: true          # include development dependencies (dev-requirements, devDependencies, ...)
-include_tests: true        # scan test files too; their imports are tagged "test"
+include_dev: true          # false: hide dependencies needed only for development or tests (all scopes dev/test)
+include_tests: true        # scan test files too (imports tagged "test"); false: skip them, hide test-only rows
 analyze_imports: true      # read source code for import/require lines
 ecosystem: auto            # auto | python | node
 output: both               # both | json | report

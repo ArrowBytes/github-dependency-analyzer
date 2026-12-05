@@ -139,7 +139,7 @@ def test_failed_download_marks_the_run_incomplete() -> None:
     rows = [(d.name, d.status) for d in result.dependencies]
     assert rows == [  # the other file still counts; main.py's imports are now undeclared
         ("flask", "Observed but not declared"),
-        ("pytest", "Unable to determine"),
+        ("pytest", "Declared but not observed"),
         ("requests", "Observed but not declared"),
     ]
     assert result.missed_files == ["requirements.txt"]
@@ -304,14 +304,15 @@ def python_full():
 
 
 def test_python_full_dependencies(python_full) -> None:
-    """Includes, constraints, git refs and Pipfile.lock versions all reach the inventory."""
+    """Includes, constraints, git refs and Pipfile.lock versions all reach the inventory;
+    flask is pinned to 3.1.3 in requirements.txt but 3.0.0 in requirements-dev.txt (M9)."""
     result, _ = python_full
     summary = [
         (d.project_id, d.name, d.scopes, d.version_certainty, d.version_source, d.resolved_version)
         for d in result.dependencies
     ]
     assert summary == [
-        ("python:.", "flask", ["runtime"], "exact", "pinned in manifest", "3.1.3"),
+        ("python:.", "flask", ["dev", "runtime"], "conflicting", "conflict", None),
         ("python:.", "google-cloud-storage", ["runtime (inferred)"], "unbounded", "none", None),
         ("python:.", "mylib", ["runtime"], "unbounded", "git branch", None),
         ("python:.", "pytest", ["dev"], "constrained", "range in manifest", None),
@@ -396,30 +397,32 @@ def test_python_full_import_statuses(python_full) -> None:
     """An import of a declared package → 'Declared and observed' (also from a test file, a
     notebook, a Python 2 file read line by line, or under another name: 'import yaml' for
     pyyaml); an undeclared import → 'Observed but not declared' (also a type-only or optional
-    one; M9 may weigh those differently); a dynamic-only import stays 'Unable to determine';
-    pdm_app has no source files, so it was not scanned; 'os' (stdlib) and 'app' (the project's
+    one); a declared package with no import in a scanned project → 'Declared but not observed'
+    (M9); a dynamic-only import stays 'Unable to determine'; pdm_app has no source files, so it
+    was not scanned (also 'Unable to determine'); 'os' (stdlib) and 'app' (the project's
     own folder) give no row."""
     result, _ = python_full
     found = [(d.project_id, d.name, d.status, d.observed) for d in result.dependencies]
+    not_observed = "Declared but not observed"
     assert found == [
-        ("python:.", "flask", "Declared and observed", True),
+        ("python:.", "flask", "Conflicting declaration", True),  # 3.1.3 vs 3.0.0
         ("python:.", "google-cloud-storage", "Observed but not declared", True),
-        ("python:.", "mylib", "Unable to determine", False),
-        ("python:.", "pytest", "Unable to determine", False),
+        ("python:.", "mylib", not_observed, False),
+        ("python:.", "pytest", not_observed, False),
         ("python:.", "python-dateutil", "Observed but not declared", True),
-        ("python:.", "requests", "Unable to determine", False),
+        ("python:.", "requests", not_observed, False),
         ("python:legacy", "nose", "Declared and observed", True),
         ("python:legacy", "pyyaml", "Declared and observed", True),  # 'import yaml'
         ("python:legacy", "six", "Declared and observed", True),
         ("python:pdm_app", "httpx", "Unable to determine", False),
         ("python:poetry_app", "httpx", "Unable to determine", True),  # dynamic only
-        ("python:poetry_app", "pytest", "Unable to determine", False),
+        ("python:poetry_app", "pytest", not_observed, False),
         ("python:service", "fastapi", "Declared and observed", True),
         ("python:service", "httpx", "Observed but not declared", True),  # type-only
         ("python:service", "pytest", "Declared and observed", True),
         ("python:service", "ujson", "Observed but not declared", True),  # optional
         ("python:uv_app", "rich", "Declared and observed", True),
-        ("python:uv_app", "ruff", "Unable to determine", False),
+        ("python:uv_app", "ruff", not_observed, False),
     ]
     notes = {(d.project_id, d.name): d.notes for d in result.dependencies}
     assert notes[("python:pdm_app", "httpx")][0].startswith("Source-code imports were not")
@@ -475,7 +478,9 @@ def test_imports_turned_off() -> None:
     sources = [path for path in fake.downloaded if path.endswith(("old.py", "api.py", ".ipynb"))]
     assert sources == []
     assert result.limitations[0].startswith("Import analysis is turned off")
-    assert {d.status for d in result.dependencies} == {"Unable to determine"}
+    flask = next(d for d in result.dependencies if d.name == "flask")
+    assert flask.status == "Conflicting declaration"  # rule 1 still comes first
+    assert {d.status for d in result.dependencies if d.name != "flask"} == {"Unable to determine"}
     assert result.discovery.source_files_total == 0
 
 
@@ -500,7 +505,7 @@ def test_node_full_dependencies(node_full) -> None:
         for d in result.dependencies
     ]  # fmt: skip
     unable, observed = "Unable to determine", "Declared and observed"
-    undeclared = "Observed but not declared"
+    undeclared, not_observed = "Observed but not declared", "Declared but not observed"
     assert summary == [
         ("node:.", "typescript", "node", ["dev"], "exact", "lockfile", "5.6.3", observed),
         ("node:packages/api", "@types/express", "node", ["dev"], "exact", "lockfile", "4.17.21",
@@ -521,8 +526,9 @@ def test_node_full_dependencies(node_full) -> None:
         ("node:tools/cli", "lodash", "node", ["runtime"], "exact", "lockfile", "4.17.21",
          observed),  # 'lodash/fp'
         ("node:tools/cli", "shared", "node", ["runtime"], "unknown", "workspace package", None,
-         unable),
-        ("node:tools/cli", "yargs", "node", ["runtime"], "exact", "lockfile", "17.7.2", unable),
+         not_observed),
+        ("node:tools/cli", "yargs", "node", ["runtime"], "exact", "lockfile", "17.7.2",
+         not_observed),
         ("node:tools/shared", "lodash", "node", ["runtime"], "exact", "lockfile", "3.10.1",
          unable),
     ]  # fmt: skip
@@ -713,3 +719,38 @@ def test_json_output_includes_ecosystem_and_links(docker_stack) -> None:
     data = result_to_dict(result)
     assert data["dependencies"][0]["ecosystem"] == "docker"
     assert data["projects"][0]["file_links"][0]["how"] == "compose build"
+
+
+# --- M9: hiding dev / test dependencies -------------------------------------------------------
+
+
+def test_include_dev_false_hides_dev_and_test_only_rows() -> None:
+    """Rows whose scopes are all dev/test are hidden; flask (dev + runtime) stays; a
+    limitation says how many were hidden."""
+    result = analyze(URL, AnalysisConfig(include_dev=False), FakeGitHubClient(PYTHON_FULL))
+    kept = {(d.project_id, d.name) for d in result.dependencies}
+    hidden = {("python:.", "pytest"), ("python:legacy", "nose"), ("python:poetry_app", "pytest"),
+              ("python:service", "pytest"), ("python:uv_app", "ruff")}  # fmt: skip
+    assert not kept & hidden
+    assert ("python:.", "flask") in kept
+    assert all(set(d.scopes) - {"dev", "test"} for d in result.dependencies)
+    assert (
+        "5 dependency row(s) used only for development or tests are hidden (include_dev: false)."
+        in result.limitations
+    )
+
+
+def test_include_tests_false_hides_test_only_rows() -> None:
+    """Only rows whose scopes are all 'test' go; dev rows stay."""
+    config = AnalysisConfig(include_tests=False)
+    result = analyze(URL, config, FakeGitHubClient(PYTHON_FULL))
+    names = {(d.project_id, d.name) for d in result.dependencies}
+    assert ("python:legacy", "nose") not in names
+    assert ("python:uv_app", "ruff") in names
+    assert any(text.endswith("(include_tests: false).") for text in result.limitations)
+
+
+def test_nothing_hidden_by_default(python_full) -> None:
+    """With the defaults no row is hidden and no limitation mentions it."""
+    result, _ = python_full
+    assert not any("are hidden" in text for text in result.limitations)

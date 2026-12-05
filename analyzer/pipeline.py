@@ -7,6 +7,7 @@ from analyzer.manifests import parse_dependency_files
 from analyzer.mapping import map_imports
 from analyzer.models import (
     AnalysisResult,
+    Dependency,
     Discovery,
     Evidence,
     Issue,
@@ -71,6 +72,10 @@ def analyze(
         config, sources, uncertain_mappings(evidence), mapped.local_imports
     )
     limitations += collect_limitations(client, tree, discovery, missed, parsed.os_package_lines)
+    dependencies, hidden = visible_dependencies(
+        reconcile(evidence, sources.scanned_projects), config
+    )
+    limitations += hidden_limitation(config, hidden)
     return AnalysisResult(
         snapshot=snapshot,
         config=config,
@@ -79,7 +84,7 @@ def analyze(
         api_usage=client.usage(),
         discovery=discovery,
         projects=projects,
-        dependencies=reconcile(evidence, sources.scanned_projects),
+        dependencies=dependencies,
         limitations=limitations,
         issues=tree_issues(tree)
         + config_files.issues
@@ -213,6 +218,39 @@ def import_limitations(
             "can't be known without running the code."
         )
     return limitations
+
+
+def visible_dependencies(
+    dependencies: list[Dependency], config: AnalysisConfig
+) -> tuple[list[Dependency], int]:
+    """Apply 'include_dev: false' (hide dependencies whose scopes are all dev or test) and
+    'include_tests: false' (hide those whose scopes are all test). Returns (kept, hidden count).
+    """
+    hidden_scopes: set[str] = set()
+    if not config.include_dev:
+        hidden_scopes |= {"dev", "test"}
+    if not config.include_tests:
+        hidden_scopes.add("test")
+    kept = [d for d in dependencies if not (d.scopes and set(d.scopes) <= hidden_scopes)]
+    return kept, len(dependencies) - len(kept)
+
+
+def hidden_limitation(config: AnalysisConfig, hidden: int) -> list[str]:
+    """Say how many dependencies the dev/test options hid."""
+    if not hidden:
+        return []
+    options = [
+        f"{name}: false"
+        for name, value in (
+            ("include_dev", config.include_dev),
+            ("include_tests", config.include_tests),
+        )
+        if not value
+    ]
+    return [
+        f"{hidden} dependency row(s) used only for development or tests are hidden "
+        f"({', '.join(options)})."
+    ]
 
 
 def tree_issues(tree: Tree) -> list[Issue]:

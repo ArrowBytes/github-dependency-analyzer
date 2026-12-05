@@ -1,4 +1,4 @@
-"""Tests for name normalization and the basic M1 reconciler."""
+"""Tests for name normalization and the reconciler (spec 5.9-5.10)."""
 
 import pytest
 
@@ -15,6 +15,10 @@ from analyzer.reconcile import (
     NOTE_MAPPING_UNCERTAIN,
     NOTE_NO_IMPORTS,
     NOTE_NOT_FOUND,
+    NOTE_NOT_PROOF,
+    NOTE_WORKSPACE,
+    STATUS_CONFLICTING,
+    STATUS_DECLARED_NOT_OBSERVED,
     STATUS_DECLARED_OBSERVED,
     STATUS_INFRASTRUCTURE,
     STATUS_OBSERVED_NOT_DECLARED,
@@ -568,10 +572,15 @@ def test_dynamic_only_import_stays_unable_to_determine() -> None:
 def test_not_found_note_depends_on_whether_the_project_was_scanned() -> None:
     """Scanned project: 'no import with this exact name'; otherwise 'not analyzed'. A Node
     package a Dockerfile installs in a scanned Python project was not looked for."""
-    assert reconcile([declared("a")], {"python:."})[0].notes == [NOTE_NOT_FOUND["python"]]
+    scanned = reconcile([declared("a")], {"python:."})[0]
+    assert (scanned.status, scanned.notes) == (
+        STATUS_DECLARED_NOT_OBSERVED,
+        [NOTE_NOT_FOUND["python"], NOTE_NOT_PROOF],
+    )
     node_row = reconcile([node_declared("a", "^1")], {NODE})[0]
-    assert node_row.notes == [NOTE_NOT_FOUND["node"]]
-    assert reconcile([declared("a")])[0].notes == [NOTE_NO_IMPORTS]
+    assert node_row.notes == [NOTE_NOT_FOUND["node"], NOTE_NOT_PROOF]
+    not_scanned = reconcile([declared("a")])[0]
+    assert (not_scanned.status, not_scanned.notes) == (STATUS_UNABLE, [NOTE_NO_IMPORTS])
     npm = declared("pm2")
     npm.ecosystem = "node"
     assert reconcile([npm], {"python:."})[0].notes == [NOTE_NO_IMPORTS]
@@ -591,7 +600,7 @@ def test_imports_without_a_declaration_become_rows() -> None:
     ]
     rows = reconcile(evidence, {"python:.", "python:api"})
     assert [(r.project_id, r.name, r.status) for r in rows] == [
-        ("python:.", "flask", STATUS_UNABLE),
+        ("python:.", "flask", STATUS_DECLARED_NOT_OBSERVED),
         ("python:.", "six", STATUS_OBSERVED_NOT_DECLARED),
         ("python:api", "six", STATUS_OBSERVED_NOT_DECLARED),
     ]
@@ -703,7 +712,10 @@ def test_type_definitions_without_the_import() -> None:
     lazy = mapped("lodash", "lodash", "exact", tags=["dynamic"], project_id=NODE)
     rows = reconcile([node_declared("@types/lodash"), node_declared("lodash"), lazy], {NODE})
     types_row = next(r for r in rows if r.name == "@types/lodash")
-    assert (types_row.status, types_row.observed) == (STATUS_UNABLE, False)
+    assert (types_row.status, types_row.observed) == (STATUS_DECLARED_NOT_OBSERVED, False)
+    assert types_row.notes[-1] == (
+        "Commonly used without being imported (a type-definition package)."
+    )
 
 
 def test_imports_of_the_repositorys_own_packages() -> None:
@@ -714,3 +726,128 @@ def test_imports_of_the_repositorys_own_packages() -> None:
     rows = reconcile([vite, ui, node_declared("ui", "workspace:*", tags=["workspace"])], {NODE})
     assert [(r.name, r.status) for r in rows] == [("ui", STATUS_DECLARED_OBSERVED)]
     assert uncertain_mappings([vite]) == 0
+
+
+# --- M9: the full decision table ------------------------------------------------------------
+
+SCANNED = {"python:.", NODE}
+
+
+@pytest.mark.parametrize(
+    ("evidence", "scanned", "status", "observed"),
+    [
+        # rule 1: a conflict wins, and 'observed' is still kept
+        ([declared("a", "==1.0"), declared("a", "==2.0", line=2), imported("a")], SCANNED,
+         STATUS_CONFLICTING, True),
+        ([declared("a", "==1.0"), declared("a", "==2.0", line=2)], SCANNED, STATUS_CONFLICTING,
+         False),
+        # rule 2: declared and observed (import, script, used types)
+        ([declared("a", "==1.0"), imported("a")], SCANNED, STATUS_DECLARED_OBSERVED, True),
+        ([node_declared("jest", "^29"), script("jest", "test")], SCANNED,
+         STATUS_DECLARED_OBSERVED, True),
+        # rule 3: declared, not observed, source scanned
+        ([declared("a", "==1.0")], SCANNED, STATUS_DECLARED_NOT_OBSERVED, False),
+        # rule 4: observed, not declared
+        ([imported("a")], SCANNED, STATUS_OBSERVED_NOT_DECLARED, True),
+        # rule 5: imports not analyzed / only a dynamic import
+        ([declared("a", "==1.0")], set(), STATUS_UNABLE, False),
+        ([declared("a", "==1.0"), imported("a", ["dynamic"])], SCANNED, STATUS_UNABLE, True),
+        ([imported("a", ["dynamic"])], SCANNED, STATUS_UNABLE, True),
+        # images: infrastructure, unless two digests conflict
+        ([image("redis", ["image-tag"], "7")], SCANNED, STATUS_INFRASTRUCTURE, False),
+        ([image("redis", ["image-digest"], ref="sha256:aa"),
+          image("redis", ["image-digest"], ref="sha256:bb")], SCANNED, STATUS_CONFLICTING, False),
+    ],
+    ids=["conflict+import", "conflict", "import", "script", "not observed", "undeclared",
+         "not scanned", "dynamic", "undeclared dynamic", "image", "image digests"],
+)  # fmt: skip
+def test_status_table(evidence: list[Evidence], scanned: set[str], status: str, observed: bool):
+    """Spec 5.10's status table, first match wins."""
+    row = reconcile(evidence, scanned)[0]
+    assert (row.status, row.observed) == (status, observed)
+
+
+def test_a_conflict_sets_certainty_and_lists_the_sentences() -> None:
+    """Certainty 'conflicting' (first rule), no resolved version, Low confidence, and one
+    sentence per conflict."""
+    row = reconcile([declared("a", "==1.0"), locked("a", "==1.1"), imported("a")], SCANNED)[0]
+    assert (row.version_certainty, row.version_source, row.resolved_version) == (
+        "conflicting",
+        "conflict",
+        None,
+    )
+    assert row.conflicts == [
+        "requirements.txt line 1 has version 1.0, but Pipfile.lock line 1 has version 1.1."
+    ]
+    assert (row.confidence, row.confidence_score) == ("Low", 49)
+
+
+def test_confidence_category_and_purpose_are_filled_in() -> None:
+    """Every row gets level, score, points, the sentence, category and purpose."""
+    rows = reconcile(
+        [declared("Django", "==5.1"), locked("django", "==5.1"), imported("django")], SCANNED
+    )
+    row = rows[0]
+    assert (row.confidence, row.confidence_score, row.category, row.purpose) == (
+        "High",
+        100,
+        "framework",
+        "runtime framework",
+    )
+    assert row.confidence_points == {"declared": 30, "lockfile": 30, "imported": 30,
+                                     "consistent": 10}  # fmt: skip
+    assert row.confidence_breakdown.startswith("High 100 = declared 30")
+
+
+def test_undeclared_unmapped_import_is_category_unknown() -> None:
+    """Rule 4 with no mapping rule → category 'unknown', Low."""
+    row = reconcile([mapped("foo", "foo", "unmapped")], SCANNED)[0]
+    assert (row.category, row.purpose, row.confidence) == (
+        "unknown",
+        "runtime (inferred) unknown",
+        "Low",
+    )
+    known = reconcile([mapped("yaml", "pyyaml", "import map")], SCANNED)[0]
+    assert known.category == "library"
+
+
+@pytest.mark.parametrize(
+    ("evidence", "note"),
+    [
+        ([declared("ruff", ">=0.6", scope="dev")], "tool or plugin"),
+        ([declared("pytest-cov", ">=5", scope="test")], "tool or plugin"),
+        ([node_declared("@types/lodash", "^4")], "type-definition package"),
+        ([node_declared("react", "^18", scope="peer")], "peer dependency"),
+        ([node_declared("react", "^18", tags=["peer"], scope="optional")], "peer dependency"),
+    ],
+)
+def test_used_without_import_note(evidence: list[Evidence], note: str) -> None:
+    """Tools, plugins, type definitions and peers that are not observed get the note."""
+    row = reconcile(evidence, SCANNED)[0]
+    assert row.notes[-1] == f"Commonly used without being imported (a {note})."
+
+
+def test_no_used_without_import_note_when_observed_or_a_library() -> None:
+    """An imported tool, or a plain library, gets no such note."""
+    used = reconcile([declared("pytest", ">=8"), imported("pytest")], SCANNED)[0]
+    library = reconcile([declared("requests", ">=2")], SCANNED)[0]
+    for row in (used, library):
+        assert not any(note.startswith("Commonly used") for note in row.notes)
+
+
+def test_workspace_package_note_and_low_confidence() -> None:
+    """A workspace link has no version evidence: Low, with a note saying why."""
+    row = reconcile([node_declared("ui", "", tags=["workspace"]), imported("ui", project_id=NODE)],
+                    SCANNED)[0]  # fmt: skip
+    assert (row.version_certainty, row.confidence) == ("unknown", "Low")
+    assert NOTE_WORKSPACE in row.notes
+
+
+def test_images_have_categories_and_confidence() -> None:
+    """A digest image is High; a Compose service image is 'service'."""
+    digest = image("python", ["image-digest"], ref="sha256:aa", scope="build")
+    service = image("postgres", ["image-tag", "service"], "16")
+    service.source_type = "compose"
+    rows = {row.name: row for row in reconcile([digest, service])}
+    assert (rows["python"].confidence, rows["python"].purpose) == ("High", "build container image")
+    assert (rows["postgres"].confidence, rows["postgres"].purpose) == ("Medium", "runtime service")
