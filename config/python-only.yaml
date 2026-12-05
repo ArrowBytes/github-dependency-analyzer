@@ -1,0 +1,6 @@
+# Example: analyze only the Python projects of a repository (Node.js projects are ignored).
+# Use it by adding  ANALYZER_CONFIG=config/python-only.yaml  to .env, then restart the app.
+# Options not listed here keep their built-in defaults (see default.yaml for all of them);
+# the page's Advanced options still override what this file sets.
+
+ecosystem: python          # auto | python | node

@@ -1,0 +1,668 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "owner": "heroku",
+    "repo": "nodejs-getting-started",
+    "branch": "main",
+    "sha": "d33649d5edae61fc766fe6d47e530c475c05a7a0",
+    "commit_date": "2026-11-04T19:13:47Z",
+    "commit_message": "Bump qs from 6.16.0 to 6.17.1 (#422)\n\nBumps [qs](https://github.com/ljharb/qs) from 6.16.0 to 6.17.1.\n- [Changelog](https://github.com/ljharb/qs/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/ljharb/qs/compare/v6.16.0...v6.17.1)\n\n---\nupdated-dependencies:\n- dependency-name: qs\n  dependency-version: 6.17.1\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+    "analyzed_at": "2026-12-05T21:29:19Z",
+    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit d33649d (committed 2026-11-04 19:13 UTC), analyzed 2026-12-05 21:29 UTC"
+  },
+  "config": {
+    "include_dev": true,
+    "include_tests": true,
+    "analyze_imports": true,
+    "ecosystem": "auto",
+    "output": "both",
+    "max_source_files": 500,
+    "max_file_size_mb": 1,
+    "max_manifest_size_mb": 20,
+    "subfolder": "",
+    "ignored_dirs": [
+      "node_modules",
+      ".git",
+      "venv",
+      ".venv",
+      "env",
+      "dist",
+      "build",
+      "__pycache__",
+      "site-packages",
+      "vendor",
+      ".tox",
+      ".next",
+      "coverage"
+    ]
+  },
+  "summary": {
+    "project_types": [
+      "node"
+    ],
+    "project_count": 1,
+    "monorepo": false,
+    "monorepo_reason": "No, 1 project",
+    "files_total": 21,
+    "files_examined": 4,
+    "files_skipped": 0,
+    "files_other": 17,
+    "source_files_total": 2,
+    "source_files_scanned": 2,
+    "dependency_count": 3,
+    "by_status": {
+      "Declared and observed": 2,
+      "Declared but not observed": 1
+    },
+    "by_confidence": {
+      "High": 2,
+      "Medium": 1
+    },
+    "observations": {
+      "info": 1
+    },
+    "overall_confidence": {
+      "level": "High",
+      "reasons": [
+        "Nothing lowers it: imports were analyzed, every file was read, no limit was reached and every project's versions are locked or pinned."
+      ]
+    },
+    "api_usage": {
+      "has_token": true,
+      "calls_used": 3,
+      "remaining": 4957,
+      "limit": 5000,
+      "resets_at": "2026-12-05T22:19:11Z"
+    },
+    "incomplete": false,
+    "missed_files": []
+  },
+  "projects": [
+    {
+      "id": "node:.",
+      "path": ".",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "index.js",
+        "test.js"
+      ],
+      "test_files": [],
+      "source_files_total": 2,
+      "workspace_root": null,
+      "info": {
+        "name": "nodejs-getting-started",
+        "engines.node": "22.x || 24.x || 26.x",
+        "engines.npm": "12.x"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 350,
+      "overrides": []
+    }
+  ],
+  "discovery": {
+    "repo_docker_files": [],
+    "not_analyzed": [],
+    "log": [
+      {
+        "path": "index.js",
+        "action": "used",
+        "reason": "source file of node:.",
+        "files": 1
+      },
+      {
+        "path": "package-lock.json",
+        "action": "used",
+        "reason": "lockfile of node:.",
+        "files": 1
+      },
+      {
+        "path": "package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:.",
+        "files": 1
+      },
+      {
+        "path": "test.js",
+        "action": "used",
+        "reason": "source file of node:.",
+        "files": 1
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "ejs",
+      "ecosystem": "node",
+      "project_id": "node:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "7.0.2",
+      "declared_specs": [
+        "^7.0.2"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "ejs",
+          "version_spec": "7.0.2",
+          "file_path": "package-lock.json",
+          "line": 2576,
+          "line_text": "\"node_modules/ejs\": {",
+          "project_id": "node:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L2576",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^7.0.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "ejs",
+          "version_spec": "^7.0.2",
+          "file_path": "package.json",
+          "line": 15,
+          "line_text": "\"ejs\": \"^7.0.2\",",
+          "project_id": "node:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L15",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^7.0.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import or require() of this package was found in the scanned source files.",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 70,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "express",
+      "ecosystem": "node",
+      "project_id": "node:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "5.3.0",
+      "declared_specs": [
+        "^5.3.0"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "express",
+          "version_spec": "5.3.0",
+          "file_path": "package-lock.json",
+          "line": 2772,
+          "line_text": "\"node_modules/express\": {",
+          "project_id": "node:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L2772",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^5.3.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "express",
+          "version_spec": "^5.3.0",
+          "file_path": "package.json",
+          "line": 16,
+          "line_text": "\"express\": \"^5.3.0\"",
+          "project_id": "node:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L16",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^5.3.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "express",
+          "version_spec": "",
+          "file_path": "index.js",
+          "line": 1,
+          "line_text": "const express = require('express')",
+          "project_id": "node:.",
+          "scope": "",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/index.js#L1",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "express",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "express",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "jest",
+      "ecosystem": "node",
+      "project_id": "node:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "30.5.2",
+      "declared_specs": [
+        "^30.5.2"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "jest",
+          "version_spec": "30.5.2",
+          "file_path": "package-lock.json",
+          "line": 3360,
+          "line_text": "\"node_modules/jest\": {",
+          "project_id": "node:.",
+          "scope": "dev",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L3360",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^30.5.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "jest",
+          "version_spec": "^30.5.2",
+          "file_path": "package.json",
+          "line": 19,
+          "line_text": "\"jest\": \"^30.5.2\"",
+          "project_id": "node:.",
+          "scope": "dev",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L19",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^30.5.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "referenced",
+          "raw_name": "jest",
+          "version_spec": "",
+          "file_path": "package.json",
+          "line": 12,
+          "line_text": "\"test\": \"jest\"",
+          "project_id": "node:.",
+          "scope": "",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L12",
+          "source_type": "package-json",
+          "tags": [
+            "script"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "test",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Run by package.json script(s): test."
+      ],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 85,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "script": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 85 = declared 30 + lockfile 30 + script 15 + consistent 10",
+      "category": "tool",
+      "purpose": "dev tool"
+    }
+  ],
+  "observations": [
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "node:.",
+      "dependency": "ejs",
+      "message": "'ejs' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "package.json",
+          "line": 15,
+          "url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L15"
+        }
+      ]
+    }
+  ],
+  "graphs": {
+    "project": {
+      "nodes": [
+        {
+          "id": "repo",
+          "label": "heroku/nodejs-getting-started",
+          "kind": "repository",
+          "projects": [],
+          "status": "",
+          "confidence": "",
+          "title": "Repository heroku/nodejs-getting-started"
+        },
+        {
+          "id": "project:node:.",
+          "label": "node:.",
+          "kind": "project",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:.: 3 direct dependencies"
+        },
+        {
+          "id": "dep:node:.:node:ejs",
+          "label": "ejs",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "ejs (node, 7.0.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:.:node:express",
+          "label": "express",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "express (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:node:.:node:jest",
+          "label": "jest",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "jest (node, 30.5.2): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "project:node:.",
+          "target": "dep:node:.:node:ejs",
+          "label": "depends on",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "project:node:.",
+          "target": "dep:node:.:node:express",
+          "label": "depends on",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "project:node:.",
+          "target": "dep:node:.:node:jest",
+          "label": "depends on",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:.",
+          "label": "contains",
+          "project_id": "node:.",
+          "title": ""
+        }
+      ]
+    },
+    "evidence": {
+      "nodes": [
+        {
+          "id": "file:index.js",
+          "label": "index.js",
+          "kind": "file",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "index.js"
+        },
+        {
+          "id": "file:package-lock.json",
+          "label": "package-lock.json",
+          "kind": "file",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "package-lock.json"
+        },
+        {
+          "id": "file:package.json",
+          "label": "package.json",
+          "kind": "file",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "package.json"
+        },
+        {
+          "id": "dep:node:.:node:ejs",
+          "label": "ejs",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "ejs (node, 7.0.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:.:node:express",
+          "label": "express",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "express (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:node:.:node:jest",
+          "label": "jest",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "jest (node, 30.5.2): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "file:index.js",
+          "target": "dep:node:.:node:express",
+          "label": "imports",
+          "project_id": "node:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:.:node:ejs",
+          "label": "resolves",
+          "project_id": "node:.",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:.:node:express",
+          "label": "resolves",
+          "project_id": "node:.",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:.:node:jest",
+          "label": "resolves",
+          "project_id": "node:.",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package.json",
+          "target": "dep:node:.:node:ejs",
+          "label": "declares",
+          "project_id": "node:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:package.json",
+          "target": "dep:node:.:node:express",
+          "label": "declares",
+          "project_id": "node:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:package.json",
+          "target": "dep:node:.:node:jest",
+          "label": "declares",
+          "project_id": "node:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:package.json",
+          "target": "dep:node:.:node:jest",
+          "label": "references",
+          "project_id": "node:.",
+          "title": "references on 1 line(s)"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Imports are matched to packages by name, by swapping '_' and '-', and through data/import_map.yaml (e.g. 'yaml' → pyyaml); 0 imported name(s) that no project declares are not in that list, so their package name is assumed to be the import name (mapping uncertain). 0 import(s) of the projects' own modules were set aside, as were imports of the repository's other packages, Python's standard library and Node's own modules."
+  ],
+  "issues": []
+}

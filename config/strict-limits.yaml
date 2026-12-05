@@ -1,0 +1,25 @@
+# Example: tighter safety limits for very large repositories or a slow connection.
+# Fewer and smaller files are downloaded; what was left out is listed in the run's
+# limitations and issues (SOURCE_CAP_REACHED, FILE_TOO_LARGE), and lowers the overall
+# confidence to Medium.
+# Use it by adding  ANALYZER_CONFIG=config/strict-limits.yaml  to .env, then restart the app.
+
+max_source_files: 100      # scan at most 100 source files (default 500)
+max_file_size_mb: 0.25     # skip source files over 256 KB (default 1 MB)
+max_manifest_size_mb: 5    # skip manifests / lockfiles over 5 MB (default 20 MB)
+ignored_dirs:              # the default list plus documentation and example folders
+  - node_modules
+  - .git
+  - venv
+  - .venv
+  - env
+  - dist
+  - build
+  - __pycache__
+  - site-packages
+  - vendor
+  - .tox
+  - .next
+  - coverage
+  - docs
+  - examples

@@ -58,3 +58,10 @@ def test_saved_json_is_the_result(tmp_path: Path) -> None:
     data = json.loads((saved.folder / "analysis.json").read_text(encoding="utf-8"))
     assert data["schema_version"] == "1.0"
     assert "run" not in data  # the run id is only in the API answer
+
+
+def test_a_fixed_folder_name_can_be_given(tmp_path: Path) -> None:
+    """save_run(..., name=...) uses that name instead of owner_repo_sha_time."""
+    saved = save_run(result_with("json"), tmp_path, name="python1_flask")
+    assert saved.folder == tmp_path / "python1_flask"
+    assert saved.run_id == "python1_flask"

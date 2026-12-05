@@ -1,0 +1,4934 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "owner": "psf",
+    "repo": "requests",
+    "branch": "main",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "commit_date": "2026-12-03T22:56:05Z",
+    "commit_message": "Bump the actions group with 2 updates (#7640)\n\nBumps the actions group with 2 updates: [actions/setup-python](https://github.com/actions/setup-python) and [zizmorcore/zizmor-action](https://github.com/zizmorcore/zizmor-action).\n\n\nUpdates `actions/setup-python` from 7.0.0 to 7.1.0\n- [Release notes](https://github.com/actions/setup-python/releases)\n- [Commits](https://github.com/actions/setup-python/compare/5fda3b95a4ea91299a34e894583c3862153e4b97...6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)\n\nUpdates `zizmorcore/zizmor-action` from 0.7.1 to 0.8.0\n- [Release notes](https://github.com/zizmorcore/zizmor-action/releases)\n- [Commits](https://github.com/zizmorcore/zizmor-action/compare/85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e...53290badfa369cb0bf7ad16342cb62c2fa47ac7b)\n\n---\nupdated-dependencies:\n- dependency-name: actions/setup-python\n  dependency-version: 7.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: actions\n- dependency-name: zizmorcore/zizmor-action\n  dependency-version: 0.8.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+    "analyzed_at": "2026-12-05T21:29:05Z",
+    "stamp": "Analysis of psf/requests @ main, commit 76dfda3 (committed 2026-12-03 22:56 UTC), analyzed 2026-12-05 21:29 UTC"
+  },
+  "config": {
+    "include_dev": true,
+    "include_tests": true,
+    "analyze_imports": true,
+    "ecosystem": "auto",
+    "output": "both",
+    "max_source_files": 500,
+    "max_file_size_mb": 1,
+    "max_manifest_size_mb": 20,
+    "subfolder": "",
+    "ignored_dirs": [
+      "node_modules",
+      ".git",
+      "venv",
+      ".venv",
+      "env",
+      "dist",
+      "build",
+      "__pycache__",
+      "site-packages",
+      "vendor",
+      ".tox",
+      ".next",
+      "coverage"
+    ]
+  },
+  "summary": {
+    "project_types": [
+      "python"
+    ],
+    "project_count": 2,
+    "monorepo": true,
+    "monorepo_reason": "Yes, 2 projects",
+    "files_total": 130,
+    "files_examined": 40,
+    "files_skipped": 0,
+    "files_other": 90,
+    "source_files_total": 36,
+    "source_files_scanned": 36,
+    "dependency_count": 23,
+    "by_status": {
+      "Declared and observed": 10,
+      "Declared but not observed": 11,
+      "Observed but not declared": 2
+    },
+    "by_confidence": {
+      "Medium": 11,
+      "Low": 12
+    },
+    "observations": {
+      "warning": 13,
+      "info": 12
+    },
+    "overall_confidence": {
+      "level": "Low",
+      "reasons": [
+        "12 of 23 dependencies (52.2%) have Low confidence or could not be determined (more than 25%).",
+        "1 project(s) have no lockfile (python:.), so installed versions can vary."
+      ]
+    },
+    "api_usage": {
+      "has_token": true,
+      "calls_used": 3,
+      "remaining": 4964,
+      "limit": 5000,
+      "resets_at": "2026-12-05T22:19:11Z"
+    },
+    "incomplete": false,
+    "missed_files": []
+  },
+  "projects": [
+    {
+      "id": "python:.",
+      "path": ".",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "pyproject.toml",
+        "requirements-dev.txt",
+        "setup.py"
+      ],
+      "lockfiles": [],
+      "docker_files": [],
+      "source_files": [
+        "src/requests/__init__.py",
+        "src/requests/__version__.py",
+        "src/requests/_internal_utils.py",
+        "src/requests/_types.py",
+        "src/requests/adapters.py",
+        "src/requests/api.py",
+        "src/requests/auth.py",
+        "src/requests/certs.py",
+        "src/requests/compat.py",
+        "src/requests/cookies.py",
+        "src/requests/exceptions.py",
+        "src/requests/help.py",
+        "src/requests/hooks.py",
+        "src/requests/models.py",
+        "src/requests/packages.py",
+        "src/requests/sessions.py",
+        "src/requests/status_codes.py",
+        "src/requests/structures.py",
+        "src/requests/utils.py",
+        "tests/__init__.py",
+        "tests/compat.py",
+        "tests/conftest.py",
+        "tests/test_adapters.py",
+        "tests/test_help.py",
+        "tests/test_hooks.py",
+        "tests/test_lowlevel.py",
+        "tests/test_packages.py",
+        "tests/test_requests.py",
+        "tests/test_structures.py",
+        "tests/test_testserver.py",
+        "tests/test_utils.py",
+        "tests/testserver/__init__.py",
+        "tests/testserver/server.py",
+        "tests/utils.py"
+      ],
+      "test_files": [
+        "tests/__init__.py",
+        "tests/compat.py",
+        "tests/conftest.py",
+        "tests/test_adapters.py",
+        "tests/test_help.py",
+        "tests/test_hooks.py",
+        "tests/test_lowlevel.py",
+        "tests/test_packages.py",
+        "tests/test_requests.py",
+        "tests/test_structures.py",
+        "tests/test_testserver.py",
+        "tests/test_utils.py",
+        "tests/testserver/__init__.py",
+        "tests/testserver/server.py",
+        "tests/utils.py"
+      ],
+      "source_files_total": 34,
+      "workspace_root": null,
+      "info": {
+        "name": "requests"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    },
+    {
+      "id": "python:docs",
+      "path": "docs",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "docs/requirements.txt"
+      ],
+      "lockfiles": [],
+      "docker_files": [],
+      "source_files": [
+        "docs/_themes/flask_theme_support.py",
+        "docs/conf.py"
+      ],
+      "test_files": [],
+      "source_files_total": 2,
+      "workspace_root": null,
+      "info": {},
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    }
+  ],
+  "discovery": {
+    "repo_docker_files": [],
+    "not_analyzed": [],
+    "log": [
+      {
+        "path": "docs/_themes/flask_theme_support.py",
+        "action": "used",
+        "reason": "source file of python:docs",
+        "files": 1
+      },
+      {
+        "path": "docs/conf.py",
+        "action": "used",
+        "reason": "source file of python:docs",
+        "files": 1
+      },
+      {
+        "path": "docs/requirements.txt",
+        "action": "used",
+        "reason": "Python manifest of python:docs",
+        "files": 1
+      },
+      {
+        "path": "pyproject.toml",
+        "action": "used",
+        "reason": "Python manifest of python:.",
+        "files": 1
+      },
+      {
+        "path": "requirements-dev.txt",
+        "action": "used",
+        "reason": "Python manifest of python:.",
+        "files": 1
+      },
+      {
+        "path": "setup.py",
+        "action": "used",
+        "reason": "Python manifest of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/__init__.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/__version__.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/_internal_utils.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/_types.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/adapters.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/api.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/auth.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/certs.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/compat.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/cookies.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/exceptions.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/help.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/hooks.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/models.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/packages.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/sessions.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/status_codes.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/structures.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "src/requests/utils.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/__init__.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/compat.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/conftest.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_adapters.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_help.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_hooks.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_lowlevel.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_packages.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_requests.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_structures.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_testserver.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/test_utils.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/testserver/__init__.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/testserver/server.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "tests/utils.py",
+        "action": "used",
+        "reason": "test source file of python:.",
+        "files": 1
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "certifi",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        ">=2023.5.7"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "certifi",
+          "version_spec": ">=2023.5.7",
+          "file_path": "pyproject.toml",
+          "line": 22,
+          "line_text": "\"certifi>=2023.5.7\"",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L22",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "certifi",
+          "version_spec": "",
+          "file_path": "src/requests/certs.py",
+          "line": 15,
+          "line_text": "from certifi import where",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/certs.py#L15",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "certifi",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "certifi",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "chardet",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "optional"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "<8,>=3.0.2"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "chardet",
+          "version_spec": "<8,>=3.0.2",
+          "file_path": "pyproject.toml",
+          "line": 56,
+          "line_text": "use_chardet_on_py3 = [\"chardet>=3.0.2,<8\"]",
+          "project_id": "python:.",
+          "scope": "optional",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L56",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "chardet",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 72,
+          "line_text": "\"chardet\",",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L72",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "chardet",
+          "version_spec": "",
+          "file_path": "src/requests/__init__.py",
+          "line": 55,
+          "line_text": "from chardet import __version__ as chardet_version",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L55",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "chardet",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "chardet",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "chardet",
+          "version_spec": "",
+          "file_path": "src/requests/compat.py",
+          "line": 49,
+          "line_text": "import chardet",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/compat.py#L49",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "chardet",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "chardet",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "chardet",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 20,
+          "line_text": "import chardet",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L20",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "chardet",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "chardet",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "optional library"
+    },
+    {
+      "name": "charset-normalizer",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "<4,>=2"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "charset_normalizer",
+          "version_spec": "<4,>=2",
+          "file_path": "pyproject.toml",
+          "line": 19,
+          "line_text": "\"charset_normalizer>=2,<4\",",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L19",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "charset_normalizer",
+          "version_spec": "",
+          "file_path": "src/requests/__init__.py",
+          "line": 50,
+          "line_text": "from charset_normalizer import __version__ as charset_normalizer_version",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L50",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "charset_normalizer",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "charset-normalizer",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "charset_normalizer",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 15,
+          "line_text": "import charset_normalizer",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L15",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "charset_normalizer",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "charset-normalizer",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "cryptography",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "cryptography",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 73,
+          "line_text": "\"cryptography\",",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L73",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "cryptography",
+          "version_spec": "",
+          "file_path": "src/requests/__init__.py",
+          "line": 141,
+          "line_text": "from cryptography import (",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L141",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "cryptography",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "cryptography",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "cryptography",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 31,
+          "line_text": "import cryptography",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L31",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "cryptography",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "cryptography",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "library",
+      "purpose": "dev library"
+    },
+    {
+      "name": "httpbin",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "test"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "~=0.10.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "httpbin",
+          "version_spec": "~=0.10.0",
+          "file_path": "pyproject.toml",
+          "line": 62,
+          "line_text": "\"httpbin~=0.10.0\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L62",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "httpbin",
+          "version_spec": "~=0.10.0",
+          "file_path": "requirements-dev.txt",
+          "line": 5,
+          "line_text": "httpbin~=0.10.0",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L5",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 50,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version)",
+      "category": "library",
+      "purpose": "dev library"
+    },
+    {
+      "name": "idna",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "<4,>=2.5"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "idna",
+          "version_spec": "<4,>=2.5",
+          "file_path": "pyproject.toml",
+          "line": 20,
+          "line_text": "\"idna>=2.5,<4\",",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L20",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "idna",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 9,
+          "line_text": "import idna",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L9",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "idna",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "idna",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "idna",
+          "version_spec": "",
+          "file_path": "src/requests/models.py",
+          "line": 475,
+          "line_text": "import idna",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/models.py#L475",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "idna",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "idna",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "pyopenssl",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "PyOpenSSL",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 74,
+          "line_text": "\"PyOpenSSL\",",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L74",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "OpenSSL",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 32,
+          "line_text": "import OpenSSL",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L32",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "OpenSSL",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pyopenssl",
+          "mapping": "import map"
+        }
+      ],
+      "notes": [
+        "Imported as 'OpenSSL' (matched by data/import_map.yaml)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "library",
+      "purpose": "dev library"
+    },
+    {
+      "name": "pyright",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pyright",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 70,
+          "line_text": "\"pyright\",",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L70",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "pysocks",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "optional"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "!=1.5.7,>=1.5.6"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "PySocks",
+          "version_spec": "!=1.5.7,>=1.5.6",
+          "file_path": "pyproject.toml",
+          "line": 55,
+          "line_text": "socks = [\"PySocks>=1.5.6, !=1.5.7\"]",
+          "project_id": "python:.",
+          "scope": "optional",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L55",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 50,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version)",
+      "category": "library",
+      "purpose": "optional library"
+    },
+    {
+      "name": "pytest",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "test"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "<10,>=2.8.0",
+        ">=3"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest",
+          "version_spec": ">=3",
+          "file_path": "pyproject.toml",
+          "line": 66,
+          "line_text": "\"pytest>=3\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L66",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "pytest",
+          "version_spec": "<10,>=2.8.0",
+          "file_path": "requirements-dev.txt",
+          "line": 2,
+          "line_text": "pytest>=2.8.0,<10",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L2",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/conftest.py",
+          "line": 10,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/conftest.py#L10",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/test_hooks.py",
+          "line": 1,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_hooks.py#L1",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/test_lowlevel.py",
+          "line": 3,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_lowlevel.py#L3",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/test_requests.py",
+          "line": 15,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_requests.py#L15",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/test_structures.py",
+          "line": 1,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_structures.py#L1",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/test_testserver.py",
+          "line": 5,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_testserver.py#L5",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "tests/test_utils.py",
+          "line": 10,
+          "line_text": "import pytest",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_utils.py#L10",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "pytest-cov",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "test"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest-cov",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 63,
+          "line_text": "\"pytest-cov\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L63",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "pytest-cov",
+          "version_spec": "",
+          "file_path": "requirements-dev.txt",
+          "line": 3,
+          "line_text": "pytest-cov",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L3",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "pytest-httpbin",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "test"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "pinned in manifest",
+      "resolved_version": "2.1.0",
+      "declared_specs": [
+        "==2.1.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest-httpbin",
+          "version_spec": "==2.1.0",
+          "file_path": "pyproject.toml",
+          "line": 61,
+          "line_text": "\"pytest-httpbin==2.1.0\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L61",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "pytest-httpbin",
+          "version_spec": "==2.1.0",
+          "file_path": "requirements-dev.txt",
+          "line": 4,
+          "line_text": "pytest-httpbin==2.1.0",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L4",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 55,
+      "confidence_points": {
+        "declared": 30,
+        "pin": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "pytest-mock",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "test"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest-mock",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 64,
+          "line_text": "\"pytest-mock\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L64",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "tool",
+      "purpose": "test tool"
+    },
+    {
+      "name": "pytest-xdist",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "test"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest-xdist",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 65,
+          "line_text": "\"pytest-xdist\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L65",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "tool",
+      "purpose": "test tool"
+    },
+    {
+      "name": "requests",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "test"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "requests",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 60,
+          "line_text": "\"requests[socks]\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L60",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [
+            "socks"
+          ],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "library",
+      "purpose": "test library"
+    },
+    {
+      "name": "setuptools",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "build"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        ">=61.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "setuptools",
+          "version_spec": ">=61.0",
+          "file_path": "pyproject.toml",
+          "line": 2,
+          "line_text": "requires = [\"setuptools>=61.0\"]",
+          "project_id": "python:.",
+          "scope": "build",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L2",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 50,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version)",
+      "category": "tool",
+      "purpose": "build tool"
+    },
+    {
+      "name": "simplejson",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "simplejson",
+          "version_spec": "",
+          "file_path": "src/requests/compat.py",
+          "line": 69,
+          "line_text": "import simplejson as json  # type: ignore[import-not-found]",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/compat.py#L69",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "simplejson",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "simplejson",
+          "mapping": "unmapped"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "simplejson",
+          "version_spec": "",
+          "file_path": "src/requests/compat.py",
+          "line": 76,
+          "line_text": "from simplejson import JSONDecodeError  # type: ignore[import-not-found]",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/compat.py#L76",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "simplejson",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "simplejson",
+          "mapping": "unmapped"
+        }
+      ],
+      "notes": [
+        "Mapping uncertain: no declared package has this import name and data/import_map.yaml does not list it, so the package name is assumed to be the import name."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "unknown",
+      "purpose": "runtime (inferred) unknown"
+    },
+    {
+      "name": "trustme",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "test"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "trustme",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 67,
+          "line_text": "\"trustme\",",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L67",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "trustme",
+          "version_spec": "",
+          "file_path": "requirements-dev.txt",
+          "line": 6,
+          "line_text": "trustme",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L6",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "trustme",
+          "version_spec": "",
+          "file_path": "tests/conftest.py",
+          "line": 48,
+          "line_text": "import trustme",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/conftest.py#L48",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "trustme",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "trustme",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "library",
+      "purpose": "dev library"
+    },
+    {
+      "name": "typing-extensions",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "typing_extensions",
+          "version_spec": "",
+          "file_path": "pyproject.toml",
+          "line": 71,
+          "line_text": "\"typing_extensions\",",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L71",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "typing_extensions",
+          "version_spec": "",
+          "file_path": "src/requests/_types.py",
+          "line": 59,
+          "line_text": "from typing_extensions import (",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/_types.py#L59",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "typing_extensions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "typing-extensions",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "typing_extensions",
+          "version_spec": "",
+          "file_path": "src/requests/api.py",
+          "line": 19,
+          "line_text": "from typing_extensions import Unpack",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/api.py#L19",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "typing_extensions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "typing-extensions",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "typing_extensions",
+          "version_spec": "",
+          "file_path": "src/requests/models.py",
+          "line": 88,
+          "line_text": "from typing_extensions import Self",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/models.py#L88",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "typing_extensions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "typing-extensions",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "typing_extensions",
+          "version_spec": "",
+          "file_path": "src/requests/sessions.py",
+          "line": 64,
+          "line_text": "from typing_extensions import Self, Unpack",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/sessions.py#L64",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "typing_extensions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "typing-extensions",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "library",
+      "purpose": "dev library"
+    },
+    {
+      "name": "urllib3",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "<3,>=1.26"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "urllib3",
+          "version_spec": "<3,>=1.26",
+          "file_path": "pyproject.toml",
+          "line": 21,
+          "line_text": "\"urllib3>=1.26,<3\",",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L21",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/__init__.py",
+          "line": 45,
+          "line_text": "import urllib3",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L45",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/__init__.py",
+          "line": 136,
+          "line_text": "from urllib3.contrib import pyopenssl",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L136",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.contrib",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/__init__.py",
+          "line": 150,
+          "line_text": "from urllib3.exceptions import DependencyWarning",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L150",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 17,
+          "line_text": "from urllib3.exceptions import (",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L17",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 27,
+          "line_text": "from urllib3.exceptions import HTTPError as _HTTPError",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L27",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 28,
+          "line_text": "from urllib3.exceptions import InvalidHeader as _InvalidHeader",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L28",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 29,
+          "line_text": "from urllib3.exceptions import ProxyError as _ProxyError",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L29",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 30,
+          "line_text": "from urllib3.exceptions import SSLError as _SSLError",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L30",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 31,
+          "line_text": "from urllib3.poolmanager import PoolManager, proxy_from_url",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L31",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.poolmanager",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 32,
+          "line_text": "from urllib3.util import Timeout as TimeoutSauce",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L32",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 33,
+          "line_text": "from urllib3.util import parse_url",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L33",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 34,
+          "line_text": "from urllib3.util.retry import Retry",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L34",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util.retry",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 63,
+          "line_text": "from urllib3.contrib.socks import SOCKSProxyManager  # type: ignore[assignment]",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L63",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.contrib.socks",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 71,
+          "line_text": "from urllib3.connectionpool import HTTPConnectionPool",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L71",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.connectionpool",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/adapters.py",
+          "line": 72,
+          "line_text": "from urllib3.poolmanager import PoolManager as _PoolManager",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L72",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.poolmanager",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/compat.py",
+          "line": 22,
+          "line_text": "from urllib3 import __version__ as urllib3_version",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/compat.py#L22",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/exceptions.py",
+          "line": 12,
+          "line_text": "from urllib3.exceptions import HTTPError as BaseHTTPError",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/exceptions.py#L12",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 10,
+          "line_text": "import urllib3",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L10",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/help.py",
+          "line": 25,
+          "line_text": "from urllib3.contrib import pyopenssl",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/help.py#L25",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.contrib",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/models.py",
+          "line": 27,
+          "line_text": "from urllib3.exceptions import (",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/models.py#L27",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/models.py",
+          "line": 34,
+          "line_text": "from urllib3.fields import RequestField",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/models.py#L34",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.fields",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/models.py",
+          "line": 35,
+          "line_text": "from urllib3.filepost import encode_multipart_formdata",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/models.py#L35",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.filepost",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/models.py",
+          "line": 36,
+          "line_text": "from urllib3.util import parse_url",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/models.py#L36",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "src/requests/utils.py",
+          "line": 33,
+          "line_text": "from urllib3.util import make_headers, parse_url",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/utils.py#L33",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "tests/__init__.py",
+          "line": 6,
+          "line_text": "from urllib3.exceptions import SNIMissingWarning",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/__init__.py#L6",
+          "source_type": "python-import",
+          "tags": [
+            "optional",
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.exceptions",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "tests/test_requests.py",
+          "line": 16,
+          "line_text": "import urllib3",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_requests.py#L16",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "tests/test_requests.py",
+          "line": 17,
+          "line_text": "from urllib3.util import Timeout as Urllib3Timeout",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_requests.py#L17",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "urllib3",
+          "version_spec": "",
+          "file_path": "tests/test_requests.py",
+          "line": 2741,
+          "line_text": "from urllib3.util import Retry",
+          "project_id": "python:.",
+          "scope": "test",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_requests.py#L2741",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "urllib3.util",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "urllib3",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "wheel",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "wheel",
+          "version_spec": "",
+          "file_path": "requirements-dev.txt",
+          "line": 7,
+          "line_text": "wheel",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L7",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "pygments",
+      "ecosystem": "python",
+      "project_id": "python:docs",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "pygments",
+          "version_spec": "",
+          "file_path": "docs/_themes/flask_theme_support.py",
+          "line": 2,
+          "line_text": "from pygments.style import Style",
+          "project_id": "python:docs",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/_themes/flask_theme_support.py#L2",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "pygments.style",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pygments",
+          "mapping": "unmapped"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pygments",
+          "version_spec": "",
+          "file_path": "docs/_themes/flask_theme_support.py",
+          "line": 3,
+          "line_text": "from pygments.token import Keyword, Name, Comment, String, Error, \\",
+          "project_id": "python:docs",
+          "scope": "",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/_themes/flask_theme_support.py#L3",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "pygments.token",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pygments",
+          "mapping": "unmapped"
+        }
+      ],
+      "notes": [
+        "Mapping uncertain: no declared package has this import name and data/import_map.yaml does not list it, so the package name is assumed to be the import name."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "unknown",
+      "purpose": "runtime (inferred) unknown"
+    },
+    {
+      "name": "sphinx",
+      "ecosystem": "python",
+      "project_id": "python:docs",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "pinned in manifest",
+      "resolved_version": "7.2.6",
+      "declared_specs": [
+        "==7.2.6"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "Sphinx",
+          "version_spec": "==7.2.6",
+          "file_path": "docs/requirements.txt",
+          "line": 3,
+          "line_text": "Sphinx==7.2.6",
+          "project_id": "python:docs",
+          "scope": "runtime",
+          "file_url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/requirements.txt#L3",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 55,
+      "confidence_points": {
+        "declared": 30,
+        "pin": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version)",
+      "category": "tool",
+      "purpose": "runtime tool"
+    }
+  ],
+  "observations": [
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "cryptography",
+      "message": "'cryptography' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 73,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L73"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "pyopenssl",
+      "message": "'pyopenssl' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 74,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L74"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "pyright",
+      "message": "'pyright' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 70,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L70"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "pytest-cov",
+      "message": "'pytest-cov' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 63,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L63"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 3,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "pytest-mock",
+      "message": "'pytest-mock' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 64,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L64"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "pytest-xdist",
+      "message": "'pytest-xdist' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 65,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L65"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "requests",
+      "message": "'requests' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 60,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L60"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "trustme",
+      "message": "'trustme' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 67,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L67"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 6,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L6"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "typing-extensions",
+      "message": "'typing-extensions' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 71,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L71"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "wheel",
+      "message": "'wheel' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "requirements-dev.txt",
+          "line": 7,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L7"
+        }
+      ]
+    },
+    {
+      "code": "OBS-02",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": null,
+      "message": "No lockfile for 20 declared package(s), so the versions installed can change from one install to the next.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": null,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": null,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt"
+        },
+        {
+          "file": "setup.py",
+          "line": null,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/setup.py"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "simplejson",
+      "message": "'simplejson' is imported but not declared in this project's manifest. Its package name is only assumed from the import name.",
+      "evidence": [
+        {
+          "file": "src/requests/compat.py",
+          "line": 69,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/compat.py#L69"
+        },
+        {
+          "file": "src/requests/compat.py",
+          "line": 76,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/compat.py#L76"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "httpbin",
+      "message": "'httpbin' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 62,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L62"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 5,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L5"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pyright",
+      "message": "'pyright' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 70,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L70"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pysocks",
+      "message": "'pysocks' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 55,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L55"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pytest-cov",
+      "message": "'pytest-cov' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 63,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L63"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 3,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pytest-httpbin",
+      "message": "'pytest-httpbin' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 61,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L61"
+        },
+        {
+          "file": "requirements-dev.txt",
+          "line": 4,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L4"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pytest-mock",
+      "message": "'pytest-mock' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 64,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L64"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pytest-xdist",
+      "message": "'pytest-xdist' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 65,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L65"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "requests",
+      "message": "'requests' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 60,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L60"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "setuptools",
+      "message": "'setuptools' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "pyproject.toml",
+          "line": 2,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L2"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "wheel",
+      "message": "'wheel' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "requirements-dev.txt",
+          "line": 7,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L7"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "python:docs",
+      "dependency": "pygments",
+      "message": "'pygments' is imported but not declared in this project's manifest. Its package name is only assumed from the import name.",
+      "evidence": [
+        {
+          "file": "docs/_themes/flask_theme_support.py",
+          "line": 2,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/_themes/flask_theme_support.py#L2"
+        },
+        {
+          "file": "docs/_themes/flask_theme_support.py",
+          "line": 3,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/_themes/flask_theme_support.py#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-02",
+      "severity": "info",
+      "project_id": "python:docs",
+      "dependency": null,
+      "message": "No lockfile, but every declared package (1) is pinned to one exact version.",
+      "evidence": [
+        {
+          "file": "docs/requirements.txt",
+          "line": null,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/requirements.txt"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:docs",
+      "dependency": "sphinx",
+      "message": "'sphinx' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "docs/requirements.txt",
+          "line": 3,
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/requirements.txt#L3"
+        }
+      ]
+    }
+  ],
+  "graphs": {
+    "project": {
+      "nodes": [
+        {
+          "id": "repo",
+          "label": "psf/requests",
+          "kind": "repository",
+          "projects": [],
+          "status": "",
+          "confidence": "",
+          "title": "Repository psf/requests"
+        },
+        {
+          "id": "project:python:.",
+          "label": "python:.",
+          "kind": "project",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:.: 21 direct dependencies"
+        },
+        {
+          "id": "project:python:docs",
+          "label": "python:docs",
+          "kind": "project",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:docs: 2 direct dependencies"
+        },
+        {
+          "id": "dep:python:.:python:certifi",
+          "label": "certifi",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "certifi (python, >=2023.5.7): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:chardet",
+          "label": "chardet",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "chardet (python, <8,>=3.0.2): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); optional library"
+        },
+        {
+          "id": "dep:python:.:python:charset-normalizer",
+          "label": "charset-normalizer",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "charset-normalizer (python, <4,>=2): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:cryptography",
+          "label": "cryptography",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "cryptography (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:httpbin",
+          "label": "httpbin",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "httpbin (python, ~=0.10.0): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); dev library"
+        },
+        {
+          "id": "dep:python:.:python:idna",
+          "label": "idna",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "idna (python, <4,>=2.5): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:pyopenssl",
+          "label": "pyopenssl",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "pyopenssl (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:pyright",
+          "label": "pyright",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pyright (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pysocks",
+          "label": "pysocks",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pysocks (python, !=1.5.7,>=1.5.6): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); optional library"
+        },
+        {
+          "id": "dep:python:.:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "pytest (python, <10,>=2.8.0, >=3): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-cov",
+          "label": "pytest-cov",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pytest-cov (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-httpbin",
+          "label": "pytest-httpbin",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest-httpbin (python, 2.1.0): Declared but not observed; Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-mock",
+          "label": "pytest-mock",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pytest-mock (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); test tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-xdist",
+          "label": "pytest-xdist",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pytest-xdist (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); test tool"
+        },
+        {
+          "id": "dep:python:.:python:requests",
+          "label": "requests",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "requests (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); test library"
+        },
+        {
+          "id": "dep:python:.:python:setuptools",
+          "label": "setuptools",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "setuptools (python, >=61.0): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); build tool"
+        },
+        {
+          "id": "dep:python:.:python:simplejson",
+          "label": "simplejson",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "simplejson (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:.:python:trustme",
+          "label": "trustme",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "trustme (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:typing-extensions",
+          "label": "typing-extensions",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "typing-extensions (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:urllib3",
+          "label": "urllib3",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "urllib3 (python, <3,>=1.26): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:wheel",
+          "label": "wheel",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "wheel (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); dev tool"
+        },
+        {
+          "id": "dep:python:docs:python:pygments",
+          "label": "pygments",
+          "kind": "dependency",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "pygments (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:docs:python:sphinx",
+          "label": "sphinx",
+          "kind": "dependency",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "sphinx (python, 7.2.6): Declared but not observed; Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version); runtime tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:certifi",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:chardet",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:charset-normalizer",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:cryptography",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:httpbin",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:idna",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pyopenssl",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pyright",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pysocks",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pytest",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pytest-cov",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pytest-httpbin",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pytest-mock",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pytest-xdist",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:requests",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:setuptools",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:simplejson",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:trustme",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:typing-extensions",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:urllib3",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:wheel",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:docs",
+          "target": "dep:python:docs:python:pygments",
+          "label": "depends on",
+          "project_id": "python:docs",
+          "title": ""
+        },
+        {
+          "source": "project:python:docs",
+          "target": "dep:python:docs:python:sphinx",
+          "label": "depends on",
+          "project_id": "python:docs",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:.",
+          "label": "contains",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:docs",
+          "label": "contains",
+          "project_id": "python:docs",
+          "title": ""
+        }
+      ]
+    },
+    "evidence": {
+      "nodes": [
+        {
+          "id": "file:docs/_themes/flask_theme_support.py",
+          "label": "docs/_themes/flask_theme_support.py",
+          "kind": "file",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "docs/_themes/flask_theme_support.py"
+        },
+        {
+          "id": "file:docs/requirements.txt",
+          "label": "docs/requirements.txt",
+          "kind": "file",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "docs/requirements.txt"
+        },
+        {
+          "id": "file:pyproject.toml",
+          "label": "pyproject.toml",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "pyproject.toml"
+        },
+        {
+          "id": "file:requirements-dev.txt",
+          "label": "requirements-dev.txt",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "requirements-dev.txt"
+        },
+        {
+          "id": "file:src/requests/__init__.py",
+          "label": "src/requests/__init__.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/__init__.py"
+        },
+        {
+          "id": "file:src/requests/_types.py",
+          "label": "src/requests/_types.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/_types.py"
+        },
+        {
+          "id": "file:src/requests/adapters.py",
+          "label": "src/requests/adapters.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/adapters.py"
+        },
+        {
+          "id": "file:src/requests/api.py",
+          "label": "src/requests/api.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/api.py"
+        },
+        {
+          "id": "file:src/requests/certs.py",
+          "label": "src/requests/certs.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/certs.py"
+        },
+        {
+          "id": "file:src/requests/compat.py",
+          "label": "src/requests/compat.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/compat.py"
+        },
+        {
+          "id": "file:src/requests/exceptions.py",
+          "label": "src/requests/exceptions.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/exceptions.py"
+        },
+        {
+          "id": "file:src/requests/help.py",
+          "label": "src/requests/help.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/help.py"
+        },
+        {
+          "id": "file:src/requests/models.py",
+          "label": "src/requests/models.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/models.py"
+        },
+        {
+          "id": "file:src/requests/sessions.py",
+          "label": "src/requests/sessions.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/sessions.py"
+        },
+        {
+          "id": "file:src/requests/utils.py",
+          "label": "src/requests/utils.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "src/requests/utils.py"
+        },
+        {
+          "id": "file:tests/__init__.py",
+          "label": "tests/__init__.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/__init__.py"
+        },
+        {
+          "id": "file:tests/conftest.py",
+          "label": "tests/conftest.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/conftest.py"
+        },
+        {
+          "id": "file:tests/test_hooks.py",
+          "label": "tests/test_hooks.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/test_hooks.py"
+        },
+        {
+          "id": "file:tests/test_lowlevel.py",
+          "label": "tests/test_lowlevel.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/test_lowlevel.py"
+        },
+        {
+          "id": "file:tests/test_requests.py",
+          "label": "tests/test_requests.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/test_requests.py"
+        },
+        {
+          "id": "file:tests/test_structures.py",
+          "label": "tests/test_structures.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/test_structures.py"
+        },
+        {
+          "id": "file:tests/test_testserver.py",
+          "label": "tests/test_testserver.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/test_testserver.py"
+        },
+        {
+          "id": "file:tests/test_utils.py",
+          "label": "tests/test_utils.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tests/test_utils.py"
+        },
+        {
+          "id": "dep:python:.:python:certifi",
+          "label": "certifi",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "certifi (python, >=2023.5.7): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:chardet",
+          "label": "chardet",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "chardet (python, <8,>=3.0.2): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); optional library"
+        },
+        {
+          "id": "dep:python:.:python:charset-normalizer",
+          "label": "charset-normalizer",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "charset-normalizer (python, <4,>=2): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:cryptography",
+          "label": "cryptography",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "cryptography (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:httpbin",
+          "label": "httpbin",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "httpbin (python, ~=0.10.0): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); dev library"
+        },
+        {
+          "id": "dep:python:.:python:idna",
+          "label": "idna",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "idna (python, <4,>=2.5): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:pyopenssl",
+          "label": "pyopenssl",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "pyopenssl (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:pyright",
+          "label": "pyright",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pyright (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pysocks",
+          "label": "pysocks",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pysocks (python, !=1.5.7,>=1.5.6): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); optional library"
+        },
+        {
+          "id": "dep:python:.:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "pytest (python, <10,>=2.8.0, >=3): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-cov",
+          "label": "pytest-cov",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pytest-cov (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-httpbin",
+          "label": "pytest-httpbin",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest-httpbin (python, 2.1.0): Declared but not observed; Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-mock",
+          "label": "pytest-mock",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pytest-mock (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); test tool"
+        },
+        {
+          "id": "dep:python:.:python:pytest-xdist",
+          "label": "pytest-xdist",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "pytest-xdist (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); test tool"
+        },
+        {
+          "id": "dep:python:.:python:requests",
+          "label": "requests",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "requests (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); test library"
+        },
+        {
+          "id": "dep:python:.:python:setuptools",
+          "label": "setuptools",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "setuptools (python, >=61.0): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); build tool"
+        },
+        {
+          "id": "dep:python:.:python:simplejson",
+          "label": "simplejson",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "simplejson (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:.:python:trustme",
+          "label": "trustme",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "trustme (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:typing-extensions",
+          "label": "typing-extensions",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "typing-extensions (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); dev library"
+        },
+        {
+          "id": "dep:python:.:python:urllib3",
+          "label": "urllib3",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "urllib3 (python, <3,>=1.26): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:wheel",
+          "label": "wheel",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "wheel (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); dev tool"
+        },
+        {
+          "id": "dep:python:docs:python:pygments",
+          "label": "pygments",
+          "kind": "dependency",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "pygments (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:docs:python:sphinx",
+          "label": "sphinx",
+          "kind": "dependency",
+          "projects": [
+            "python:docs"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "sphinx (python, 7.2.6): Declared but not observed; Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version); runtime tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "file:docs/_themes/flask_theme_support.py",
+          "target": "dep:python:docs:python:pygments",
+          "label": "imports",
+          "project_id": "python:docs",
+          "title": "imports on 2 line(s)"
+        },
+        {
+          "source": "file:docs/requirements.txt",
+          "target": "dep:python:docs:python:sphinx",
+          "label": "declares",
+          "project_id": "python:docs",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:certifi",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:chardet",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 2 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:charset-normalizer",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:cryptography",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:httpbin",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:idna",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pyopenssl",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pyright",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pysocks",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pytest",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pytest-cov",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pytest-httpbin",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pytest-mock",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:pytest-xdist",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:requests",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:setuptools",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:trustme",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:typing-extensions",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pyproject.toml",
+          "target": "dep:python:.:python:urllib3",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:httpbin",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:pytest",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:pytest-cov",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:pytest-httpbin",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:trustme",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:wheel",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/__init__.py",
+          "target": "dep:python:.:python:chardet",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/__init__.py",
+          "target": "dep:python:.:python:charset-normalizer",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/__init__.py",
+          "target": "dep:python:.:python:cryptography",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/__init__.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 3 line(s)"
+        },
+        {
+          "source": "file:src/requests/_types.py",
+          "target": "dep:python:.:python:typing-extensions",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/adapters.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 12 line(s)"
+        },
+        {
+          "source": "file:src/requests/api.py",
+          "target": "dep:python:.:python:typing-extensions",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/certs.py",
+          "target": "dep:python:.:python:certifi",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/compat.py",
+          "target": "dep:python:.:python:chardet",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/compat.py",
+          "target": "dep:python:.:python:simplejson",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 2 line(s)"
+        },
+        {
+          "source": "file:src/requests/compat.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/exceptions.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/help.py",
+          "target": "dep:python:.:python:chardet",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/help.py",
+          "target": "dep:python:.:python:charset-normalizer",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/help.py",
+          "target": "dep:python:.:python:cryptography",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/help.py",
+          "target": "dep:python:.:python:idna",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/help.py",
+          "target": "dep:python:.:python:pyopenssl",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/help.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 2 line(s)"
+        },
+        {
+          "source": "file:src/requests/models.py",
+          "target": "dep:python:.:python:idna",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/models.py",
+          "target": "dep:python:.:python:typing-extensions",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/models.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 4 line(s)"
+        },
+        {
+          "source": "file:src/requests/sessions.py",
+          "target": "dep:python:.:python:typing-extensions",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:src/requests/utils.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/__init__.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/conftest.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/conftest.py",
+          "target": "dep:python:.:python:trustme",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/test_hooks.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/test_lowlevel.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/test_requests.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/test_requests.py",
+          "target": "dep:python:.:python:urllib3",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 3 line(s)"
+        },
+        {
+          "source": "file:tests/test_structures.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/test_testserver.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tests/test_utils.py",
+          "target": "dep:python:.:python:pytest",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Imports are matched to packages by name, by swapping '_' and '-', and through data/import_map.yaml (e.g. 'yaml' → pyyaml); 2 imported name(s) that no project declares are not in that list, so their package name is assumed to be the import name (mapping uncertain). 28 import(s) of the projects' own modules were set aside, as were imports of the repository's other packages, Python's standard library and Node's own modules.",
+    "2 dynamic import(s) use a computed module name, which can't be known without running the code."
+  ],
+  "issues": [
+    {
+      "code": "DYNAMIC_IMPORT_UNKNOWN",
+      "severity": "info",
+      "file": "src/requests/compat.py",
+      "message": "src/requests/compat.py: 1 dynamic import(s) with a computed module name (line 42); the modules they load can't be known without running the code.",
+      "hint": "Packages loaded this way may show as not observed."
+    },
+    {
+      "code": "DYNAMIC_IMPORT_UNKNOWN",
+      "severity": "info",
+      "file": "src/requests/packages.py",
+      "message": "src/requests/packages.py: 1 dynamic import(s) with a computed module name (line 9); the modules they load can't be known without running the code.",
+      "hint": "Packages loaded this way may show as not observed."
+    }
+  ]
+}

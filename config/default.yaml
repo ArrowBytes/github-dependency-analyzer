@@ -1,6 +1,5 @@
 # Default analysis settings. Loaded on every run unless ANALYZER_CONFIG in .env names another file.
 # Precedence: built-in defaults < this file < options sent with a request.
-# Note: most options only take effect from the milestone that uses them (see docs/PROGRESS.md).
 
 include_dev: true          # false: hide dependencies needed only for development or tests (all scopes dev/test)
 include_tests: true        # scan test files too (imports tagged "test"); false: skip them, hide test-only rows
