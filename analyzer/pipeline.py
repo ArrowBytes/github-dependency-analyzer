@@ -13,12 +13,10 @@ from analyzer.models import (
     Snapshot,
     utc_now_iso,
 )
-from analyzer.reconcile import reconcile, transitive_counts
+from analyzer.reconcile import reconcile, transitive_counts, unmatched_imports
+from analyzer.sources import ScannedSources, scan_sources
 from analyzer.url_parser import RepoRef, parse_github_url
 
-SCOPE_LIMITATIONS = [
-    "Source-code imports are not analyzed yet, so no dependency can be confirmed as used.",
-]
 INFRASTRUCTURE_ID = "infrastructure:."
 NO_TOKEN_LIMITATION = (
     "No GitHub token was found in .env, so GitHub allows only 60 API calls per hour."
@@ -53,13 +51,20 @@ def analyze(
         lambda entries: client.download_files(owner, repo, sha, entries, max_bytes),
         prefetched={entry.path: config_files.texts.get(entry.path) for entry in config_entries},
     )
-    parsed.evidence = wanted_evidence(parsed.evidence, config)
-    add_line_links(snapshot, parsed.evidence)
+    sources = scan_sources(
+        projects,
+        tree,
+        lambda entries: client.download_files(owner, repo, sha, entries, config.max_file_bytes),
+    )
+    evidence = wanted_evidence(parsed.evidence + sources.evidence, config)
+    add_line_links(snapshot, evidence)
     discovery.not_analyzed = sorted(
         discovery.not_analyzed + parsed.not_analyzed, key=lambda item: item.path
     )
-    count_transitive(projects, parsed.evidence)
-    missed = sorted(config_files.missed + parsed.missed)
+    count_transitive(projects, evidence)
+    missed = sorted(config_files.missed + parsed.missed + sources.missed)
+    limitations = import_limitations(config, sources, unmatched_imports(evidence))
+    limitations += collect_limitations(client, tree, discovery, missed, parsed.os_package_lines)
     return AnalysisResult(
         snapshot=snapshot,
         config=config,
@@ -68,9 +73,13 @@ def analyze(
         api_usage=client.usage(),
         discovery=discovery,
         projects=projects,
-        dependencies=reconcile(parsed.evidence),
-        limitations=collect_limitations(client, tree, discovery, missed, parsed.os_package_lines),
-        issues=tree_issues(tree) + config_files.issues + discovery_issues + parsed.issues,
+        dependencies=reconcile(evidence, sources.scanned_projects),
+        limitations=limitations,
+        issues=tree_issues(tree)
+        + config_files.issues
+        + discovery_issues
+        + parsed.issues
+        + sources.issues,
     )
 
 
@@ -118,9 +127,15 @@ def wanted_evidence(evidence: list[Evidence], config: AnalysisConfig) -> list[Ev
 
 
 def add_line_links(snapshot: Snapshot, evidence: list[Evidence]) -> None:
-    """Give each evidence item its permanent GitHub link to the exact line at the snapshot."""
+    """Give each evidence item its permanent GitHub link to the exact line at the snapshot.
+
+    GitHub shows notebooks rendered, without line numbers, so a notebook clue links the file.
+    """
     for item in evidence:
-        item.file_url = snapshot.line_url(item.file_path, item.line)
+        if item.cell is None:
+            item.file_url = snapshot.line_url(item.file_path, item.line)
+        else:
+            item.file_url = snapshot.file_url(item.file_path)
 
 
 def count_transitive(projects: list[Project], evidence: list[Evidence]) -> None:
@@ -138,7 +153,7 @@ def collect_limitations(
     os_package_lines: int = 0,
 ) -> list[str]:
     """Everything the reader should know that limits how complete this result is."""
-    limitations = list(SCOPE_LIMITATIONS)
+    limitations: list[str] = []
     if not client.has_token:
         limitations.append(NO_TOKEN_LIMITATION)
     if tree.truncated:
@@ -161,6 +176,37 @@ def collect_limitations(
     if missed:
         limitations.append(
             f"INCOMPLETE: {len(missed)} file(s) could not be downloaded: {', '.join(missed)}."
+        )
+    return limitations
+
+
+def import_limitations(
+    config: AnalysisConfig, sources: ScannedSources, unmatched: int
+) -> list[str]:
+    """What limits the import scan: turned off, files without a scanner, exact-name matching
+    only, dynamic imports with computed names."""
+    if not config.analyze_imports:
+        return [
+            "Import analysis is turned off (analyze_imports: false), so no dependency can be "
+            "confirmed as used."
+        ]
+    limitations: list[str] = []
+    if sources.unscanned_files:
+        limitations.append(
+            f"{sources.unscanned_files} JavaScript/TypeScript source file(s) are selected but "
+            "not scanned yet, so Node.js imports are not analyzed."
+        )
+    if sources.scanned_projects:
+        limitations.append(
+            "Imports are matched to declared packages by exact name only, so an import whose "
+            "name differs from its package (e.g. 'yaml' for pyyaml) is not linked yet; "
+            f"{unmatched} imported name(s) matched no declared package (this includes the "
+            "standard library and the project's own modules)."
+        )
+    if sources.unknown_dynamic:
+        limitations.append(
+            f"{sources.unknown_dynamic} dynamic import(s) use a computed module name, which "
+            "can't be known without running the code."
         )
     return limitations
 

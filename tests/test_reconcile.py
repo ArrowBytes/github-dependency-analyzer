@@ -10,12 +10,16 @@ from analyzer.normalize import (
     normalize_python_name,
 )
 from analyzer.reconcile import (
+    NOTE_DYNAMIC_ONLY,
+    NOTE_NO_IMPORTS,
+    NOTE_NOT_FOUND,
     STATUS_DECLARED_OBSERVED,
     STATUS_INFRASTRUCTURE,
     STATUS_UNABLE,
     exact_pin,
     reconcile,
     transitive_counts,
+    unmatched_imports,
     version_certainty,
 )
 
@@ -515,3 +519,70 @@ def test_repo_level_infrastructure_group_is_docker() -> None:
 def test_images_are_not_counted_as_transitive() -> None:
     """Images are declared clues, so they never add to the transitive count."""
     assert transitive_counts([image("a", ["image-tag"], "1")]) == {}
+
+
+# --- imports (M7a) ----------------------------------------------------------------------------
+
+
+def imported(name: str, tags: list[str] | None = None, project_id: str = "python:.") -> Evidence:
+    """An import found in source code."""
+    return Evidence(
+        kind="observed",
+        raw_name=name,
+        version_spec="",
+        file_path="app.py",
+        line=3,
+        line_text=f"import {name}",
+        project_id=project_id,
+        scope="",
+        tags=tags or [],
+        location=name,
+    )
+
+
+def test_an_import_with_the_exact_name_makes_it_declared_and_observed() -> None:
+    """'import Flask_Login' normalizes to flask-login; both clues stay on the row."""
+    rows = reconcile([declared("flask-login"), imported("flask_login")], {"python:."})
+    assert [(r.name, r.status, r.observed, r.notes) for r in rows] == [
+        ("flask-login", STATUS_DECLARED_OBSERVED, True, [])
+    ]
+    assert [item.kind for item in rows[0].evidence] == ["declared", "observed"]
+
+
+def test_type_only_and_optional_imports_count_as_observed() -> None:
+    """Only dynamic imports are held back; the other tags still mean the code uses it."""
+    for tags in (["type-only"], ["optional"], ["test"], ["regex-fallback"]):
+        row = reconcile([declared("a"), imported("a", tags)], {"python:."})[0]
+        assert row.status == STATUS_DECLARED_OBSERVED
+
+
+def test_dynamic_only_import_stays_unable_to_determine() -> None:
+    """Spec 5.10 rule 5 (owner decision): observed, but status unchanged, with a note."""
+    row = reconcile([declared("yaml"), imported("yaml", ["dynamic"])], {"python:."})[0]
+    assert (row.status, row.observed, row.notes) == (STATUS_UNABLE, True, [NOTE_DYNAMIC_ONLY])
+
+
+def test_not_found_note_depends_on_whether_the_project_was_scanned() -> None:
+    """Scanned project: 'no import with this exact name'; otherwise 'not analyzed'. A Node
+    package a Dockerfile installs in a scanned Python project was not looked for."""
+    assert reconcile([declared("a")], {"python:."})[0].notes == [NOTE_NOT_FOUND]
+    assert reconcile([declared("a")])[0].notes == [NOTE_NO_IMPORTS]
+    npm = declared("pm2")
+    npm.ecosystem = "node"
+    assert reconcile([npm], {"python:."})[0].notes == [NOTE_NO_IMPORTS]
+
+
+def test_imports_without_a_declaration_are_only_counted() -> None:
+    """Rule 4 waits for M8's filters: no row; counted once per project and name; never as
+    transitive (a name only imported is not a dependency of a dependency)."""
+    evidence = [
+        declared("flask"),
+        imported("os"),
+        imported("os"),
+        imported("os", project_id="python:api"),
+        imported("six"),
+        locked("six", "1.16.0"),
+    ]
+    assert [row.name for row in reconcile(evidence, {"python:."})] == ["flask"]
+    assert unmatched_imports(evidence) == 3
+    assert transitive_counts(evidence) == {"python:.": 1}  # six is in the lockfile

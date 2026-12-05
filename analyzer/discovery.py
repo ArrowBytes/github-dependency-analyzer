@@ -408,6 +408,9 @@ def add_source_candidate(
 ) -> None:
     """Assign a source file to its nearest project (or the '(no manifest)' one) for the cap."""
     path = entry.path
+    if not state.config.analyze_imports:
+        state.skip(path, "source file (analyze_imports is off)")
+        return
     if ecosystem not in wanted:
         state.skip(path, ecosystem_filter_reason(state.config))
         return

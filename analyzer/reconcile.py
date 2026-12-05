@@ -5,10 +5,12 @@ Still basic (the full decision table of spec 5.10 arrives in M9):
   constraints files are dependencies of dependencies and are just counted (transitive_counts);
 - names are compared per ecosystem: Python names by PEP 503, npm names in lowercase, images
   without Docker Hub's 'docker.io/' and 'library/';
-- no imports are scanned yet. A Node package whose command is run by a package.json script is
-  'Declared and observed' (status rule 2, owner decision); a container image is
-  'Declared (infrastructure)' (spec 5.10, owner decision M6); every other status is
-  'Unable to determine'.
+- a declared package is 'Declared and observed' (status rule 2) when an import has exactly its
+  normalized name (M7, owner decision; import-name mapping such as yaml → pyyaml arrives in M8)
+  or when a package.json script runs its command (M5a); a package seen only through a dynamic
+  import stays 'Unable to determine' (rule 5); a container image is 'Declared (infrastructure)'
+  (M6); every other status is 'Unable to determine' until M9. Imported names that match no
+  declaration are not dependencies yet (rule 4 needs M8's filters) and are only counted.
 """
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
@@ -22,7 +24,16 @@ STATUS_DECLARED_OBSERVED = "Declared and observed"
 STATUS_INFRASTRUCTURE = "Declared (infrastructure)"
 DECLARING_KINDS = frozenset({"declared", "infrastructure"})
 NOTE_NO_IMPORTS = (
-    "Source-code imports are not analyzed yet, so it is unknown whether this dependency is used."
+    "Source-code imports were not analyzed for this project, so it is unknown whether this "
+    "dependency is used."
+)
+NOTE_NOT_FOUND = (
+    "No import with this exact name was found in the scanned source files; import names that "
+    "differ from the package name (e.g. 'yaml' for pyyaml) are not matched yet."
+)
+NOTE_DYNAMIC_ONLY = (
+    "Only loaded by a dynamic import (importlib / __import__), which does not show that the "
+    "code really uses it."
 )
 UNKNOWN_VERSION_TAGS = frozenset({"env-var", "local", "url", "catalog"})
 
@@ -54,10 +65,15 @@ def group_evidence(evidence: list[Evidence]) -> dict[GroupKey, list[Evidence]]:
     return groups
 
 
-def reconcile(evidence: list[Evidence]) -> list[Dependency]:
-    """One Dependency per directly declared package; sorted by project, then name."""
+def reconcile(
+    evidence: list[Evidence], scanned_projects: set[str] | frozenset[str] = frozenset()
+) -> list[Dependency]:
+    """One Dependency per directly declared package; sorted by project, then name.
+
+    scanned_projects: ids of the projects whose source files were scanned for imports.
+    """
     dependencies = [
-        build_dependency(key, items)
+        build_dependency(key, items, scanned_projects)
         for key, items in group_evidence(evidence).items()
         if any(is_declaration(item) for item in items)
     ]
@@ -68,39 +84,54 @@ def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
     """Per project: how many names appear only in lockfiles/constraints (not declared directly).
 
     Links to the repo's own workspace packages are not dependencies of dependencies, so they
-    are not counted.
+    are not counted; neither are names that were only imported.
     """
     counts: dict[str, int] = {}
     for (project_id, _, _), items in group_evidence(evidence).items():
-        if all("workspace" in item.tags for item in items):
+        if all("workspace" in item.tags or item.kind == "observed" for item in items):
             continue
         if not any(is_declaration(item) for item in items):
             counts[project_id] = counts.get(project_id, 0) + 1
     return counts
 
 
-def build_dependency(key: GroupKey, items: list[Evidence]) -> Dependency:
+def unmatched_imports(evidence: list[Evidence]) -> int:
+    """How many imported names (per project and ecosystem) match no declared package."""
+    return sum(
+        1
+        for items in group_evidence(evidence).values()
+        if any(item.kind == "observed" for item in items)
+        and not any(is_declaration(item) for item in items)
+    )
+
+
+def build_dependency(
+    key: GroupKey, items: list[Evidence], scanned_projects: set[str] | frozenset[str] = frozenset()
+) -> Dependency:
     """Turn all the evidence for one package (or image) in one project into a Dependency."""
     project_id, ecosystem, name = key
     declarations = [item for item in items if is_declaration(item)]
     scripts = sorted({item.location for item in items if item.kind == "referenced"})
+    imports = [item for item in items if item.kind == "observed"]
+    static_imports = [item for item in imports if "dynamic" not in item.tags]
     certainty, source, resolved = version_certainty(items, ecosystem)
+    notes = [f"Run by package.json script(s): {', '.join(scripts)}."] if scripts else []
     if ecosystem == "docker":
-        status, notes = STATUS_INFRASTRUCTURE, []
-    elif scripts:
-        status, notes = (
-            STATUS_DECLARED_OBSERVED,
-            [f"Run by package.json script(s): {', '.join(scripts)}."],
-        )
+        status = STATUS_INFRASTRUCTURE
+    elif scripts or static_imports:
+        status = STATUS_DECLARED_OBSERVED
+    elif imports:
+        status, notes = STATUS_UNABLE, [NOTE_DYNAMIC_ONLY]
     else:
-        status, notes = STATUS_UNABLE, [NOTE_NO_IMPORTS]
+        scanned = project_id in scanned_projects and project_id.startswith(f"{ecosystem}:")
+        status, notes = STATUS_UNABLE, [NOTE_NOT_FOUND if scanned else NOTE_NO_IMPORTS]
     return Dependency(
         name=name,
         ecosystem=ecosystem,
         project_id=project_id,
         scopes=sorted({item.scope for item in declarations}),
         status=status,
-        observed=bool(scripts),
+        observed=bool(scripts or imports),
         version_certainty=certainty,
         version_source=source,
         resolved_version=resolved,

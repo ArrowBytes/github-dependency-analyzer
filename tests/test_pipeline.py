@@ -73,9 +73,9 @@ def test_bad_lines_are_issues_not_errors(fake: FakeGitHubClient) -> None:
 
 
 def test_only_the_needed_files_are_downloaded(fake: FakeGitHubClient) -> None:
-    """Remote-only rule: just the requirements files are fetched, not the source code."""
+    """Remote-only rule: the requirements files and the selected source file are fetched."""
     analyze(URL, client=fake)
-    assert sorted(fake.downloaded) == ["dev-requirements.txt", "requirements.txt"]
+    assert sorted(fake.downloaded) == ["dev-requirements.txt", "main.py", "requirements.txt"]
 
 
 def test_calls_happen_in_order_starting_with_preflight(fake: FakeGitHubClient) -> None:
@@ -249,14 +249,17 @@ def test_monorepo_dependencies_come_from_each_project(monorepo_result) -> None:
     ]
 
 
-def test_monorepo_downloads_only_dependency_files(monorepo_result) -> None:
-    """Remote-only rule: dependency and Docker files only, each once; no source code."""
+def test_monorepo_downloads_dependency_files_and_python_sources(monorepo_result) -> None:
+    """Remote-only rule: dependency and Docker files and Python sources, each once; the
+    JavaScript/TypeScript sources are not fetched until their scanner exists (M7b)."""
     _, fake = monorepo_result
     assert len(fake.downloaded) == len(set(fake.downloaded))  # nothing fetched twice
     assert sorted(fake.downloaded) == [
         "backend/Dockerfile",
+        "backend/app/main.py",
         "backend/requirements.txt",
         "backend/requirements/dev.txt",
+        "backend/tests/test_main.py",
         "docker-compose.yml",
         "package-lock.json",
         "package.json",
@@ -330,13 +333,16 @@ def test_python_full_transitive_names_are_counted_not_listed(python_full) -> Non
 
 
 def test_python_full_downloads_follow_includes(python_full) -> None:
-    """The -r/-c targets that discovery doesn't list are downloaded too; source code isn't."""
+    """The -r/-c targets that discovery doesn't list are downloaded too, plus the Python source."""
     _, fake = python_full
     assert sorted(fake.downloaded) == [
+        "app/main.py",
         "constraints.txt",
+        "legacy/old.py",
         "legacy/setup.cfg",
         "legacy/setup.py",
         "pdm_app/pyproject.toml",
+        "poetry_app/plugins.py",
         "poetry_app/poetry.lock",
         "poetry_app/pyproject.toml",
         "requirements-dev.txt",
@@ -344,6 +350,9 @@ def test_python_full_downloads_follow_includes(python_full) -> None:
         "requirements/base.in",
         "service/Pipfile",
         "service/Pipfile.lock",
+        "service/api.py",
+        "service/tests/test_api.py",
+        "uv_app/notebooks/explore.ipynb",
         "uv_app/pyproject.toml",
         "uv_app/uv.lock",
     ]
@@ -357,14 +366,82 @@ def test_python_full_pdm_section_is_found_but_not_analyzed(python_full) -> None:
 
 
 def test_python_full_issues_and_links(python_full) -> None:
-    """The missing include is reported; evidence from an included file links to its line."""
+    """The missing include, the Python 2 file and the computed dynamic import are reported;
+    evidence from an included file links to its line."""
     result, _ = python_full
     assert [(i.code, i.file) for i in result.issues] == [
-        ("INCLUDE_NOT_FOUND", "requirements-dev.txt")
+        ("INCLUDE_NOT_FOUND", "requirements-dev.txt"),
+        ("MALFORMED_SOURCE", "legacy/old.py"),
+        ("DYNAMIC_IMPORT_UNKNOWN", "poetry_app/plugins.py"),
     ]
     requests = next(d for d in result.dependencies if d.name == "requests")
     links = sorted(item.file_url.rsplit("/", 2)[-2:][-1] for item in requests.evidence)
     assert links == ["base.in#L2", "constraints.txt#L2"]
+
+
+def test_python_full_import_statuses(python_full) -> None:
+    """An import with the package's exact name → 'Declared and observed' (also from a test file,
+    a notebook, or a Python 2 file read line by line); a dynamic-only import stays 'Unable to
+    determine'; pdm_app has no source files, so it was not scanned."""
+    result, _ = python_full
+    found = [(d.project_id, d.name, d.status, d.observed) for d in result.dependencies]
+    assert found == [
+        ("python:.", "flask", "Declared and observed", True),
+        ("python:.", "mylib", "Unable to determine", False),
+        ("python:.", "pytest", "Unable to determine", False),
+        ("python:.", "requests", "Unable to determine", False),
+        ("python:legacy", "nose", "Declared and observed", True),
+        ("python:legacy", "pyyaml", "Unable to determine", False),  # 'import yaml': M8
+        ("python:legacy", "six", "Declared and observed", True),
+        ("python:pdm_app", "httpx", "Unable to determine", False),
+        ("python:poetry_app", "httpx", "Unable to determine", True),  # dynamic only
+        ("python:poetry_app", "pytest", "Unable to determine", False),
+        ("python:service", "fastapi", "Declared and observed", True),
+        ("python:service", "pytest", "Declared and observed", True),
+        ("python:uv_app", "rich", "Declared and observed", True),
+        ("python:uv_app", "ruff", "Unable to determine", False),
+    ]
+    notes = {(d.project_id, d.name): d.notes for d in result.dependencies}
+    assert notes[("python:pdm_app", "httpx")][0].startswith("Source-code imports were not")
+    assert notes[("python:legacy", "pyyaml")][0].startswith("No import with this exact name")
+    assert notes[("python:poetry_app", "httpx")][0].startswith("Only loaded by a dynamic")
+
+
+def test_python_full_import_evidence(python_full) -> None:
+    """Import clues link to their line; a notebook clue links to the file and names its cell;
+    an import in a test file is tagged 'test'."""
+    result, _ = python_full
+    rows = {(d.project_id, d.name): d for d in result.dependencies}
+    rich = [e for e in rows[("python:uv_app", "rich")].evidence if e.kind == "observed"][0]
+    assert (rich.cell, rich.line, rich.location) == (2, 3, "rich.console")
+    assert rich.file_url.endswith("/uv_app/notebooks/explore.ipynb")
+    pytest_row = rows[("python:service", "pytest")]
+    test_import = [e for e in pytest_row.evidence if e.kind == "observed"][0]
+    assert (test_import.scope, test_import.tags) == ("test", ["test"])
+    assert test_import.file_url.endswith("/service/tests/test_api.py#L1")
+    assert pytest_row.scopes == ["dev"]  # scopes still come from declarations only
+
+
+def test_python_full_import_limitations(python_full) -> None:
+    """Exact-name matching and computed dynamic imports are named as limitations."""
+    result, _ = python_full
+    assert result.limitations[0].startswith("Imports are matched to declared packages by exact")
+    assert "6 imported name(s) matched no declared package" in result.limitations[0]
+    assert result.limitations[1] == (
+        "1 dynamic import(s) use a computed module name, which can't be known without running "
+        "the code."
+    )
+
+
+def test_imports_turned_off() -> None:
+    """analyze_imports: false → no source file is selected or downloaded; a limitation says so."""
+    fake = FakeGitHubClient(PYTHON_FULL)
+    result = analyze(URL, AnalysisConfig(analyze_imports=False), fake)
+    sources = [path for path in fake.downloaded if path.endswith(("old.py", "api.py", ".ipynb"))]
+    assert sources == []
+    assert result.limitations[0].startswith("Import analysis is turned off")
+    assert {d.status for d in result.dependencies} == {"Unable to determine"}
+    assert result.discovery.source_files_total == 0
 
 
 # --- Node dependency files end to end (node_full fixture) ------------------------------------
