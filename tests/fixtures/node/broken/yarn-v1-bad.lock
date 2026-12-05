@@ -1,0 +1,9 @@
+# yarn lockfile v1
+
+
+this line has no colon
+lodash@^4.17.0:
+  resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.21.tgz"
+
+react@^18.2.0:
+  version "18.3.1"

@@ -1,0 +1,41 @@
+lockfileVersion: '6.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+dependencies:
+  express:
+    specifier: ^4.19.2
+    version: 4.19.2
+  forked:
+    specifier: github:someone/forked#main
+    version: github.com/someone/forked/0123456789abcdef0123456789abcdef01234567
+  local-lib:
+    specifier: file:../local-lib
+    version: file:../local-lib
+
+optionalDependencies:
+  fsevents:
+    specifier: ^2.3.3
+    version: 2.3.3
+
+packages:
+
+  /accepts@1.3.8:
+    resolution: {integrity: sha512-abc}
+    dev: false
+
+  /express@4.19.2:
+    resolution: {integrity: sha512-def}
+    dev: false
+
+  /fsevents@2.3.3:
+    resolution: {integrity: sha512-ghi}
+    optional: true
+
+  github.com/someone/forked/0123456789abcdef0123456789abcdef01234567:
+    resolution: {tarball: https://codeload.github.com/someone/forked/tar.gz/0123456789abcdef0123456789abcdef01234567}
+    name: forked
+    version: 1.0.0
+    dev: false

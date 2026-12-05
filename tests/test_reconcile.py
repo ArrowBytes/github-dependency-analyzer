@@ -176,14 +176,31 @@ def test_lock_evidence_is_kept_but_adds_no_scope_or_spec() -> None:
 NODE = "node:web"
 
 
-def node_declared(name: str, spec: str = "", tags: list[str] | None = None, scope: str = "runtime"):
-    """A package.json declaration for the node:web project."""
-    return declared(name, spec, project_id=NODE, tags=tags, scope=scope)
+def node_declared(
+    name: str,
+    spec: str = "",
+    tags: list[str] | None = None,
+    scope: str = "runtime",
+    requested: str = "",
+) -> Evidence:
+    """A package.json declaration for the node:web project (requested = the spec as written)."""
+    item = declared(name, spec, project_id=NODE, tags=tags, scope=scope)
+    item.requested = requested
+    return item
 
 
-def node_locked(name: str, version: str, tags: list[str] | None = None) -> Evidence:
-    """A package-lock.json entry for the node:web project (plain version, no '==')."""
-    return locked(name, version, project_id=NODE, tags=tags)
+def node_locked(
+    name: str,
+    version: str,
+    tags: list[str] | None = None,
+    requested: str = "",
+    file_path: str = "requirements.txt",
+) -> Evidence:
+    """A lockfile entry for the node:web project (plain version, no '==')."""
+    item = locked(name, version, project_id=NODE, tags=tags)
+    item.requested = requested
+    item.file_path = file_path
+    return item
 
 
 def script(name: str, script_name: str) -> Evidence:
@@ -296,3 +313,77 @@ def test_workspace_links_are_not_transitive() -> None:
         ]
     )
     assert counts == {NODE: 1}
+
+
+# --- Node lockfile matching (M5b) -------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [
+        (  # yarn: two lodash copies, package.json asked ^4.17.0
+            [
+                node_declared("lodash", "^4.17.0", requested="^4.17.0"),
+                node_locked("lodash", "3.10.1", requested="^3.10.0", file_path="yarn.lock"),
+                node_locked("lodash", "4.17.21", requested="^4.17.0", file_path="yarn.lock"),
+            ],
+            ("exact", "lockfile", "4.17.21"),
+        ),
+        (  # spacing differences don't matter
+            [
+                node_declared("a", ">= 1 <2", requested=">= 1   <2"),
+                node_locked("a", "1.5.0", requested=">= 1 <2", file_path="yarn.lock"),
+            ],
+            ("exact", "lockfile", "1.5.0"),
+        ),
+        (  # lockfile records ranges, none matches package.json: out of date, no version
+            [
+                node_declared("a", "^2.0.0", requested="^2.0.0"),
+                node_locked("a", "1.5.0", requested="^1.0.0", file_path="yarn.lock"),
+            ],
+            ("constrained", "range in manifest", None),
+        ),
+        (  # pnpm: importer entry outdated, so the 'packages' copy of that file is not used
+            [
+                node_declared("a", "^2.0.0", requested="^2.0.0"),
+                node_locked("a", "1.5.0", requested="^1.0.0", file_path="pnpm-lock.yaml"),
+                node_locked("a", "1.5.0", file_path="pnpm-lock.yaml"),
+            ],
+            ("constrained", "range in manifest", None),
+        ),
+        (  # npm v1 records no ranges: one agreed version is used
+            [
+                node_declared("a", "^1.0.0", requested="^1.0.0"),
+                node_locked("a", "1.5.0", file_path="package-lock.json"),
+            ],
+            ("exact", "lockfile", "1.5.0"),
+        ),
+        (  # ... but not when the copies disagree
+            [
+                node_declared("a", "^1.0.0", requested="^1.0.0"),
+                node_locked("a", "1.5.0", file_path="package-lock.json"),
+                node_locked("a", "1.6.0", file_path="package-lock.json"),
+            ],
+            ("constrained", "range in manifest", None),
+        ),
+        (  # an outdated yarn.lock does not stop npm v1's version from being used
+            [
+                node_declared("a", "^2.0.0", requested="^2.0.0"),
+                node_locked("a", "1.5.0", requested="^1.0.0", file_path="yarn.lock"),
+                node_locked("a", "2.1.0", file_path="package-lock.json"),
+            ],
+            ("exact", "lockfile", "2.1.0"),
+        ),
+    ],
+)
+def test_node_lock_entry_must_match_what_package_json_asked(
+    items: list[Evidence], expected: tuple
+) -> None:
+    """The matching rule (owner decision, M5b) for several versions of one name."""
+    assert version_certainty(items, "node") == expected
+
+
+def test_python_lock_entries_ignore_the_matching_rule() -> None:
+    """Python lockfiles record no ranges; the first exact lock version is still used."""
+    items = [declared("flask", ">=3"), locked("flask", "==3.0.3")]
+    assert version_certainty(items, "python") == ("exact", "lockfile", "3.0.3")

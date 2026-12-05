@@ -5,8 +5,8 @@ import pytest
 from analyzer.config import AnalysisConfig
 from analyzer.discovery import discover
 from analyzer.github_client import Downloads, Tree, TreeEntry
-from analyzer.manifests import ParsedFiles, parse_dependency_files, parser_kind
-from analyzer.models import Evidence, Issue
+from analyzer.manifests import ParsedFiles, initial_jobs, parse_dependency_files, parser_kind
+from analyzer.models import Evidence, Issue, Project
 
 
 class FakeFiles:
@@ -68,8 +68,9 @@ def codes(issues: list[Issue]) -> list[str]:
         ("web/package.json", "package-json"),
         ("package-lock.json", "npm-lock"),
         ("npm-shrinkwrap.json", "npm-lock"),
-        ("yarn.lock", None),  # M5b
-        ("pnpm-lock.yaml", None),  # M5b
+        ("yarn.lock", "yarn-lock"),
+        ("tools/pnpm-lock.yaml", "pnpm-lock"),
+        ("bun.lock", None),
     ],
 )
 def test_parser_kind(path: str, kind: str | None) -> None:
@@ -260,18 +261,30 @@ def test_package_json_sets_project_info() -> None:
     assert web.info == {"name": "web", "engines.node": ">=20"}
 
 
-def test_lockfiles_without_a_parser_are_not_analyzed() -> None:
-    """yarn.lock and pnpm-lock.yaml (M5b) are listed as found but not analyzed, not downloaded."""
+def test_yarn_and_pnpm_lockfiles_are_parsed() -> None:
+    """yarn.lock and pnpm-lock.yaml go to their parsers; nothing is left 'not analyzed'."""
     parsed, fake = run(
         {
             "package.json": '{"dependencies": {"a": "1.0.0"}}',
-            "yarn.lock": "a@1.0.0:\n  version 1.0.0\n",
-            "app/package.json": "{}",
-            "app/pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+            "yarn.lock": 'a@1.0.0:\n  version "1.0.0"\n',
+            "app/package.json": '{"dependencies": {"b": "^2"}}',
+            "app/pnpm-lock.yaml": (
+                "lockfileVersion: '9.0'\nimporters:\n  .:\n    dependencies:\n"
+                "      b:\n        specifier: ^2\n        version: 2.1.0\n"
+            ),
         }
     )
-    assert [(item.path, item.reason) for item in parsed.not_analyzed] == [
-        ("app/pnpm-lock.yaml", "pnpm-lock.yaml is not parsed yet"),
-        ("yarn.lock", "yarn.lock is not parsed yet"),
+    assert parsed.not_analyzed == []
+    assert [(e.raw_name, e.file_path, e.version_spec) for e in parsed.evidence] == [
+        ("b", "app/package.json", "^2"),
+        ("b", "app/pnpm-lock.yaml", "2.1.0"),
+        ("a", "package.json", "1.0.0"),
+        ("a", "yarn.lock", "1.0.0"),
     ]
-    assert fake.rounds == [["app/package.json", "package.json"]]
+    assert fake.rounds == [["app/package.json", "app/pnpm-lock.yaml", "package.json", "yarn.lock"]]
+
+
+def test_files_without_a_parser_get_no_job() -> None:
+    """A safety net: a file name no parser knows is skipped instead of crashing."""
+    project = Project(id="node:.", path=".", ecosystem="node", manifests=["bun.lock"])
+    assert initial_jobs([project]) == {}
