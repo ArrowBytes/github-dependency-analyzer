@@ -1,0 +1,52 @@
+# Node.js built-in modules (spec 5.8 / 5.9): imported by name, never installed from npm.
+# Only the first part of a name is listed ('fs' also covers 'fs/promises').
+# 'node:fs' style imports are always built-ins and need no entry here.
+#
+# A few names are also npm packages that copy a built-in for browsers ('buffer', 'events',
+# 'process', 'punycode', 'util', ...). So an import of a listed name is still recorded, tagged
+# "builtin": it counts for a package.json that declares that name, and is otherwise ignored.
+# Add entries freely.
+
+builtins:
+  - assert
+  - async_hooks
+  - buffer
+  - child_process
+  - cluster
+  - console
+  - constants
+  - crypto
+  - dgram
+  - diagnostics_channel
+  - dns
+  - domain
+  - events
+  - fs
+  - http
+  - http2
+  - https
+  - inspector
+  - module
+  - net
+  - os
+  - path
+  - perf_hooks
+  - process
+  - punycode
+  - querystring
+  - readline
+  - repl
+  - stream
+  - string_decoder
+  - sys
+  - timers
+  - tls
+  - trace_events
+  - tty
+  - url
+  - util
+  - v8
+  - vm
+  - wasi
+  - worker_threads
+  - zlib

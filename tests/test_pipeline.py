@@ -249,9 +249,8 @@ def test_monorepo_dependencies_come_from_each_project(monorepo_result) -> None:
     ]
 
 
-def test_monorepo_downloads_dependency_files_and_python_sources(monorepo_result) -> None:
-    """Remote-only rule: dependency and Docker files and Python sources, each once; the
-    JavaScript/TypeScript sources are not fetched until their scanner exists (M7b)."""
+def test_monorepo_downloads_each_needed_file_once(monorepo_result) -> None:
+    """Remote-only rule: dependency files, Docker files and source files, each once."""
     _, fake = monorepo_result
     assert len(fake.downloaded) == len(set(fake.downloaded))  # nothing fetched twice
     assert sorted(fake.downloaded) == [
@@ -263,8 +262,11 @@ def test_monorepo_downloads_dependency_files_and_python_sources(monorepo_result)
         "docker-compose.yml",
         "package-lock.json",
         "package.json",
+        "packages/ui/index.ts",
         "packages/ui/package.json",
         "packages/web/package.json",
+        "packages/web/src/index.js",
+        "packages/web/src/index.test.js",
     ]
 
 
@@ -455,7 +457,8 @@ def node_full():
 
 
 def test_node_full_dependencies(node_full) -> None:
-    """npm, yarn and pnpm lockfiles; workspace links; script use; the matching lodash copy."""
+    """npm, yarn and pnpm lockfiles; workspace links; script use; imports in .js / .tsx /
+    .mjs files (M7b); the matching lodash copy."""
     result, _ = node_full
     summary = [
         (d.project_id, d.name, d.ecosystem, d.scopes, d.version_certainty, d.version_source,
@@ -468,17 +471,18 @@ def test_node_full_dependencies(node_full) -> None:
         ("node:packages/api", "@types/express", "node", ["dev"], "exact", "lockfile", "4.17.21",
          unable),
         ("node:packages/api", "express", "node", ["runtime"], "exact", "lockfile", "4.19.2",
-         unable),
+         observed),
         ("node:packages/api", "nodemon", "node", ["dev"], "exact", "lockfile", "3.1.7", observed),
         ("node:packages/legacy", "left-pad", "node", ["runtime"], "exact", "lockfile", "1.3.0",
          unable),  # from packages/legacy/yarn.lock
         ("node:packages/web", "api", "node", ["runtime"], "unknown", "workspace package", None,
-         unable),
+         observed),
         ("node:packages/web", "react", "node", ["runtime"], "exact", "lockfile", "18.3.1",
-         unable),
+         observed),
         ("node:tools", "prettier", "node", ["dev"], "exact", "lockfile", "3.3.3", observed),
-        ("node:tools/cli", "chalk", "node", ["runtime"], "exact", "lockfile", "5.3.0", unable),
-        ("node:tools/cli", "lodash", "node", ["runtime"], "exact", "lockfile", "4.17.21", unable),
+        ("node:tools/cli", "chalk", "node", ["runtime"], "exact", "lockfile", "5.3.0", observed),
+        ("node:tools/cli", "lodash", "node", ["runtime"], "exact", "lockfile", "4.17.21",
+         observed),  # 'lodash/fp'
         ("node:tools/cli", "shared", "node", ["runtime"], "unknown", "workspace package", None,
          unable),
         ("node:tools/cli", "yargs", "node", ["runtime"], "exact", "lockfile", "17.7.2", unable),
@@ -503,14 +507,28 @@ def test_node_full_pnpm_picks_the_copy_package_json_asked_for(node_full) -> None
 
 
 def test_node_full_evidence_links_to_the_right_lines(node_full) -> None:
-    """React (package.json, any case) and react (lockfile) merge; both link to their lines."""
+    """React (package.json, any case), react (lockfile) and the imports merge; all link to
+    their lines; the TypeScript 'import type' is tagged type-only."""
     result, _ = node_full
     react = next(d for d in result.dependencies if d.name == "react")
-    assert [(e.raw_name, e.file_path, e.line) for e in react.evidence] == [
-        ("react", "package-lock.json", 37),  # evidence follows file path order
-        ("React", "packages/web/package.json", 5),
+    assert [(e.raw_name, e.file_path, e.line, e.tags) for e in react.evidence] == [
+        ("react", "package-lock.json", 37, ["lock-entry"]),  # evidence follows file path order
+        ("React", "packages/web/package.json", 5, []),
+        ("react", "packages/web/src/App.js", 1, []),
+        ("react", "packages/web/src/main.tsx", 3, ["type-only"]),
     ]
     assert react.evidence[1].file_url.endswith("/packages/web/package.json#L5")
+    assert react.evidence[3].file_url.endswith("/packages/web/src/main.tsx#L3")
+
+
+def test_node_full_aliases_and_builtins_are_not_packages(node_full) -> None:
+    """'@web/App' (tsconfig.app.json, via references) and '@shared/utils' (tsconfig.base.json,
+    via extends) are the project's own files; 'node:fs' and 'path' are Node built-ins; only
+    react-dom is an imported package without a declaration."""
+    result, _ = node_full
+    assert "1 imported name(s) matched no declared package" in result.limitations[0]
+    names = {e.raw_name for d in result.dependencies for e in d.evidence if e.kind == "observed"}
+    assert not {"@web/App", "@shared/utils", "fs", "path"} & names
 
 
 def test_node_full_projects_info_and_transitive_counts(node_full) -> None:
@@ -528,30 +546,40 @@ def test_node_full_projects_info_and_transitive_counts(node_full) -> None:
     ]  # fmt: skip
 
 
-def test_node_full_downloads_each_file_once_and_no_source(node_full) -> None:
-    """package.json files come from discovery's download; each lockfile is fetched once."""
+def test_node_full_downloads_each_file_once(node_full) -> None:
+    """package.json files come from discovery's download; each lockfile, source file and
+    tsconfig (with the files it extends and references) is fetched once."""
     _, fake = node_full
     assert len(fake.downloaded) == len(set(fake.downloaded))
     assert sorted(fake.downloaded) == [
         "package-lock.json",
         "package.json",
         "packages/api/package.json",
+        "packages/api/src/index.js",
         "packages/legacy/package.json",
         "packages/legacy/yarn.lock",
         "packages/web/package.json",
+        "packages/web/src/App.js",
+        "packages/web/src/main.tsx",
+        "packages/web/tsconfig.app.json",
+        "packages/web/tsconfig.json",
         "tools/cli/package.json",
+        "tools/cli/src/index.mjs",
         "tools/package.json",
         "tools/pnpm-lock.yaml",
         "tools/pnpm-workspace.yaml",
         "tools/shared/package.json",
+        "tsconfig.base.json",
     ]
 
 
-def test_node_full_has_nothing_unparsed_and_no_issues(node_full) -> None:
-    """Every Node lockfile kind is read now; the fixture has no broken files."""
+def test_node_full_has_nothing_unparsed_and_one_info_issue(node_full) -> None:
+    """Every Node lockfile kind is read; the only issue is the computed import() in main.tsx."""
     result, _ = node_full
     assert result.discovery.not_analyzed == []
-    assert result.issues == []
+    assert [(i.code, i.file) for i in result.issues] == [
+        ("DYNAMIC_IMPORT_UNKNOWN", "packages/web/src/main.tsx")
+    ]
     assert result.discovery.monorepo_reason == "Yes, 7 projects (workspaces)"
 
 

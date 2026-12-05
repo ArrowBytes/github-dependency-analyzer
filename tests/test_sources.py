@@ -42,19 +42,21 @@ def project(project_id: str, sources: list[str], tests: list[str] = ()) -> Proje
 
 
 def test_scanner_for_picks_by_extension() -> None:
-    """Python files and notebooks have a scanner; JavaScript gets one in M7b."""
-    assert scanner_for("a/b.py") is not None
-    assert scanner_for("NB.IPYNB") is not None
-    assert scanner_for("web/index.ts") is None
+    """Python files, notebooks and every JavaScript/TypeScript kind have a scanner."""
+    for path in ("a/b.py", "NB.IPYNB", "web/index.ts", "x.tsx", "y.mjs", "z.cjs", "w.jsx"):
+        assert scanner_for(path) is not None
+    assert scanner_for("styles.css") is None
 
 
 def test_sources_are_downloaded_once_and_scanned() -> None:
-    """One download round, sorted; test files tagged; JS files counted, not fetched."""
+    """tsconfig first, then one round of sources, sorted; test files tagged; the project's
+    alias ('@app/…') is not taken for a package."""
     fake = FakeDownloads(
         {
             "api/main.py": "import flask\n",
             "api/tests/test_main.py": "import pytest\n",
-            "web/index.js": "require('x')\n",
+            "web/index.js": "require('x');\nimport home from '@app/home';\n",
+            "web/tsconfig.json": '{"compilerOptions": {"paths": {"@app/*": ["src/*"]}}}',
         }
     )
     projects = [
@@ -64,10 +66,17 @@ def test_sources_are_downloaded_once_and_scanned() -> None:
         project("node:web", ["web/index.js"]),
     ]
     result = scan_sources(projects, fake.tree, fake.download)
-    assert fake.requests == [["api/main.py", "api/tests/test_main.py"]]
+    assert fake.requests == [
+        ["web/tsconfig.json"],
+        ["api/main.py", "api/tests/test_main.py", "web/index.js"],
+    ]
     found = [(item.raw_name, item.project_id, item.scope) for item in result.evidence]
-    assert found == [("flask", "python:api", ""), ("pytest", "python:api", "test")]
-    assert (result.scanned_projects, result.unscanned_files) == ({"python:api"}, 1)
+    assert found == [
+        ("flask", "python:api", ""),
+        ("pytest", "python:api", "test"),
+        ("x", "node:web", ""),
+    ]
+    assert result.scanned_projects == {"python:api", "node:web"}
 
 
 def test_failed_downloads_and_issues_are_passed_on() -> None:
@@ -82,8 +91,9 @@ def test_failed_downloads_and_issues_are_passed_on() -> None:
     assert result.unknown_dynamic == 1
 
 
-def test_no_scannable_files_means_no_download() -> None:
-    """Nothing selected (or only JS): no request at all, no project counted as scanned."""
-    fake = FakeDownloads({"web/a.ts": ""})
-    result = scan_sources([project("node:web", ["web/a.ts"])], fake.tree, fake.download)
-    assert (fake.requests, result.scanned_projects) == ([], set())
+def test_no_source_files_means_no_download() -> None:
+    """Nothing selected (a file without a scanner is ignored): no request, nothing scanned."""
+    fake = FakeDownloads({"web/a.css": "", "web/tsconfig.json": "{}"})
+    result = scan_sources([project("node:web", ["web/a.css"])], fake.tree, fake.download)
+    assert fake.requests == [["web/tsconfig.json"]]
+    assert (result.evidence, result.scanned_projects) == ([], set())

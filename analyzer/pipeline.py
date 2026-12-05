@@ -183,25 +183,20 @@ def collect_limitations(
 def import_limitations(
     config: AnalysisConfig, sources: ScannedSources, unmatched: int
 ) -> list[str]:
-    """What limits the import scan: turned off, files without a scanner, exact-name matching
-    only, dynamic imports with computed names."""
+    """What limits the import scan: turned off, exact-name matching only, dynamic imports with
+    computed names."""
     if not config.analyze_imports:
         return [
             "Import analysis is turned off (analyze_imports: false), so no dependency can be "
             "confirmed as used."
         ]
     limitations: list[str] = []
-    if sources.unscanned_files:
-        limitations.append(
-            f"{sources.unscanned_files} JavaScript/TypeScript source file(s) are selected but "
-            "not scanned yet, so Node.js imports are not analyzed."
-        )
     if sources.scanned_projects:
         limitations.append(
             "Imports are matched to declared packages by exact name only, so an import whose "
-            "name differs from its package (e.g. 'yaml' for pyyaml) is not linked yet; "
-            f"{unmatched} imported name(s) matched no declared package (this includes the "
-            "standard library and the project's own modules)."
+            "name differs from its package (e.g. 'yaml' for pyyaml, or 'x' for @types/x) is not "
+            f"linked yet; {unmatched} imported name(s) matched no declared package (this "
+            "includes Python's standard library and the projects' own modules)."
         )
     if sources.unknown_dynamic:
         limitations.append(
