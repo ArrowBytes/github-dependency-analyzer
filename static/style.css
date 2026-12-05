@@ -13,3 +13,17 @@ th { background: #f4f4f4; }
 .observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.3rem 0; }
 .observation-info { border-left: 4px solid #9db3d6; padding-left: 0.4rem; margin: 0.3rem 0; }
 .download { display: inline-block; margin-right: 1rem; padding: 0.3rem 0.7rem; border: 1px solid #1565c0; border-radius: 4px; text-decoration: none; }
+fieldset { border: 1px solid #ccc; margin: 0.5rem 0; line-height: 2; }
+.level { font-weight: bold; }
+.level-High { color: #2e7d32; }
+.level-Medium { color: #a06b00; }
+.level-Low { color: #c62828; }
+.facts { width: auto; }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: middle; }
+.legend span.item { margin-right: 1rem; white-space: nowrap; }
+tr.dependency { cursor: pointer; }
+tr.dependency:hover { background: #f7f9fc; }
+tr.evidence-row > td { background: #fafafa; }
+code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; }
+.graph { height: 640px; border: 1px solid #ccc; margin: 0.5rem 0 1.5rem; }
+.graph-tooltip { max-width: 420px; white-space: normal; }

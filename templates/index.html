@@ -14,6 +14,41 @@
     <input id="repo-url" type="text" placeholder="https://github.com/owner/repo" size="60">
     <button id="analyze-button" type="submit">Analyze</button>
     <div id="url-error" class="error-text" hidden></div>
+
+    <!-- Every field with a name is sent as an option of the same name (spec 5.2). The starting
+         values come from the config file in use (defaults < YAML file < these fields). -->
+    <details id="advanced">
+      <summary>Advanced options</summary>
+      <fieldset id="options">
+        <label><input type="checkbox" name="include_dev" {{ "checked" if config.include_dev }}>
+          Include dev dependencies</label><br>
+        <label><input type="checkbox" name="include_tests" {{ "checked" if config.include_tests }}>
+          Include test files</label><br>
+        <label><input type="checkbox" name="analyze_imports" {{ "checked" if config.analyze_imports }}>
+          Analyze source imports</label><br>
+        <label>Ecosystem
+          <select name="ecosystem">
+            {% for value, text in [("auto", "Auto"), ("python", "Python"), ("node", "Node.js")] %}
+            <option value="{{ value }}" {{ "selected" if config.ecosystem == value }}>{{ text }}</option>
+            {% endfor %}
+          </select></label><br>
+        <label>Output
+          <select name="output">
+            {% for value, text in [("both", "Both"), ("json", "JSON"), ("report", "Report")] %}
+            <option value="{{ value }}" {{ "selected" if config.output == value }}>{{ text }}</option>
+            {% endfor %}
+          </select></label><br>
+        <label>Max source files
+          <input type="number" name="max_source_files" min="1" max="5000" step="1"
+                 value="{{ config.max_source_files }}"></label><br>
+        <label>Max source file size (MB)
+          <input type="number" name="max_file_size_mb" min="0.001" max="20" step="any"
+                 value="{{ config.max_file_size_mb }}"></label><br>
+        <label>Only analyze this subfolder (optional)
+          <input type="text" name="subfolder" placeholder="e.g. backend" value="{{ config.subfolder }}"></label>
+      </fieldset>
+      <div id="options-error" class="error-text" hidden></div>
+    </details>
   </form>
 
   <p id="spinner" hidden>Analyzing… this can take a few seconds.</p>
@@ -29,24 +64,35 @@
     <p id="snapshot-stamp" class="stamp"></p>
     <p id="downloads"></p>
 
+    <h2>Summary</h2>
+    <p id="incomplete" class="warning-box" hidden></p>
+    <p>Overall analysis confidence: <span id="overall-level" class="level"></span></p>
+    <ul id="overall-reasons"></ul>
+    <table class="facts"><tbody id="summary-rows"></tbody></table>
+    <details>
+      <summary>Settings used</summary>
+      <table class="facts"><tbody id="settings-rows"></tbody></table>
+    </details>
+
     <h2>Limitations</h2>
+    <p class="note">"Declared but not observed" is <span id="not-proof"></span></p>
     <ul id="limitations"></ul>
+    <h3>Problems met while reading files (<span id="issue-count"></span>)</h3>
+    <ul id="issues"></ul>
 
     <h2>Projects</h2>
-    <p>Monorepo: <span id="monorepo"></span></p>
     <ul id="projects"></ul>
-
-    <h2>Found but not analyzed</h2>
+    <h3>Found but not analyzed</h3>
     <ul id="not-analyzed"></ul>
 
     <h2>Dependencies (<span id="dependency-count"></span>)</h2>
+    <p class="note">Click a row to see its evidence: every clue, linked to the exact line on GitHub.</p>
     <table>
       <thead>
         <tr>
           <th>Project</th>
-          <th>Ecosystem</th>
           <th>Name</th>
-          <th>Version spec</th>
+          <th>Version</th>
           <th>Version certainty</th>
           <th>Status</th>
           <th>Confidence</th>
@@ -61,10 +107,27 @@
     <p class="note">Dependency-management observations, not vulnerability findings.</p>
     <ul id="observations"></ul>
 
-    <h2>Issues</h2>
-    <ul id="issues"></ul>
+    <h2>Graphs</h2>
+    <p class="legend">
+      {% for status, color in page_settings.colors.status.items() %}
+      <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
+      {% endfor %}
+    </p>
+    <p><label for="graph-project">Show:</label>
+      <select id="graph-project"></select>
+      <span id="graph-note" class="note"></span></p>
+    <h3>Project graph: repository → project → direct dependency</h3>
+    <div id="project-graph" class="graph"></div>
+    <h3>Evidence graph: file → declares / resolves / imports / references → dependency</h3>
+    <div id="evidence-graph" class="graph"></div>
   </section>
 
+  <script>
+    // Fixed settings from the server: graph colours, the big-graph limit, a disclaimer text.
+    const PAGE = {{ page_settings | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='vendor/vis-network.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='graphs.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

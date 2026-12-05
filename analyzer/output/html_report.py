@@ -38,6 +38,7 @@ TEMPLATES = ROOT / "templates"
 TEMPLATE_NAME = "report.html.j2"
 STYLESHEET = ROOT / "static" / "report.css"
 VIS_NETWORK = ROOT / "static" / "vendor" / "vis-network.min.js"
+GRAPHS_SCRIPT = ROOT / "static" / "graphs.js"  # shared with the analyzer page
 REPORT_FILE_NAME = "report.html"
 BIG_GRAPH_NODES = 400  # above this, the interactive graphs open on one project, not all
 SCORING = [
@@ -71,27 +72,32 @@ def own_file(path: Path) -> str:
     return text
 
 
+def graph_colors() -> dict[str, Any]:
+    """The colours the graph script uses (also given to the analyzer page)."""
+    return {
+        "status": STATUS_COLORS,
+        "kind": KIND_COLORS,
+        "unknown": UNKNOWN_COLOR,
+        "edge": EDGE_COLOR,
+    }
+
+
 def report_context(result: AnalysisResult, images: list[str]) -> dict[str, Any]:
     """Everything the template needs."""
     data = result_to_dict(result)
     return {
         "data": data,
         "graphs": data["graphs"],
-        "projects_with_graphs": [project.id for project in result.projects],
         "scoring": SCORING,
         "bands": [(level, *BANDS[level]) for level in (HIGH, MEDIUM, LOW)],
         "level_rules": LEVEL_RULES,
         "not_proof": NOTE_NOT_PROOF,
         "images": images,
-        "colors": {
-            "status": STATUS_COLORS,
-            "kind": KIND_COLORS,
-            "unknown": UNKNOWN_COLOR,
-            "edge": EDGE_COLOR,
-        },
+        "colors": graph_colors(),
         "big_graph_nodes": BIG_GRAPH_NODES,
         "stylesheet": own_file(STYLESHEET),
         "vis_network": own_file(VIS_NETWORK),
+        "graphs_script": own_file(GRAPHS_SCRIPT),
     }
 
 

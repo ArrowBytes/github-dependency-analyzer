@@ -146,10 +146,7 @@
 {% for status, color in colors.status.items() %}  <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
 {% endfor %}</p>
 <p><label for="graph-project">Show:</label>
-  <select id="graph-project">
-    <option value="">All projects</option>
-{% for project_id in projects_with_graphs %}    <option value="{{ project_id }}">{{ project_id }}</option>
-{% endfor %}  </select>
+  <select id="graph-project"></select>
   <span id="graph-note" class="note"></span></p>
 <h3>Project graph: repository → project → direct dependency</h3>
 <div id="project-graph" class="graph"></div>
@@ -177,82 +174,8 @@
 {{ vis_network | safe }}
 </script>
 <script>
-// Draws the two interactive graphs with vis-network, with a project filter for big repos.
-// Text from the repository is only ever set as plain text (labels, textContent tooltips).
-const GRAPHS = {{ graphs | tojson }};
-const COLORS = {{ colors | tojson }};
-const BIG_GRAPH_NODES = {{ big_graph_nodes | tojson }};
-const SIZES = { repository: 26, project: 18, file: 10, dependency: 10 };
-const networks = {};
-
-function nodeColor(node) {
-  if (node.kind === "dependency") return COLORS.status[node.status] || COLORS.unknown;
-  return COLORS.kind[node.kind] || COLORS.unknown;
-}
-
-function tooltip(text) {
-  const element = document.createElement("div");
-  element.className = "graph-tooltip";
-  element.textContent = text;
-  return element;
-}
-
-// The part of a graph that belongs to one project ("" = everything).
-function part(graph, project) {
-  if (project === "") return graph;
-  const nodes = graph.nodes.filter((n) => n.kind === "repository" || n.projects.includes(project));
-  const ids = new Set(nodes.map((n) => n.id));
-  const edges = graph.edges.filter(
-    (e) => e.project_id === project && ids.has(e.source) && ids.has(e.target),
-  );
-  return { nodes: nodes, edges: edges };
-}
-
-function draw(containerId, graph, showEdgeLabels) {
-  const nodes = graph.nodes.map((n) => ({
-    id: n.id,
-    label: n.label,
-    title: tooltip(n.title || n.label),
-    color: nodeColor(n),
-    shape: n.kind === "file" ? "box" : "dot",
-    size: SIZES[n.kind] || 10,
-    font: n.kind === "file" ? { color: "#1c1c1c" } : undefined,
-  }));
-  const edges = graph.edges.map((e, index) => ({
-    id: index,
-    from: e.source,
-    to: e.target,
-    label: showEdgeLabels ? e.label : undefined,
-    title: e.title ? tooltip(e.title) : undefined,
-  }));
-  const options = {
-    layout: { randomSeed: 7, improvedLayout: nodes.length <= 150 },
-    physics: { stabilization: { iterations: 250 }, barnesHut: { springLength: 110 } },
-    edges: { arrows: "to", color: COLORS.edge, smooth: false, font: { size: 10, align: "middle" } },
-    nodes: { font: { size: 12 } },
-    interaction: { hover: true, tooltipDelay: 150 },
-  };
-  if (networks[containerId]) networks[containerId].destroy();
-  const container = document.getElementById(containerId);
-  const network = new vis.Network(container, { nodes: nodes, edges: edges }, options);
-  network.once("stabilizationIterationsDone", () => network.setOptions({ physics: false }));
-  networks[containerId] = network;
-}
-
-function show(project) {
-  draw("project-graph", part(GRAPHS.project, project), false);
-  draw("evidence-graph", part(GRAPHS.evidence, project), true);
-}
-
-const select = document.getElementById("graph-project");
-const note = document.getElementById("graph-note");
-const total = Math.max(GRAPHS.project.nodes.length, GRAPHS.evidence.nodes.length);
-if (total > BIG_GRAPH_NODES && select.options.length > 1) {
-  select.selectedIndex = 1;
-  note.textContent = `This repository's graphs have up to ${total} nodes, so one project is shown at a time. "All projects" can be slow.`;
-}
-select.addEventListener("change", () => show(select.value));
-show(select.value);
+{{ graphs_script | safe }}
+showGraphs({{ graphs | tojson }}, {{ colors | tojson }}, {{ big_graph_nodes | tojson }});
 </script>
 </body>
 </html>
