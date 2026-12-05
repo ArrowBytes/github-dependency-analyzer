@@ -11,15 +11,18 @@ from analyzer.normalize import (
 )
 from analyzer.reconcile import (
     NOTE_DYNAMIC_ONLY,
+    NOTE_FROM_LOCKFILE,
+    NOTE_MAPPING_UNCERTAIN,
     NOTE_NO_IMPORTS,
     NOTE_NOT_FOUND,
     STATUS_DECLARED_OBSERVED,
     STATUS_INFRASTRUCTURE,
+    STATUS_OBSERVED_NOT_DECLARED,
     STATUS_UNABLE,
     exact_pin,
     reconcile,
     transitive_counts,
-    unmatched_imports,
+    uncertain_mappings,
     version_certainty,
 )
 
@@ -574,20 +577,34 @@ def test_not_found_note_depends_on_whether_the_project_was_scanned() -> None:
     assert reconcile([npm], {"python:."})[0].notes == [NOTE_NO_IMPORTS]
 
 
-def test_imports_without_a_declaration_are_only_counted() -> None:
-    """Rule 4 waits for M8's filters: no row; counted once per project and name; never as
-    transitive (a name only imported is not a dependency of a dependency)."""
+def test_imports_without_a_declaration_become_rows() -> None:
+    """Rule 4: an imported name no project declares is 'Observed but not declared'; stdlib
+    imports give no row; a lockfile name the code imports is no longer transitive, and its
+    lockfile version is still used."""
     evidence = [
         declared("flask"),
-        imported("os"),
-        imported("os"),
-        imported("os", project_id="python:api"),
+        imported("os", ["stdlib"]),
         imported("six"),
-        locked("six", "1.16.0"),
+        imported("six", project_id="python:api"),
+        locked("six", "==1.16.0"),
+        locked("idna", "3.7"),
     ]
-    assert [row.name for row in reconcile(evidence, {"python:."})] == ["flask"]
-    assert unmatched_imports(evidence) == 3
-    assert transitive_counts(evidence) == {"python:.": 1}  # six is in the lockfile
+    rows = reconcile(evidence, {"python:.", "python:api"})
+    assert [(r.project_id, r.name, r.status) for r in rows] == [
+        ("python:.", "flask", STATUS_UNABLE),
+        ("python:.", "six", STATUS_OBSERVED_NOT_DECLARED),
+        ("python:api", "six", STATUS_OBSERVED_NOT_DECLARED),
+    ]
+    six = rows[1]
+    assert (six.scopes, six.observed, six.declared_specs) == (["runtime (inferred)"], True, [])
+    assert (six.version_certainty, six.version_source, six.resolved_version) == (
+        "exact",
+        "lockfile",
+        "1.16.0",
+    )
+    assert six.notes == [NOTE_MAPPING_UNCERTAIN, NOTE_FROM_LOCKFILE]
+    assert uncertain_mappings(evidence) == 2
+    assert transitive_counts(evidence) == {"python:.": 1}  # idna only
 
 
 def test_node_builtin_imports() -> None:
@@ -597,4 +614,103 @@ def test_node_builtin_imports() -> None:
     events = imported("events", ["builtin"], project_id=NODE)
     rows = reconcile([fs, events, node_declared("events", "^3.3.0")], {NODE})
     assert [(row.name, row.status) for row in rows] == [("events", STATUS_DECLARED_OBSERVED)]
-    assert unmatched_imports([fs, events]) == 0
+    assert uncertain_mappings([fs, events]) == 0
+
+
+# --- M8: mapped imports, rule 4 rows and type definitions ---------------------------------------
+
+
+def mapped(name: str, package: str, how: str, **changes) -> Evidence:
+    """An import already matched by mapping.py."""
+    item = imported(name, **changes)
+    item.package, item.mapping = package, how
+    return item
+
+
+def test_imports_group_under_their_matched_package() -> None:
+    """'import yaml' (matched to pyyaml) confirms the declared pyyaml; the note says how."""
+    rows = reconcile([declared("PyYAML"), mapped("yaml", "pyyaml", "import map")], {"python:."})
+    assert [(r.name, r.status, r.notes) for r in rows] == [
+        (
+            "pyyaml",
+            STATUS_DECLARED_OBSERVED,
+            ["Imported as 'yaml' (matched by data/import_map.yaml)."],
+        )
+    ]
+
+
+def test_undeclared_import_scopes_and_dynamic_only() -> None:
+    """Imported only by test files → scope 'test'; only dynamically → 'Unable to determine';
+    a known mapping is not 'uncertain'; a swap is named in the notes."""
+    test_only = mapped("mock", "mock", "unmapped")
+    test_only.scope = "test"
+    lazy = mapped("plugin", "plugin", "unmapped", tags=["dynamic"])
+    swapped = mapped("foo_bar", "foo-bar", "swap", project_id=NODE)
+    rows = {r.name: r for r in reconcile([test_only, lazy, swapped])}
+    assert (rows["mock"].scopes, rows["mock"].status) == (["test"], STATUS_OBSERVED_NOT_DECLARED)
+    assert rows["plugin"].status == STATUS_UNABLE
+    assert rows["plugin"].notes == [NOTE_DYNAMIC_ONLY, NOTE_MAPPING_UNCERTAIN]
+    assert rows["foo-bar"].notes == ["Imported as 'foo_bar' (matched by '_'/'-' swapped)."]
+    assert uncertain_mappings([test_only, lazy, swapped]) == 2
+
+
+def test_stdlib_and_builtin_imports_give_no_row_and_are_not_transitive() -> None:
+    """'typing' imported (stdlib) and listed in a lockfile is still just a transitive name."""
+    evidence = [imported("typing", ["stdlib"]), locked("typing", "==3.7.4")]
+    assert reconcile(evidence) == []
+    assert transitive_counts(evidence) == {"python:.": 1}
+    assert uncertain_mappings(evidence) == 0
+
+
+@pytest.mark.parametrize(
+    ("declaration", "imports", "base"),
+    [
+        (
+            node_declared("@types/react"),
+            [mapped("react", "react", "exact", project_id=NODE)],
+            "react",
+        ),
+        (
+            node_declared("@types/babel__core"),
+            [mapped("@babel/core", "@babel/core", "unmapped", project_id=NODE)],
+            "@babel/core",
+        ),
+        (
+            node_declared("@types/node"),
+            [mapped("fs", "fs", "unmapped", tags=["builtin"], project_id=NODE)],
+            "node",
+        ),
+        (declared("types-requests"), [mapped("requests", "requests", "unmapped")], "requests"),
+        (declared("types-PyYAML"), [mapped("yaml", "pyyaml", "import map")], "pyyaml"),
+        (declared("pandas-stubs"), [mapped("pandas", "pandas", "unmapped")], "pandas"),
+    ],
+)
+def test_type_definitions_count_as_used_when_their_package_is_imported(
+    declaration: Evidence, imports: list[Evidence], base: str
+) -> None:
+    """@types/x, types-x and x-stubs are 'Declared and observed' when x is imported
+    (@types/node when a Node module is)."""
+    rows = reconcile([declaration, *imports], {NODE, "python:."})
+    row = next(r for r in rows if r.name == normalize_name(declaration.raw_name, r.ecosystem))
+    assert (row.status, row.observed) == (STATUS_DECLARED_OBSERVED, True)
+    assert (
+        row.notes[-1] == f"Type definitions for '{base}', which is imported, so they count as used."
+    )
+
+
+def test_type_definitions_without_the_import() -> None:
+    """@types/lodash with no lodash import, or with only a dynamic one, is not observed."""
+    lazy = mapped("lodash", "lodash", "exact", tags=["dynamic"], project_id=NODE)
+    rows = reconcile([node_declared("@types/lodash"), node_declared("lodash"), lazy], {NODE})
+    types_row = next(r for r in rows if r.name == "@types/lodash")
+    assert (types_row.status, types_row.observed) == (STATUS_UNABLE, False)
+
+
+def test_imports_of_the_repositorys_own_packages() -> None:
+    """An undeclared import of another package of this repository gives no row; a declared
+    one confirms the declaration."""
+    vite = mapped("vite", "vite", "unmapped", tags=["workspace"], project_id=NODE)
+    ui = mapped("ui", "ui", "exact", tags=["workspace"], project_id=NODE)
+    rows = reconcile([vite, ui, node_declared("ui", "workspace:*", tags=["workspace"])], {NODE})
+    assert [(r.name, r.status) for r in rows] == [("ui", STATUS_DECLARED_OBSERVED)]
+    assert uncertain_mappings([vite]) == 0

@@ -142,6 +142,12 @@ def test_strip_comments_survives_broken_code(text: str) -> None:
         ("a!./b", None),
         ("pkg?raw", "pkg"),
         ("", None),
+        (",", None),  # from "'import', 'unicorn'" in a list of strings
+        ("${dep}", None),  # from generated code inside a template literal
+        ("_", None),
+        (").textContent =", None),
+        ("@scope/${x}", None),
+        ("Left.Pad_2~x", "Left.Pad_2~x"),
     ],
 )
 def test_package_of(specifier: str, package: str | None) -> None:

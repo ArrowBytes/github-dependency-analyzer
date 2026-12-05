@@ -46,6 +46,7 @@ SIDE_EFFECT = re.compile(NOT_MEMBER + r"import\s*(['\"])([^'\"\n]+)\1")
 LITERAL_CALL = re.compile(NOT_MEMBER + r"(require|import)\s*\(\s*(['\"`])([^'\"`\n$]+)\2\s*[,)]")
 ANY_CALL = re.compile(NOT_MEMBER + r"(?:require|import)\s*\(")
 LOCAL_PREFIXES = (".", "/", "~", "#", "@/")
+NPM_NAME = re.compile(r"(?:@[a-z0-9~-][\w.~-]*/)?[a-z0-9~-][\w.~-]*", re.IGNORECASE)
 
 
 # --- removing comments --------------------------------------------------------------------------
@@ -175,16 +176,16 @@ def node_builtins() -> frozenset[str]:
 
 def package_of(specifier: str) -> str | None:
     """'lodash/fp' → 'lodash', '@scope/pkg/sub' → '@scope/pkg'; None when it is not a package
-    (relative or absolute path, URL or other 'scheme:', '@/', '~/', '#' aliases, loaders)."""
+    (relative or absolute path, URL or other 'scheme:', '@/', '~/', '#' aliases, loaders) or
+    not a valid npm name (',' or '${dep}', read from code that a program writes out as text)."""
     specifier = specifier.strip().split("?", 1)[0]
     if not specifier or specifier.startswith(LOCAL_PREFIXES) or ":" in specifier:
         return None
     if "!" in specifier:  # webpack loader syntax 'style-loader!./x.css'
         return None
     parts = specifier.split("/")
-    if specifier.startswith("@"):
-        return "/".join(parts[:2]) if len(parts) > 1 and parts[1] else None
-    return parts[0]
+    name = "/".join(parts[:2]) if specifier.startswith("@") else parts[0]
+    return name if NPM_NAME.fullmatch(name) else None
 
 
 def is_alias(specifier: str, patterns: tuple[str, ...]) -> bool:

@@ -4,6 +4,7 @@ from analyzer.config import AnalysisConfig
 from analyzer.discovery import discover, workspace_files
 from analyzer.github_client import GitHubClient, Tree
 from analyzer.manifests import parse_dependency_files
+from analyzer.mapping import map_imports
 from analyzer.models import (
     AnalysisResult,
     Discovery,
@@ -13,7 +14,7 @@ from analyzer.models import (
     Snapshot,
     utc_now_iso,
 )
-from analyzer.reconcile import reconcile, transitive_counts, unmatched_imports
+from analyzer.reconcile import reconcile, transitive_counts, uncertain_mappings
 from analyzer.sources import ScannedSources, scan_sources
 from analyzer.url_parser import RepoRef, parse_github_url
 
@@ -56,14 +57,19 @@ def analyze(
         tree,
         lambda entries: client.download_files(owner, repo, sha, entries, config.max_file_bytes),
     )
-    evidence = wanted_evidence(parsed.evidence + sources.evidence, config)
+    mapped = map_imports(
+        wanted_evidence(parsed.evidence + sources.evidence, config), projects, tree
+    )
+    evidence = mapped.evidence
     add_line_links(snapshot, evidence)
     discovery.not_analyzed = sorted(
         discovery.not_analyzed + parsed.not_analyzed, key=lambda item: item.path
     )
     count_transitive(projects, evidence)
     missed = sorted(config_files.missed + parsed.missed + sources.missed)
-    limitations = import_limitations(config, sources, unmatched_imports(evidence))
+    limitations = import_limitations(
+        config, sources, uncertain_mappings(evidence), mapped.local_imports
+    )
     limitations += collect_limitations(client, tree, discovery, missed, parsed.os_package_lines)
     return AnalysisResult(
         snapshot=snapshot,
@@ -181,10 +187,10 @@ def collect_limitations(
 
 
 def import_limitations(
-    config: AnalysisConfig, sources: ScannedSources, unmatched: int
+    config: AnalysisConfig, sources: ScannedSources, uncertain: int, local_imports: int = 0
 ) -> list[str]:
-    """What limits the import scan: turned off, exact-name matching only, dynamic imports with
-    computed names."""
+    """What limits the import scan: turned off, guessed package names, the projects' own
+    modules set aside, dynamic imports with computed names."""
     if not config.analyze_imports:
         return [
             "Import analysis is turned off (analyze_imports: false), so no dependency can be "
@@ -193,10 +199,13 @@ def import_limitations(
     limitations: list[str] = []
     if sources.scanned_projects:
         limitations.append(
-            "Imports are matched to declared packages by exact name only, so an import whose "
-            "name differs from its package (e.g. 'yaml' for pyyaml, or 'x' for @types/x) is not "
-            f"linked yet; {unmatched} imported name(s) matched no declared package (this "
-            "includes Python's standard library and the projects' own modules)."
+            "Imports are matched to packages by name, by swapping '_' and '-', and through "
+            "data/import_map.yaml (e.g. 'yaml' → pyyaml); "
+            f"{uncertain} imported name(s) that no project declares are not in that list, so "
+            "their package name is assumed to be the import name (mapping uncertain). "
+            f"{local_imports} import(s) of the projects' own modules were set aside, as were "
+            "imports of the repository's other packages, Python's standard library and Node's "
+            "own modules."
         )
     if sources.unknown_dynamic:
         limitations.append(

@@ -86,6 +86,21 @@ def parse(path: str, text: str, project: Project) -> tuple[list[Evidence], list[
     return collector.evidence, collector.issues
 
 
+def project_name(text: str) -> str | None:
+    """The project's own package name: [project].name, else [tool.poetry].name (spec 5.9)."""
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return None
+    for name in (
+        table(data, "project").get("name"),
+        table(table(data, "tool"), "poetry").get("name"),
+    ):
+        if isinstance(name, str) and name.strip():
+            return name.strip()
+    return None
+
+
 def find_not_analyzed(path: str, text: str) -> list[NotAnalyzed]:
     """Sections we recognise but can't read yet: PDM's own dev-dependencies (spec 5.4)."""
     try:
