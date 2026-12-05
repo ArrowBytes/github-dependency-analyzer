@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from analyzer.models import Evidence, Project
+from analyzer.scanners.common import ScanResult
 from analyzer.scanners.python_imports import (
-    ScanResult,
     find_imports,
     find_imports_by_line,
     python_code,

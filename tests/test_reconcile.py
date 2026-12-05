@@ -565,7 +565,9 @@ def test_dynamic_only_import_stays_unable_to_determine() -> None:
 def test_not_found_note_depends_on_whether_the_project_was_scanned() -> None:
     """Scanned project: 'no import with this exact name'; otherwise 'not analyzed'. A Node
     package a Dockerfile installs in a scanned Python project was not looked for."""
-    assert reconcile([declared("a")], {"python:."})[0].notes == [NOTE_NOT_FOUND]
+    assert reconcile([declared("a")], {"python:."})[0].notes == [NOTE_NOT_FOUND["python"]]
+    node_row = reconcile([node_declared("a", "^1")], {NODE})[0]
+    assert node_row.notes == [NOTE_NOT_FOUND["node"]]
     assert reconcile([declared("a")])[0].notes == [NOTE_NO_IMPORTS]
     npm = declared("pm2")
     npm.ecosystem = "node"
@@ -586,3 +588,13 @@ def test_imports_without_a_declaration_are_only_counted() -> None:
     assert [row.name for row in reconcile(evidence, {"python:."})] == ["flask"]
     assert unmatched_imports(evidence) == 3
     assert transitive_counts(evidence) == {"python:.": 1}  # six is in the lockfile
+
+
+def test_node_builtin_imports() -> None:
+    """'fs' (tag builtin) is not an unmatched import; a declared 'events' polyfill package is
+    still observed by 'require("events")'."""
+    fs = imported("fs", ["builtin"], project_id=NODE)
+    events = imported("events", ["builtin"], project_id=NODE)
+    rows = reconcile([fs, events, node_declared("events", "^3.3.0")], {NODE})
+    assert [(row.name, row.status) for row in rows] == [("events", STATUS_DECLARED_OBSERVED)]
+    assert unmatched_imports([fs, events]) == 0

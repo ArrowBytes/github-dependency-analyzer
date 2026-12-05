@@ -23,6 +23,7 @@ inside that cell.
 import ast
 import json
 import re
+import sys
 import warnings
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -30,7 +31,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from analyzer.models import Evidence, Issue, Project
-from analyzer.parsers.common import malformed_file_issue, redact
+from analyzer.parsers.common import malformed_file_issue
+from analyzer.scanners.common import ScanResult, dynamic_issue, observed_evidence
 
 SOURCE_TYPE = "python-import"
 NOTEBOOK_SOURCE_TYPE = "notebook-import"
@@ -49,15 +51,6 @@ class ImportHit:
     module: str
     line: int
     tags: list[str] = field(default_factory=list)
-
-
-@dataclass
-class ScanResult:
-    """What scanning one file gave: clues, problems, and dynamic imports with computed names."""
-
-    evidence: list[Evidence] = field(default_factory=list)
-    issues: list[Issue] = field(default_factory=list)
-    unknown_dynamic: int = 0
 
 
 # --- finding imports in Python code -----------------------------------------------------------
@@ -204,9 +197,7 @@ def scan_python_file(path: str, text: str, project: Project, is_test: bool) -> S
     result = ScanResult(unknown_dynamic=len(unknown_dynamic))
     for hit in hits:
         line_text = lines[hit.line - 1] if hit.line <= len(lines) else ""
-        result.evidence.append(
-            observed(hit, path, line_text, project, is_test, SOURCE_TYPE, cell=None)
-        )
+        result.evidence.append(observed(hit, path, line_text, project, is_test, None))
     if fallback:
         result.issues.append(syntax_issue(path, "the file"))
     if unknown_dynamic:
@@ -239,9 +230,8 @@ def scan_notebook(path: str, text: str, project: Project, is_test: bool) -> Scan
         lines = code.splitlines()
         for hit in hits:
             result.evidence.append(
-                observed(hit, path, lines[hit.line - 1], project, is_test,
-                         NOTEBOOK_SOURCE_TYPE, cell=number)
-            )  # fmt: skip
+                observed(hit, path, lines[hit.line - 1], project, is_test, number)
+            )
         unreadable += [f"cell {number}"] if fallback else []
         unknown += [f"cell {number} line {line}" for line in unknown_dynamic]
     result.unknown_dynamic = len(unknown)
@@ -295,52 +285,34 @@ def python_code(cell: Any) -> str | None:
 
 
 def observed(
-    hit: ImportHit,
-    path: str,
-    line_text: str,
-    project: Project,
-    is_test: bool,
-    source_type: str,
-    cell: int | None,
+    hit: ImportHit, path: str, line_text: str, project: Project, is_test: bool, cell: int | None
 ) -> Evidence:
     """One 'observed' Evidence: the top-level package name, the full module in location."""
-    return Evidence(
-        kind="observed",
-        raw_name=hit.module.split(".", 1)[0],
-        version_spec="",
-        file_path=path,
-        line=hit.line,
-        line_text=redact(line_text.strip()),
-        project_id=project.id,
-        scope="test" if is_test else "",
-        source_type=source_type,
-        tags=[*hit.tags, *(["test"] if is_test else [])],
-        location=hit.module,
-        cell=cell,
+    return observed_evidence(
+        hit.module.split(".", 1)[0],
+        hit.module,
+        hit.line,
+        line_text,
+        hit.tags,
+        path,
+        project,
+        is_test,
+        SOURCE_TYPE if cell is None else NOTEBOOK_SOURCE_TYPE,
+        cell,
     )
 
 
 def syntax_issue(path: str, where: str) -> Issue:
     """MALFORMED_SOURCE: Python could not read the code, so imports were found line by line."""
+    running = f"{sys.version_info.major}.{sys.version_info.minor}"
     return Issue(
         code="MALFORMED_SOURCE",
         severity="warning",
         file=path,
-        message=f"{path}: Python could not read {where} (e.g. Python 2 code, a syntax error, or "
-        "a notebook magic spread over several lines); its imports were found line by line instead.",
+        message=f"{path}: Python {running} could not read {where} (e.g. Python 2 code, syntax "
+        f"newer than Python {running}, a syntax error, or a notebook magic spread over several "
+        "lines); its imports were found line by line instead.",
         hint="Imports written across several lines may be missed in this file.",
-    )
-
-
-def dynamic_issue(path: str, places: list[str]) -> Issue:
-    """DYNAMIC_IMPORT_UNKNOWN: an import whose module name is computed while the code runs."""
-    return Issue(
-        code="DYNAMIC_IMPORT_UNKNOWN",
-        severity="info",
-        file=path,
-        message=f"{path}: {len(places)} dynamic import(s) with a computed module name "
-        f"({', '.join(places)}); the modules they load can't be known without running the code.",
-        hint="Packages loaded this way may show as not observed.",
     )
 
 

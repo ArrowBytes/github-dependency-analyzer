@@ -27,10 +27,11 @@ NOTE_NO_IMPORTS = (
     "Source-code imports were not analyzed for this project, so it is unknown whether this "
     "dependency is used."
 )
-NOTE_NOT_FOUND = (
-    "No import with this exact name was found in the scanned source files; import names that "
-    "differ from the package name (e.g. 'yaml' for pyyaml) are not matched yet."
-)
+NOTE_NOT_FOUND = {
+    "python": "No import with this exact name was found in the scanned source files; import "
+    "names that differ from the package name (e.g. 'yaml' for pyyaml) are not matched yet.",
+    "node": "No import or require() of this package was found in the scanned source files.",
+}
 NOTE_DYNAMIC_ONLY = (
     "Only loaded by a dynamic import (importlib / __import__), which does not show that the "
     "code really uses it."
@@ -96,11 +97,14 @@ def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
 
 
 def unmatched_imports(evidence: list[Evidence]) -> int:
-    """How many imported names (per project and ecosystem) match no declared package."""
+    """How many imported names (per project and ecosystem) match no declared package.
+
+    Node's own modules ('fs', tag "builtin") are not counted.
+    """
     return sum(
         1
         for items in group_evidence(evidence).values()
-        if any(item.kind == "observed" for item in items)
+        if any(item.kind == "observed" and "builtin" not in item.tags for item in items)
         and not any(is_declaration(item) for item in items)
     )
 
@@ -124,7 +128,7 @@ def build_dependency(
         status, notes = STATUS_UNABLE, [NOTE_DYNAMIC_ONLY]
     else:
         scanned = project_id in scanned_projects and project_id.startswith(f"{ecosystem}:")
-        status, notes = STATUS_UNABLE, [NOTE_NOT_FOUND if scanned else NOTE_NO_IMPORTS]
+        status, notes = STATUS_UNABLE, [NOTE_NOT_FOUND[ecosystem] if scanned else NOTE_NO_IMPORTS]
     return Dependency(
         name=name,
         ecosystem=ecosystem,
