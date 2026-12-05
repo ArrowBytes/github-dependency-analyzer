@@ -8,7 +8,7 @@ from fake_github import FIXTURE_REPOS, FakeGitHubClient
 
 from analyzer.confidence import POINTS_DECLARED, POINTS_LOCKFILE
 from analyzer.models import AnalysisResult
-from analyzer.output.html_report import own_file, render_report, write_report
+from analyzer.output.html_report import GRAPHS_SCRIPT, own_file, render_report, write_report
 from analyzer.pipeline import analyze
 
 URL = "https://github.com/octo/demo"
@@ -126,9 +126,12 @@ def test_incomplete_run_is_flagged() -> None:
     assert "<strong>INCOMPLETE:</strong> 1 file(s)" in render_report(result, [])
 
 
-def test_big_graph_limit_is_passed_to_the_page(mixed_report: str) -> None:
-    """The page script knows the node limit for opening on one project."""
-    assert "const BIG_GRAPH_NODES = 400;" in mixed_report
+def test_report_uses_the_shared_graph_script(mixed_report: str) -> None:
+    """static/graphs.js (also used by the analyzer page) is inside the report, called with the
+    graph data, the colours and the node limit for opening on one project."""
+    assert own_file(GRAPHS_SCRIPT) in mixed_report
+    assert "showGraphs({" in mixed_report
+    assert ', "unknown": "#9e9e9e"}, 400);' in mixed_report
 
 
 def test_write_report(tmp_path: Path) -> None:

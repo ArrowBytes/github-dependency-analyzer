@@ -1,6 +1,7 @@
-// Front end for the analyzer page: checks the URL, calls /api/analyze and shows the result.
-// Text from the analyzed repository is always inserted with textContent (never innerHTML),
-// so a malicious repository cannot inject HTML or scripts into this page.
+// Front end for the analyzer page: checks the URL, reads the Advanced options, calls
+// /api/analyze and shows the result. Text from the analyzed repository is always inserted
+// with textContent (never innerHTML), so a malicious repository cannot inject HTML or
+// scripts into this page. PAGE (colours, limits) comes from the server, in index.html.
 
 const GITHUB_URL_PATTERN = /^https?:\/\/(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i;
 
@@ -8,6 +9,8 @@ const form = document.getElementById("analyze-form");
 const urlInput = document.getElementById("repo-url");
 const analyzeButton = document.getElementById("analyze-button");
 const urlError = document.getElementById("url-error");
+const optionFields = document.getElementById("options");
+const optionsError = document.getElementById("options-error");
 const spinner = document.getElementById("spinner");
 const messageBox = document.getElementById("message-box");
 const results = document.getElementById("results");
@@ -15,19 +18,26 @@ const results = document.getElementById("results");
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const url = urlInput.value.trim();
+  urlError.hidden = true;
+  optionsError.hidden = true;
+  messageBox.hidden = true; // an old run's error must not sit next to a new problem
   if (!GITHUB_URL_PATTERN.test(url)) {
-    showUrlError("Please enter a link like https://github.com/owner/repo");
+    showInlineError(urlError, "Please enter a link like https://github.com/owner/repo");
     return;
   }
-  urlError.hidden = true;
-  messageBox.hidden = true;
+  const { options, problem } = readOptions();
+  if (problem) {
+    document.getElementById("advanced").open = true;
+    showInlineError(optionsError, problem);
+    return;
+  }
   results.hidden = true;
   setBusy(true);
   try {
     const response = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: url }),
+      body: JSON.stringify({ url: url, options: options }),
     });
     const data = await response.json();
     if (response.ok) {
@@ -45,17 +55,40 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+// Read every named field of the Advanced options: checkboxes give true/false, number boxes
+// numbers, the rest text. A number box that is empty or out of range is a problem (shown in
+// red under the options; nothing is sent). The server checks every value again.
+function readOptions() {
+  const options = {};
+  for (const field of optionFields.elements) {
+    if (!field.name) continue;
+    if (field.type === "checkbox") {
+      options[field.name] = field.checked;
+    } else if (field.type === "number") {
+      if (field.value === "" || !field.checkValidity()) {
+        const label = field.closest("label").textContent.trim();
+        return { problem: `${label}: enter a number from ${field.min} to ${field.max}.` };
+      }
+      options[field.name] = Number(field.value);
+    } else {
+      options[field.name] = field.value;
+    }
+  }
+  return { options: options };
+}
+
 // Disable the inputs and show the spinner while a request is running.
 function setBusy(busy) {
   urlInput.disabled = busy;
   analyzeButton.disabled = busy;
+  optionFields.disabled = busy;
   spinner.hidden = !busy;
 }
 
-// Show the small red message under the URL box (nothing is sent to the server).
-function showUrlError(message) {
-  urlError.textContent = message;
-  urlError.hidden = false;
+// Show a small red message under the URL box or the options (nothing is sent to the server).
+function showInlineError(element, message) {
+  element.textContent = message;
+  element.hidden = false;
 }
 
 // Show the server's message and hint: a yellow warning box (e.g. the rate-limit
@@ -69,30 +102,96 @@ function showError(error) {
   messageBox.hidden = false;
 }
 
-// Fill in every results section from the analysis JSON.
+// Fill in every results section from the analysis JSON, then draw the graphs.
 function showResults(data) {
   document.getElementById("snapshot-stamp").textContent = data.snapshot.stamp;
   showDownloads(data.run);
+  showSummary(data.summary);
+  fillRows("settings-rows", Object.entries(data.config).map(([key, value]) => [key, settingText(value)]));
+  const notProof = PAGE.notProof;
+  document.getElementById("not-proof").textContent = notProof[0].toLowerCase() + notProof.slice(1);
   fillList("limitations", data.limitations);
-  document.getElementById("monorepo").textContent = data.summary.monorepo_reason;
+  document.getElementById("issue-count").textContent = data.issues.length;
+  fillList(
+    "issues",
+    data.issues.map((issue) => `[${issue.severity}] ${issue.code} ${issue.file}: ${issue.message} ${issue.hint}`),
+  );
   fillList("projects", data.projects.map(projectText));
   fillList(
     "not-analyzed",
     data.discovery.not_analyzed.map((item) => `${item.path} (${item.reason})`),
   );
-  fillList("issues", data.issues.map((issue) => `${issue.code}: ${issue.message} ${issue.hint}`));
   document.getElementById("dependency-count").textContent = data.dependencies.length;
   const rows = document.getElementById("dependency-rows");
-  rows.replaceChildren(...data.dependencies.map(dependencyRow));
+  rows.replaceChildren(...data.dependencies.flatMap(dependencyRows));
   document.getElementById("observation-count").textContent = data.observations.length;
   const observations = data.observations.map(observationItem);
   if (observations.length === 0) {
-    const none = document.createElement("li");
-    none.textContent = "(none)";
-    observations.push(none);
+    observations.push(textItem("(none)"));
   }
   document.getElementById("observations").replaceChildren(...observations);
-  results.hidden = false;
+  results.hidden = false; // before drawing: a hidden container has no size to draw into
+  showGraphs(data.graphs, PAGE.colors, PAGE.bigGraphNodes);
+}
+
+// The summary: INCOMPLETE warning, overall confidence with its reasons, and the numbers.
+function showSummary(summary) {
+  const incomplete = document.getElementById("incomplete");
+  incomplete.hidden = !summary.incomplete;
+  incomplete.textContent = summary.incomplete
+    ? `INCOMPLETE: ${summary.missed_files.length} file(s) could not be downloaded: ` +
+      summary.missed_files.join(", ")
+    : "";
+  const level = document.getElementById("overall-level");
+  level.textContent = summary.overall_confidence.level;
+  level.className = `level level-${summary.overall_confidence.level}`;
+  fillList("overall-reasons", summary.overall_confidence.reasons);
+  const api = summary.api_usage;
+  let apiText = `${api.calls_used} call(s) used`;
+  if (api.remaining !== null) apiText += `, ${api.remaining} of ${api.limit} left`;
+  if (!api.has_token) apiText += " (no token: 60 calls per hour)";
+  fillRows("summary-rows", [
+    ["Project types", summary.project_types.join(", ") || "none"],
+    ["Projects", String(summary.project_count)],
+    ["Monorepo", summary.monorepo_reason],
+    [
+      "Files",
+      `${summary.files_total} in the repository: ${summary.files_examined} examined, ` +
+        `${summary.files_skipped} in skipped folders, ${summary.files_other} of no interest`,
+    ],
+    ["Source files", `${summary.source_files_scanned} of ${summary.source_files_total} scanned for imports`],
+    ["Direct dependencies", String(summary.dependency_count)],
+    ["By status", countsText(summary.by_status)],
+    ["By confidence", countsText(summary.by_confidence)],
+    ["Observations", countsText(summary.observations)],
+    ["GitHub API", apiText],
+  ]);
+}
+
+// "a: 1; b: 2", or "none" for no counts.
+function countsText(counts) {
+  const parts = Object.entries(counts).map(([name, count]) => `${name}: ${count}`);
+  return parts.join("; ") || "none";
+}
+
+// A setting's value as text (lists joined with commas).
+function settingText(value) {
+  if (Array.isArray(value)) return value.join(", ") || "(none)";
+  if (value === "") return "(none)";
+  return String(value);
+}
+
+// Replace the rows of a two-column table body with [heading, text] pairs.
+function fillRows(bodyId, pairs) {
+  const rows = pairs.map(([heading, text]) => {
+    const row = document.createElement("tr");
+    const head = document.createElement("th");
+    head.textContent = heading;
+    row.append(head);
+    addCell(row, text);
+    return row;
+  });
+  document.getElementById(bodyId).replaceChildren(...rows);
 }
 
 // "Download JSON" / "Download HTML report" links for the files this run saved
@@ -124,12 +223,8 @@ function observationItem(observation) {
     " ",
   );
   observation.evidence.slice(0, MAX_OBSERVATION_LINKS).forEach((place) => {
-    const link = document.createElement("a");
-    link.href = place.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = place.line === null ? place.file : `${place.file}:${place.line}`;
-    item.append(link, " ");
+    const text = place.line === null ? place.file : `${place.file}:${place.line}`;
+    item.append(githubLink(place.url, text), " ");
   });
   const more = observation.evidence.length - MAX_OBSERVATION_LINKS;
   if (more > 0) {
@@ -163,46 +258,131 @@ function projectText(project) {
   return `${name}: ${parts.join("; ")}`;
 }
 
+// A list item holding plain text.
+function textItem(text) {
+  const item = document.createElement("li");
+  item.textContent = text;
+  return item;
+}
+
 // Replace the items of a <ul> with one <li> per text.
 function fillList(listId, texts) {
-  const items = texts.map((text) => {
-    const item = document.createElement("li");
-    item.textContent = text;
-    return item;
-  });
+  const items = texts.map(textItem);
   if (items.length === 0) {
-    const none = document.createElement("li");
-    none.textContent = "(none)";
-    items.push(none);
+    items.push(textItem("(none)"));
   }
   document.getElementById(listId).replaceChildren(...items);
 }
 
-// Build one table row for a dependency.
-function dependencyRow(dependency) {
+// A link to a place on GitHub, opened in a new tab.
+function githubLink(url, text) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = text;
+  return link;
+}
+
+// Two table rows for a dependency: the row itself and a hidden row under it with its
+// evidence. Clicking the row (or its button) opens and closes the evidence row; the
+// evidence is built the first time it is opened, so big repositories stay fast.
+const DEPENDENCY_COLUMNS = 8;
+function dependencyRows(dependency) {
   const row = document.createElement("tr");
+  row.className = "dependency";
   addCell(row, dependency.project_id);
-  addCell(row, dependency.ecosystem);
-  addCell(row, dependency.name);
-  addCell(row, dependency.declared_specs.join(", ") || "(none)");
+  const name = addCell(row, dependency.name);
+  const ecosystem = document.createElement("small");
+  ecosystem.textContent = ` (${dependency.ecosystem})`;
+  name.append(ecosystem);
+  addCell(row, dependency.resolved_version || dependency.declared_specs.join(", ") || "none");
   addCell(row, dependency.version_certainty);
-  addCell(row, dependency.status);
-  const confidence = addCell(row, `${dependency.confidence} ${dependency.confidence_score}`);
+  const status = addCell(row, dependency.status);
+  status.prepend(swatch(PAGE.colors.status[dependency.status] || PAGE.colors.unknown));
+  const confidence = addCell(row, ` ${dependency.confidence_score}`);
+  const level = document.createElement("span");
+  level.className = `level level-${dependency.confidence}`;
+  level.textContent = dependency.confidence;
+  confidence.prepend(level);
   confidence.title = dependency.confidence_breakdown;
   addCell(row, dependency.purpose);
-  const evidenceCell = document.createElement("td");
-  dependency.evidence.forEach((item) => {
-    const link = document.createElement("a");
-    link.href = item.file_url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    const place = item.cell === null ? item.line : `cell ${item.cell}:${item.line}`;
-    link.textContent = `${item.file_path}:${place}`;
-    link.title = item.line_text;
-    evidenceCell.append(link, " ");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = `Show ${dependency.evidence.length}`;
+  button.setAttribute("aria-expanded", "false");
+  const buttonCell = document.createElement("td");
+  buttonCell.append(button);
+  row.append(buttonCell);
+
+  const detailRow = document.createElement("tr");
+  detailRow.className = "evidence-row";
+  detailRow.hidden = true;
+  row.addEventListener("click", (event) => {
+    if (event.target.closest("a")) return; // a link inside the row: just follow it
+    if (detailRow.childElementCount === 0) {
+      const cell = document.createElement("td");
+      cell.colSpan = DEPENDENCY_COLUMNS;
+      cell.append(...evidenceDetails(dependency));
+      detailRow.append(cell);
+    }
+    detailRow.hidden = !detailRow.hidden;
+    button.textContent = `${detailRow.hidden ? "Show" : "Hide"} ${dependency.evidence.length}`;
+    button.setAttribute("aria-expanded", String(!detailRow.hidden));
   });
-  row.append(evidenceCell);
-  return row;
+  return [row, detailRow];
+}
+
+// What an opened dependency row shows: the confidence breakdown, any conflicts and notes,
+// and a table of every clue with a link to the exact line on GitHub.
+function evidenceDetails(dependency) {
+  const parts = [];
+  const breakdown = document.createElement("p");
+  breakdown.textContent = `Confidence: ${dependency.confidence_breakdown}`;
+  parts.push(breakdown);
+  const notes = [
+    ...dependency.conflicts.map((conflict) => `Conflict: ${conflict}`),
+    ...dependency.notes,
+  ];
+  if (notes.length > 0) {
+    const list = document.createElement("ul");
+    list.append(...notes.map(textItem));
+    parts.push(list);
+  }
+  const table = document.createElement("table");
+  const head = document.createElement("tr");
+  ["Kind", "Where", "Line", "Scope", "Tags"].forEach((title) => {
+    const cell = document.createElement("th");
+    cell.textContent = title;
+    head.append(cell);
+  });
+  table.append(head);
+  dependency.evidence.forEach((item) => {
+    const row = document.createElement("tr");
+    addCell(row, item.kind);
+    const cellPart = item.cell === null ? "" : `cell ${item.cell}:`;
+    const where = document.createElement("td");
+    where.append(githubLink(item.file_url, `${item.file_path}:${cellPart}${item.line}`));
+    row.append(where);
+    const line = document.createElement("td");
+    const code = document.createElement("code");
+    code.textContent = item.line_text;
+    line.append(code);
+    row.append(line);
+    addCell(row, item.scope);
+    addCell(row, item.tags.join(", "));
+    table.append(row);
+  });
+  parts.push(table);
+  return parts;
+}
+
+// A small coloured dot (the status colour used in the graphs).
+function swatch(color) {
+  const dot = document.createElement("span");
+  dot.className = "swatch";
+  dot.style.background = color;
+  return dot;
 }
 
 // Add a plain-text cell to a table row and return it.

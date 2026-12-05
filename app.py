@@ -7,12 +7,14 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 
-from analyzer.config import build_config, find_config_file
+from analyzer.config import AnalysisConfig, build_config, find_config_file
 from analyzer.errors import AnalyzerError
 from analyzer.github_client import GitHubClient
+from analyzer.output.html_report import BIG_GRAPH_NODES, graph_colors
 from analyzer.output.json_writer import result_to_dict
 from analyzer.output.run_folder import save_run
 from analyzer.pipeline import analyze
+from analyzer.reconcile import NOTE_NOT_PROOF
 
 OUTPUT_ROOT = Path(__file__).resolve().parent / "output"
 # The download route serves only these names, so a crafted path ('../.env') can't reach any
@@ -40,8 +42,16 @@ def create_app(
 
     @app.get("/")
     def index() -> str:
-        """Serve the single page."""
-        return render_template("index.html")
+        """Serve the single page, its Advanced options filled in from the config file."""
+        return render_template(
+            "index.html",
+            config=page_config(config_file_finder()),
+            page_settings={
+                "colors": graph_colors(),
+                "bigGraphNodes": BIG_GRAPH_NODES,
+                "notProof": NOTE_NOT_PROOF,
+            },
+        )
 
     @app.post("/api/analyze")
     def api_analyze() -> tuple[Response, int]:
@@ -70,6 +80,18 @@ def create_app(
         return send_from_directory(output_root / run_id, file_name, as_attachment=True)
 
     return app
+
+
+def page_config(yaml_path: Path | None) -> AnalysisConfig:
+    """The settings the Advanced options start with: defaults < YAML file.
+
+    A broken YAML file falls back to the defaults here, so the page still opens; pressing
+    Analyze then shows the file's InvalidConfig error.
+    """
+    try:
+        return build_config(yaml_path)
+    except AnalyzerError:
+        return AnalysisConfig()
 
 
 def read_request_body() -> tuple[str, object]:

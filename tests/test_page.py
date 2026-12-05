@@ -1,0 +1,200 @@
+"""Tests for the analyzer page (spec 5.1, Phase 1): its Advanced options, its sections and the
+scripts it loads. The page's JavaScript itself is checked in the browser (see PROGRESS.md)."""
+
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+from fake_github import FIXTURE_REPOS, FakeGitHubClient
+from flask.testing import FlaskClient
+
+from analyzer.config import ECOSYSTEMS, OPTION_NAMES, OUTPUT_FORMATS, AnalysisConfig
+from analyzer.output.html_report import BIG_GRAPH_NODES
+from app import create_app
+
+BASIC_REPO = FIXTURE_REPOS / "python_basic"
+URL = "https://github.com/octo/demo"
+RESULT_IDS = [
+    "snapshot-stamp",
+    "downloads",
+    "overall-level",
+    "overall-reasons",
+    "summary-rows",
+    "limitations",
+    "dependency-rows",
+    "observations",
+    "graph-project",
+    "project-graph",
+    "evidence-graph",
+]
+
+
+class Fields(HTMLParser):
+    """Collects the form fields, element ids and script sources of a page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fields: dict[str, dict[str, str | None]] = {}
+        self.options: dict[str, list[tuple[str, bool]]] = {}
+        self.ids: list[str] = []
+        self.scripts: list[str] = []
+        self.select = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Remember named fields (with their attributes), select options, ids and scripts."""
+        values = dict(attrs)
+        if "id" in values:
+            self.ids.append(values["id"] or "")
+        name = values.get("name")
+        if tag in ("input", "select") and name:
+            self.fields[name] = values
+            if tag == "select":
+                self.select = name
+                self.options[name] = []
+        if tag == "option" and self.select:
+            self.options[self.select].append((values["value"] or "", "selected" in values))
+        if tag == "script" and values.get("src"):
+            self.scripts.append(values["src"] or "")
+
+    def handle_endtag(self, tag: str) -> None:
+        """Leave a select."""
+        if tag == "select":
+            self.select = ""
+
+
+def page(tmp_path: Path, yaml_text: str | None = None) -> Fields:
+    """GET / and parse it; yaml_text, if given, is the config file the app reads."""
+    yaml_path = None
+    if yaml_text is not None:
+        yaml_path = tmp_path / "settings.yaml"
+        yaml_path.write_text(yaml_text, encoding="utf-8")
+    app = create_app(
+        client_factory=lambda: FakeGitHubClient(BASIC_REPO),
+        output_root=tmp_path / "output",
+        config_file_finder=lambda: yaml_path,
+    )
+    response = app.test_client().get("/")
+    assert response.status_code == 200
+    fields = Fields()
+    fields.feed(response.get_data(as_text=True))
+    return fields
+
+
+def test_every_option_field_is_a_real_option(tmp_path: Path) -> None:
+    """Each field the page sends has the name of an AnalysisConfig option (spec 5.1 list)."""
+    fields = page(tmp_path).fields
+    assert set(fields) == {
+        "include_dev",
+        "include_tests",
+        "analyze_imports",
+        "ecosystem",
+        "output",
+        "max_source_files",
+        "max_file_size_mb",
+        "subfolder",
+    }
+    assert set(fields) <= set(OPTION_NAMES)
+
+
+def test_choices_match_the_config(tmp_path: Path) -> None:
+    """The ecosystem and output lists offer exactly the values the server accepts."""
+    options = page(tmp_path).options
+    assert [value for value, _ in options["ecosystem"]] == list(ECOSYSTEMS)
+    assert [value for value, _ in options["output"]] == list(OUTPUT_FORMATS)
+
+
+def test_fields_start_at_the_defaults(tmp_path: Path) -> None:
+    """Without a config file the fields show the code defaults."""
+    fields = page(tmp_path)
+    defaults = AnalysisConfig()
+    for name in ("include_dev", "include_tests", "analyze_imports"):
+        assert ("checked" in fields.fields[name]) is getattr(defaults, name)
+    assert fields.fields["max_source_files"]["value"] == str(defaults.max_source_files)
+    assert fields.fields["max_file_size_mb"]["value"] == str(defaults.max_file_size_mb)
+    assert fields.fields["subfolder"]["value"] == ""
+    assert ("auto", True) in fields.options["ecosystem"]
+    assert ("both", True) in fields.options["output"]
+
+
+def test_fields_start_at_the_config_file_values(tmp_path: Path) -> None:
+    """A YAML config file changes the starting values (defaults < YAML < the page)."""
+    fields = page(
+        tmp_path,
+        "include_dev: false\necosystem: node\noutput: json\nmax_source_files: 42\n"
+        "subfolder: backend\n",
+    )
+    assert "checked" not in fields.fields["include_dev"]
+    assert ("node", True) in fields.options["ecosystem"]
+    assert ("json", True) in fields.options["output"]
+    assert fields.fields["max_source_files"]["value"] == "42"
+    assert fields.fields["subfolder"]["value"] == "backend"
+
+
+def test_broken_config_file_still_shows_the_page(tmp_path: Path) -> None:
+    """A broken YAML file falls back to the defaults on the page (Analyze then shows the error)."""
+    fields = page(tmp_path, "max_source_files: [not, a, number\n")
+    assert fields.fields["max_source_files"]["value"] == str(AnalysisConfig().max_source_files)
+
+
+def test_number_limits_match_the_server_checks(tmp_path: Path) -> None:
+    """The browser's own number limits are the ones config.validate uses."""
+    fields = page(tmp_path).fields
+    assert (fields["max_source_files"]["min"], fields["max_source_files"]["max"]) == ("1", "5000")
+    assert (fields["max_file_size_mb"]["min"], fields["max_file_size_mb"]["max"]) == ("0.001", "20")
+
+
+def test_page_has_every_result_section(tmp_path: Path) -> None:
+    """Summary, limitations, dependency table, observations and both graphs (spec 5.1)."""
+    ids = page(tmp_path).ids
+    for element_id in RESULT_IDS:
+        assert element_id in ids
+
+
+def test_page_loads_the_graph_scripts(tmp_path: Path) -> None:
+    """vis-network, the shared graph script and the page script, in that order, all local."""
+    assert page(tmp_path).scripts == [
+        "/static/vendor/vis-network.min.js",
+        "/static/graphs.js",
+        "/static/app.js",
+    ]
+
+
+@pytest.mark.parametrize("path", ["/static/vendor/vis-network.min.js", "/static/graphs.js"])
+def test_scripts_are_served(tmp_path: Path, path: str) -> None:
+    """The scripts are served by the app itself (no internet needed)."""
+    app = create_app(output_root=tmp_path, config_file_finder=lambda: None)
+    client: FlaskClient = app.test_client()
+    assert client.get(path).status_code == 200
+
+
+def test_page_settings_reach_the_script(tmp_path: Path) -> None:
+    """The colours and the big-graph limit are written into the page for app.js."""
+    app = create_app(output_root=tmp_path, config_file_finder=lambda: None)
+    html = app.test_client().get("/").get_data(as_text=True)
+    assert "const PAGE = {" in html
+    assert f'"bigGraphNodes": {BIG_GRAPH_NODES}' in html
+    assert '"Declared and observed": "#2e7d32"' in html
+
+
+def test_options_from_the_page_are_accepted(tmp_path: Path) -> None:
+    """Exactly what app.js sends for the starting values is a valid request."""
+    app = create_app(
+        client_factory=lambda: FakeGitHubClient(BASIC_REPO),
+        output_root=tmp_path,
+        config_file_finder=lambda: None,
+    )
+    options = {
+        "include_dev": False,
+        "include_tests": True,
+        "analyze_imports": True,
+        "ecosystem": "auto",
+        "output": "json",
+        "max_source_files": 500,
+        "max_file_size_mb": 1,
+        "subfolder": "",
+    }
+    response = app.test_client().post("/api/analyze", json={"url": URL, "options": options})
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["config"]["include_dev"] is False
+    assert data["run"]["files"] == ["analysis.json"]
