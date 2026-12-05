@@ -1,0 +1,3183 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "owner": "octo",
+    "repo": "demo",
+    "branch": "main",
+    "sha": "abc1234def5678abc1234def5678abc1234def56",
+    "commit_date": "2026-11-28T10:14:00Z",
+    "commit_message": "Fake commit",
+    "analyzed_at": "<analyzed_at>",
+    "stamp": "Analysis of octo/demo @ main, commit abc1234 (committed 2026-11-28 10:14 UTC), analyzed <analyzed_at>"
+  },
+  "config": {
+    "include_dev": true,
+    "include_tests": true,
+    "analyze_imports": true,
+    "ecosystem": "auto",
+    "output": "both",
+    "max_source_files": 500,
+    "max_file_size_mb": 1,
+    "max_manifest_size_mb": 20,
+    "subfolder": "",
+    "ignored_dirs": [
+      "node_modules",
+      ".git",
+      "venv",
+      ".venv",
+      "env",
+      "dist",
+      "build",
+      "__pycache__",
+      "site-packages",
+      "vendor",
+      ".tox",
+      ".next",
+      "coverage"
+    ]
+  },
+  "summary": {
+    "project_types": [
+      "python"
+    ],
+    "project_count": 6,
+    "monorepo": true,
+    "monorepo_reason": "Yes, 6 projects",
+    "files_total": 19,
+    "files_examined": 17,
+    "files_skipped": 0,
+    "files_other": 2,
+    "source_files_total": 6,
+    "source_files_scanned": 6,
+    "dependency_count": 18,
+    "by_status": {
+      "Conflicting declaration": 1,
+      "Declared and observed": 6,
+      "Declared but not observed": 5,
+      "Observed but not declared": 4,
+      "Unable to determine": 2
+    },
+    "by_confidence": {
+      "High": 3,
+      "Medium": 7,
+      "Low": 8
+    },
+    "observations": {
+      "warning": 11,
+      "info": 9
+    },
+    "overall_confidence": {
+      "level": "Low",
+      "reasons": [
+        "10 of 18 dependencies (55.6%) have Low confidence or could not be determined (more than 25%).",
+        "1 file(s) were found but their format is not supported.",
+        "3 project(s) have no lockfile (python:., python:legacy, python:pdm_app), so installed versions can vary."
+      ]
+    },
+    "api_usage": {
+      "has_token": true,
+      "calls_used": 3,
+      "remaining": 5000,
+      "limit": 5000,
+      "resets_at": "2026-11-30T00:53:20Z"
+    },
+    "incomplete": false,
+    "missed_files": []
+  },
+  "projects": [
+    {
+      "id": "python:.",
+      "path": ".",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "requirements-dev.txt",
+        "requirements.txt"
+      ],
+      "lockfiles": [],
+      "docker_files": [],
+      "source_files": [
+        "app/main.py"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": null,
+      "info": {},
+      "file_links": [],
+      "transitive_ignored_count": 1,
+      "overrides": []
+    },
+    {
+      "id": "python:legacy",
+      "path": "legacy",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "legacy/setup.cfg",
+        "legacy/setup.py"
+      ],
+      "lockfiles": [],
+      "docker_files": [],
+      "source_files": [
+        "legacy/old.py"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": null,
+      "info": {
+        "name": "legacy"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    },
+    {
+      "id": "python:pdm_app",
+      "path": "pdm_app",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "pdm_app/pyproject.toml"
+      ],
+      "lockfiles": [],
+      "docker_files": [],
+      "source_files": [],
+      "test_files": [],
+      "source_files_total": 0,
+      "workspace_root": null,
+      "info": {
+        "name": "pdm-app"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    },
+    {
+      "id": "python:poetry_app",
+      "path": "poetry_app",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "poetry_app/pyproject.toml"
+      ],
+      "lockfiles": [
+        "poetry_app/poetry.lock"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "poetry_app/plugins.py"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": null,
+      "info": {
+        "name": "poetry-app"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 1,
+      "overrides": []
+    },
+    {
+      "id": "python:service",
+      "path": "service",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "service/Pipfile"
+      ],
+      "lockfiles": [
+        "service/Pipfile.lock"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "service/api.py",
+        "service/tests/test_api.py"
+      ],
+      "test_files": [
+        "service/tests/test_api.py"
+      ],
+      "source_files_total": 2,
+      "workspace_root": null,
+      "info": {},
+      "file_links": [],
+      "transitive_ignored_count": 2,
+      "overrides": []
+    },
+    {
+      "id": "python:uv_app",
+      "path": "uv_app",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "uv_app/pyproject.toml"
+      ],
+      "lockfiles": [
+        "uv_app/uv.lock"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "uv_app/notebooks/explore.ipynb"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": null,
+      "info": {
+        "name": "uv-app"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 1,
+      "overrides": []
+    }
+  ],
+  "discovery": {
+    "repo_docker_files": [],
+    "not_analyzed": [
+      {
+        "path": "pdm_app/pyproject.toml",
+        "reason": "PDM dev-dependencies ([tool.pdm]): format not supported yet"
+      }
+    ],
+    "log": [
+      {
+        "path": "app/main.py",
+        "action": "used",
+        "reason": "source file of python:.",
+        "files": 1
+      },
+      {
+        "path": "legacy/old.py",
+        "action": "used",
+        "reason": "source file of python:legacy",
+        "files": 1
+      },
+      {
+        "path": "legacy/setup.cfg",
+        "action": "used",
+        "reason": "Python manifest of python:legacy",
+        "files": 1
+      },
+      {
+        "path": "legacy/setup.py",
+        "action": "used",
+        "reason": "Python manifest of python:legacy",
+        "files": 1
+      },
+      {
+        "path": "pdm_app/pyproject.toml",
+        "action": "used",
+        "reason": "Python manifest of python:pdm_app",
+        "files": 1
+      },
+      {
+        "path": "poetry_app/plugins.py",
+        "action": "used",
+        "reason": "source file of python:poetry_app",
+        "files": 1
+      },
+      {
+        "path": "poetry_app/poetry.lock",
+        "action": "used",
+        "reason": "lockfile of python:poetry_app",
+        "files": 1
+      },
+      {
+        "path": "poetry_app/pyproject.toml",
+        "action": "used",
+        "reason": "Python manifest of python:poetry_app",
+        "files": 1
+      },
+      {
+        "path": "requirements-dev.txt",
+        "action": "used",
+        "reason": "Python manifest of python:.",
+        "files": 1
+      },
+      {
+        "path": "requirements.txt",
+        "action": "used",
+        "reason": "Python manifest of python:.",
+        "files": 1
+      },
+      {
+        "path": "service/Pipfile",
+        "action": "used",
+        "reason": "Python manifest of python:service",
+        "files": 1
+      },
+      {
+        "path": "service/Pipfile.lock",
+        "action": "used",
+        "reason": "lockfile of python:service",
+        "files": 1
+      },
+      {
+        "path": "service/api.py",
+        "action": "used",
+        "reason": "source file of python:service",
+        "files": 1
+      },
+      {
+        "path": "service/tests/test_api.py",
+        "action": "used",
+        "reason": "test source file of python:service",
+        "files": 1
+      },
+      {
+        "path": "uv_app/notebooks/explore.ipynb",
+        "action": "used",
+        "reason": "source file of python:uv_app",
+        "files": 1
+      },
+      {
+        "path": "uv_app/pyproject.toml",
+        "action": "used",
+        "reason": "Python manifest of python:uv_app",
+        "files": 1
+      },
+      {
+        "path": "uv_app/uv.lock",
+        "action": "used",
+        "reason": "lockfile of python:uv_app",
+        "files": 1
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "flask",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev",
+        "runtime"
+      ],
+      "status": "Conflicting declaration",
+      "observed": true,
+      "version_certainty": "conflicting",
+      "version_source": "conflict",
+      "resolved_version": null,
+      "declared_specs": [
+        "==3.0.0",
+        "==3.1.3"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "flask",
+          "version_spec": "==3.0.0",
+          "file_path": "requirements-dev.txt",
+          "line": 7,
+          "line_text": "flask==3.0.0",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements-dev.txt#L7",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "flask",
+          "version_spec": "==3.1.3",
+          "file_path": "requirements.txt",
+          "line": 5,
+          "line_text": "flask==3.1.3",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt#L5",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "flask",
+          "version_spec": "",
+          "file_path": "app/main.py",
+          "line": 1,
+          "line_text": "import flask",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/app/main.py#L1",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "flask",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "flask",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [
+        "requirements-dev.txt line 7 has version 3.0.0, but requirements.txt line 5 has version 3.1.3."
+      ],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 = 60 (conflict → capped at Low)",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "google-cloud-storage",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "google",
+          "version_spec": "",
+          "file_path": "app/main.py",
+          "line": 3,
+          "line_text": "from google.cloud import storage",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/app/main.py#L3",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "google.cloud.storage",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "google-cloud-storage",
+          "mapping": "namespace"
+        }
+      ],
+      "notes": [
+        "Imported as 'google.cloud.storage' (matched by namespace)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "library",
+      "purpose": "runtime (inferred) library"
+    },
+    {
+      "name": "mylib",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unbounded",
+      "version_source": "git branch",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "mylib",
+          "version_spec": "",
+          "file_path": "requirements.txt",
+          "line": 6,
+          "line_text": "mylib @ git+https://github.com/acme/mylib.git@main",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt#L6",
+          "source_type": "requirements",
+          "tags": [
+            "git",
+            "git-branch"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "https://github.com/acme/mylib.git",
+          "ref": "main",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "pytest",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        ">=8"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest",
+          "version_spec": ">=8",
+          "file_path": "requirements-dev.txt",
+          "line": 3,
+          "line_text": "pytest>=8     --hash=sha256:aaaa",
+          "project_id": "python:.",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements-dev.txt#L3",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 50,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "python-dateutil",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "dateutil",
+          "version_spec": "",
+          "file_path": "app/main.py",
+          "line": 4,
+          "line_text": "import dateutil.parser",
+          "project_id": "python:.",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/app/main.py#L4",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "dateutil.parser",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "python-dateutil",
+          "mapping": "import map"
+        }
+      ],
+      "notes": [
+        "Imported as 'dateutil' (matched by data/import_map.yaml)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "library",
+      "purpose": "runtime (inferred) library"
+    },
+    {
+      "name": "requests",
+      "ecosystem": "python",
+      "project_id": "python:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "constraints file",
+      "resolved_version": "2.32.3",
+      "declared_specs": [
+        ">=2.31"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "requests",
+          "version_spec": "==2.32.3",
+          "file_path": "constraints.txt",
+          "line": 2,
+          "line_text": "requests==2.32.3",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/constraints.txt#L2",
+          "source_type": "requirements",
+          "tags": [
+            "constraint"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "requests",
+          "version_spec": ">=2.31",
+          "file_path": "requirements/base.in",
+          "line": 2,
+          "line_text": "requests>=2.31",
+          "project_id": "python:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements/base.in#L2",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 55,
+      "confidence_points": {
+        "declared": 30,
+        "pin": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "nose",
+      "ecosystem": "python",
+      "project_id": "python:legacy",
+      "scopes": [
+        "test"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "nose",
+          "version_spec": "",
+          "file_path": "legacy/setup.py",
+          "line": 7,
+          "line_text": "tests_require=[\"nose\"],",
+          "project_id": "python:legacy",
+          "scope": "test",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.py#L7",
+          "source_type": "setup-py",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "nose",
+          "version_spec": "",
+          "file_path": "legacy/old.py",
+          "line": 3,
+          "line_text": "from nose import tools",
+          "project_id": "python:legacy",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/old.py#L3",
+          "source_type": "python-import",
+          "tags": [
+            "regex-fallback"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "nose",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "nose",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "tool",
+      "purpose": "test tool"
+    },
+    {
+      "name": "pyyaml",
+      "ecosystem": "python",
+      "project_id": "python:legacy",
+      "scopes": [
+        "optional"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pyyaml",
+          "version_spec": "",
+          "file_path": "legacy/setup.cfg",
+          "line": 3,
+          "line_text": "yaml = pyyaml",
+          "project_id": "python:legacy",
+          "scope": "optional",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.cfg#L3",
+          "source_type": "setup-cfg",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "yaml",
+          "version_spec": "",
+          "file_path": "legacy/old.py",
+          "line": 2,
+          "line_text": "import six, yaml",
+          "project_id": "python:legacy",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/old.py#L2",
+          "source_type": "python-import",
+          "tags": [
+            "regex-fallback"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "yaml",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pyyaml",
+          "mapping": "import map"
+        }
+      ],
+      "notes": [
+        "Imported as 'yaml' (matched by data/import_map.yaml)."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "library",
+      "purpose": "optional library"
+    },
+    {
+      "name": "six",
+      "ecosystem": "python",
+      "project_id": "python:legacy",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        ">=1.16"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "six",
+          "version_spec": ">=1.16",
+          "file_path": "legacy/setup.py",
+          "line": 6,
+          "line_text": "install_requires=[\"six>=1.16\"],",
+          "project_id": "python:legacy",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.py#L6",
+          "source_type": "setup-py",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "six",
+          "version_spec": "",
+          "file_path": "legacy/old.py",
+          "line": 2,
+          "line_text": "import six, yaml",
+          "project_id": "python:legacy",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/old.py#L2",
+          "source_type": "python-import",
+          "tags": [
+            "regex-fallback"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "six",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "six",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "httpx",
+      "ecosystem": "python",
+      "project_id": "python:pdm_app",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Unable to determine",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        ">=0.27"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "httpx",
+          "version_spec": ">=0.27",
+          "file_path": "pdm_app/pyproject.toml",
+          "line": 4,
+          "line_text": "dependencies = [\"httpx>=0.27\"]",
+          "project_id": "python:pdm_app",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/pdm_app/pyproject.toml#L4",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Source-code imports were not analyzed for this project, so it is unknown whether this dependency is used."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 50,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "httpx",
+      "ecosystem": "python",
+      "project_id": "python:poetry_app",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Unable to determine",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "0.27.2",
+      "declared_specs": [
+        "<0.28,>=0.27"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "httpx",
+          "version_spec": "==0.27.2",
+          "file_path": "poetry_app/poetry.lock",
+          "line": 8,
+          "line_text": "name = \"httpx\"",
+          "project_id": "python:poetry_app",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/poetry.lock#L8",
+          "source_type": "poetry-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "httpx",
+          "version_spec": "<0.28,>=0.27",
+          "file_path": "poetry_app/pyproject.toml",
+          "line": 8,
+          "line_text": "httpx = \"^0.27\"",
+          "project_id": "python:poetry_app",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/pyproject.toml#L8",
+          "source_type": "poetry",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "httpx",
+          "version_spec": "",
+          "file_path": "poetry_app/plugins.py",
+          "line": 5,
+          "line_text": "client = importlib.import_module(\"httpx\")",
+          "project_id": "python:poetry_app",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/plugins.py#L5",
+          "source_type": "python-import",
+          "tags": [
+            "dynamic"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "httpx",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "httpx",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [
+        "Only loaded by a dynamic import (importlib / __import__ / import()), which does not show that the code really uses it."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "dynamic import": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + lockfile 30 + dynamic import 15 + consistent 10 = 85 (only a dynamic import → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "pytest",
+      "ecosystem": "python",
+      "project_id": "python:poetry_app",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "8.3.3",
+      "declared_specs": [
+        "<9.0,>=8.0"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "pytest",
+          "version_spec": "==8.3.3",
+          "file_path": "poetry_app/poetry.lock",
+          "line": 13,
+          "line_text": "name = \"pytest\"",
+          "project_id": "python:poetry_app",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/poetry.lock#L13",
+          "source_type": "poetry-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "pytest",
+          "version_spec": "<9.0,>=8.0",
+          "file_path": "poetry_app/pyproject.toml",
+          "line": 11,
+          "line_text": "pytest = \"^8.0\"",
+          "project_id": "python:poetry_app",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/pyproject.toml#L11",
+          "source_type": "poetry",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 70,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "fastapi",
+      "ecosystem": "python",
+      "project_id": "python:service",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "0.115.0",
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "fastapi",
+          "version_spec": "",
+          "file_path": "service/Pipfile",
+          "line": 3,
+          "line_text": "fastapi = \"*\"",
+          "project_id": "python:service",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/Pipfile#L3",
+          "source_type": "pipfile",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "fastapi",
+          "version_spec": "==0.115.0",
+          "file_path": "service/Pipfile.lock",
+          "line": 4,
+          "line_text": "\"fastapi\": {\"version\": \"==0.115.0\"},",
+          "project_id": "python:service",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/Pipfile.lock#L4",
+          "source_type": "pipfile-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "fastapi",
+          "version_spec": "",
+          "file_path": "service/api.py",
+          "line": 4,
+          "line_text": "import fastapi",
+          "project_id": "python:service",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/api.py#L4",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "fastapi",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "fastapi",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "fastapi",
+          "version_spec": "",
+          "file_path": "service/tests/test_api.py",
+          "line": 2,
+          "line_text": "from fastapi.testclient import TestClient",
+          "project_id": "python:service",
+          "scope": "test",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/tests/test_api.py#L2",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "fastapi.testclient",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "fastapi",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "httpx",
+      "ecosystem": "python",
+      "project_id": "python:service",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "httpx",
+          "version_spec": "",
+          "file_path": "service/api.py",
+          "line": 12,
+          "line_text": "from httpx import Client",
+          "project_id": "python:service",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/api.py#L12",
+          "source_type": "python-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "httpx",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "httpx",
+          "mapping": "unmapped"
+        }
+      ],
+      "notes": [
+        "Mapping uncertain: no declared package has this import name and data/import_map.yaml does not list it, so the package name is assumed to be the import name."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "unknown",
+      "purpose": "runtime (inferred) unknown"
+    },
+    {
+      "name": "pytest",
+      "ecosystem": "python",
+      "project_id": "python:service",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "8.3.4",
+      "declared_specs": [
+        ">=8"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest",
+          "version_spec": ">=8",
+          "file_path": "service/Pipfile",
+          "line": 6,
+          "line_text": "pytest = \">=8\"",
+          "project_id": "python:service",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/Pipfile#L6",
+          "source_type": "pipfile",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "pytest",
+          "version_spec": "==8.3.4",
+          "file_path": "service/Pipfile.lock",
+          "line": 9,
+          "line_text": "\"pytest\": {\"version\": \"==8.3.4\"}",
+          "project_id": "python:service",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/Pipfile.lock#L9",
+          "source_type": "pipfile-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "pytest",
+          "version_spec": "",
+          "file_path": "service/tests/test_api.py",
+          "line": 1,
+          "line_text": "import pytest",
+          "project_id": "python:service",
+          "scope": "test",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/tests/test_api.py#L1",
+          "source_type": "python-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "pytest",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "pytest",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "ujson",
+      "ecosystem": "python",
+      "project_id": "python:service",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "ujson",
+          "version_spec": "",
+          "file_path": "service/api.py",
+          "line": 7,
+          "line_text": "import ujson as json",
+          "project_id": "python:service",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/api.py#L7",
+          "source_type": "python-import",
+          "tags": [
+            "optional"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "ujson",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "ujson",
+          "mapping": "unmapped"
+        }
+      ],
+      "notes": [
+        "Mapping uncertain: no declared package has this import name and data/import_map.yaml does not list it, so the package name is assumed to be the import name."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "unknown",
+      "purpose": "runtime (inferred) unknown"
+    },
+    {
+      "name": "rich",
+      "ecosystem": "python",
+      "project_id": "python:uv_app",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "13.9.2",
+      "declared_specs": [
+        ">=13"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "rich",
+          "version_spec": ">=13",
+          "file_path": "uv_app/pyproject.toml",
+          "line": 5,
+          "line_text": "dependencies = [\"rich>=13\"]",
+          "project_id": "python:uv_app",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/pyproject.toml#L5",
+          "source_type": "pyproject",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "rich",
+          "version_spec": "==13.9.2",
+          "file_path": "uv_app/uv.lock",
+          "line": 10,
+          "line_text": "name = \"rich\"",
+          "project_id": "python:uv_app",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/uv.lock#L10",
+          "source_type": "uv-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "rich",
+          "version_spec": "",
+          "file_path": "uv_app/notebooks/explore.ipynb",
+          "line": 3,
+          "line_text": "from rich.console import Console",
+          "project_id": "python:uv_app",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/notebooks/explore.ipynb",
+          "source_type": "notebook-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "rich.console",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": 2,
+          "package": "rich",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "ruff",
+      "ecosystem": "python",
+      "project_id": "python:uv_app",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "0.6.9",
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "ruff",
+          "version_spec": "",
+          "file_path": "uv_app/pyproject.toml",
+          "line": 8,
+          "line_text": "dev = [\"ruff\"]",
+          "project_id": "python:uv_app",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/pyproject.toml#L8",
+          "source_type": "pyproject",
+          "tags": [
+            "group"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "ruff",
+          "version_spec": "==0.6.9",
+          "file_path": "uv_app/uv.lock",
+          "line": 20,
+          "line_text": "name = \"ruff\"",
+          "project_id": "python:uv_app",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/uv.lock#L20",
+          "source_type": "uv-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 70,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)",
+      "category": "tool",
+      "purpose": "dev tool"
+    }
+  ],
+  "observations": [
+    {
+      "code": "OBS-02",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": null,
+      "message": "No lockfile for 4 declared package(s), so the versions installed can change from one install to the next.",
+      "evidence": [
+        {
+          "file": "requirements-dev.txt",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements-dev.txt"
+        },
+        {
+          "file": "requirements.txt",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "google-cloud-storage",
+      "message": "'google-cloud-storage' is imported but not declared in this project's manifest.",
+      "evidence": [
+        {
+          "file": "app/main.py",
+          "line": 3,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/app/main.py#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "python-dateutil",
+      "message": "'python-dateutil' is imported but not declared in this project's manifest.",
+      "evidence": [
+        {
+          "file": "app/main.py",
+          "line": 4,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/app/main.py#L4"
+        }
+      ]
+    },
+    {
+      "code": "OBS-07",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "mylib",
+      "message": "Git dependency 'mylib' points to 'main' instead of a commit, so its code can change without any file in this repository changing.",
+      "evidence": [
+        {
+          "file": "requirements.txt",
+          "line": 6,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt#L6"
+        }
+      ]
+    },
+    {
+      "code": "OBS-10",
+      "severity": "warning",
+      "project_id": "python:.",
+      "dependency": "flask",
+      "message": "Conflicting versions across files: requirements-dev.txt line 7 has version 3.0.0, but requirements.txt line 5 has version 3.1.3.",
+      "evidence": [
+        {
+          "file": "requirements-dev.txt",
+          "line": 7,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements-dev.txt#L7"
+        },
+        {
+          "file": "requirements.txt",
+          "line": 5,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt#L5"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "mylib",
+      "message": "'mylib' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "requirements.txt",
+          "line": 6,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt#L6"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "pytest",
+      "message": "'pytest' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "requirements-dev.txt",
+          "line": 3,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements-dev.txt#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "requests",
+      "message": "'requests' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "requirements/base.in",
+          "line": 2,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements/base.in#L2"
+        }
+      ]
+    },
+    {
+      "code": "OBS-09",
+      "severity": "info",
+      "project_id": "python:.",
+      "dependency": "flask",
+      "message": "'flask' is declared 2 times: requirements-dev.txt line 7, requirements.txt line 5.",
+      "evidence": [
+        {
+          "file": "requirements-dev.txt",
+          "line": 7,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements-dev.txt#L7"
+        },
+        {
+          "file": "requirements.txt",
+          "line": 5,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/requirements.txt#L5"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:legacy",
+      "dependency": "nose",
+      "message": "'nose' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "legacy/setup.py",
+          "line": 7,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.py#L7"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "warning",
+      "project_id": "python:legacy",
+      "dependency": "pyyaml",
+      "message": "'pyyaml' is declared without a version constraint, so any version may be installed.",
+      "evidence": [
+        {
+          "file": "legacy/setup.cfg",
+          "line": 3,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.cfg#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-02",
+      "severity": "warning",
+      "project_id": "python:legacy",
+      "dependency": null,
+      "message": "No lockfile for 3 declared package(s), so the versions installed can change from one install to the next.",
+      "evidence": [
+        {
+          "file": "legacy/setup.cfg",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.cfg"
+        },
+        {
+          "file": "legacy/setup.py",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/legacy/setup.py"
+        }
+      ]
+    },
+    {
+      "code": "OBS-02",
+      "severity": "warning",
+      "project_id": "python:pdm_app",
+      "dependency": null,
+      "message": "No lockfile for 1 declared package(s), so the versions installed can change from one install to the next.",
+      "evidence": [
+        {
+          "file": "pdm_app/pyproject.toml",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/pdm_app/pyproject.toml"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:poetry_app",
+      "dependency": "pytest",
+      "message": "'pytest' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "poetry_app/pyproject.toml",
+          "line": 11,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/pyproject.toml#L11"
+        }
+      ]
+    },
+    {
+      "code": "OBS-12",
+      "severity": "info",
+      "project_id": "python:poetry_app",
+      "dependency": "httpx",
+      "message": "'httpx' is only loaded by a dynamic import (importlib / __import__ / import()), so its use can't be confirmed by reading the code.",
+      "evidence": [
+        {
+          "file": "poetry_app/plugins.py",
+          "line": 5,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/poetry_app/plugins.py#L5"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "python:service",
+      "dependency": "httpx",
+      "message": "'httpx' is imported but not declared in this project's manifest. Its package name is only assumed from the import name.",
+      "evidence": [
+        {
+          "file": "service/api.py",
+          "line": 12,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/api.py#L12"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "python:service",
+      "dependency": "ujson",
+      "message": "'ujson' is imported but not declared in this project's manifest. Its package name is only assumed from the import name.",
+      "evidence": [
+        {
+          "file": "service/api.py",
+          "line": 7,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/api.py#L7"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "info",
+      "project_id": "python:service",
+      "dependency": "fastapi",
+      "message": "'fastapi' is declared without a version constraint; the lockfile pins 0.115.0.",
+      "evidence": [
+        {
+          "file": "service/Pipfile",
+          "line": 3,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/service/Pipfile#L3"
+        }
+      ]
+    },
+    {
+      "code": "OBS-01",
+      "severity": "info",
+      "project_id": "python:uv_app",
+      "dependency": "ruff",
+      "message": "'ruff' is declared without a version constraint; the lockfile pins 0.6.9.",
+      "evidence": [
+        {
+          "file": "uv_app/pyproject.toml",
+          "line": 8,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/pyproject.toml#L8"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:uv_app",
+      "dependency": "ruff",
+      "message": "'ruff' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "uv_app/pyproject.toml",
+          "line": 8,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/uv_app/pyproject.toml#L8"
+        }
+      ]
+    }
+  ],
+  "graphs": {
+    "project": {
+      "nodes": [
+        {
+          "id": "repo",
+          "label": "octo/demo",
+          "kind": "repository",
+          "projects": [],
+          "status": "",
+          "confidence": "",
+          "title": "Repository octo/demo"
+        },
+        {
+          "id": "project:python:.",
+          "label": "python:.",
+          "kind": "project",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:.: 6 direct dependencies"
+        },
+        {
+          "id": "project:python:legacy",
+          "label": "python:legacy",
+          "kind": "project",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:legacy: 3 direct dependencies"
+        },
+        {
+          "id": "project:python:pdm_app",
+          "label": "python:pdm_app",
+          "kind": "project",
+          "projects": [
+            "python:pdm_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:pdm_app: 1 direct dependency"
+        },
+        {
+          "id": "project:python:poetry_app",
+          "label": "python:poetry_app",
+          "kind": "project",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:poetry_app: 2 direct dependencies"
+        },
+        {
+          "id": "project:python:service",
+          "label": "python:service",
+          "kind": "project",
+          "projects": [
+            "python:service"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:service: 4 direct dependencies"
+        },
+        {
+          "id": "project:python:uv_app",
+          "label": "python:uv_app",
+          "kind": "project",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:uv_app: 2 direct dependencies"
+        },
+        {
+          "id": "dep:python:.:python:flask",
+          "label": "flask",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Conflicting declaration",
+          "confidence": "Low",
+          "title": "flask (python, ==3.0.0, ==3.1.3): Conflicting declaration; Low 49 = declared 30 + imported 30 = 60 (conflict → capped at Low); runtime framework"
+        },
+        {
+          "id": "dep:python:.:python:google-cloud-storage",
+          "label": "google-cloud-storage",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "google-cloud-storage (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) library"
+        },
+        {
+          "id": "dep:python:.:python:mylib",
+          "label": "mylib",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "mylib (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest (python, >=8): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:python-dateutil",
+          "label": "python-dateutil",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "python-dateutil (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) library"
+        },
+        {
+          "id": "dep:python:.:python:requests",
+          "label": "requests",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "requests (python, 2.32.3): Declared but not observed; Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version); runtime library"
+        },
+        {
+          "id": "dep:python:legacy:python:nose",
+          "label": "nose",
+          "kind": "dependency",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "nose (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); test tool"
+        },
+        {
+          "id": "dep:python:legacy:python:pyyaml",
+          "label": "pyyaml",
+          "kind": "dependency",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "pyyaml (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); optional library"
+        },
+        {
+          "id": "dep:python:legacy:python:six",
+          "label": "six",
+          "kind": "dependency",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "six (python, >=1.16): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:pdm_app:python:httpx",
+          "label": "httpx",
+          "kind": "dependency",
+          "projects": [
+            "python:pdm_app"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "httpx (python, >=0.27): Unable to determine; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); runtime library"
+        },
+        {
+          "id": "dep:python:poetry_app:python:httpx",
+          "label": "httpx",
+          "kind": "dependency",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "httpx (python, 0.27.2): Unable to determine; Medium 79 = declared 30 + lockfile 30 + dynamic import 15 + consistent 10 = 85 (only a dynamic import → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:poetry_app:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest (python, 8.3.3): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); dev tool"
+        },
+        {
+          "id": "dep:python:service:python:fastapi",
+          "label": "fastapi",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "fastapi (python, 0.115.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:python:service:python:httpx",
+          "label": "httpx",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "httpx (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:service:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "pytest (python, 8.3.4): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; dev tool"
+        },
+        {
+          "id": "dep:python:service:python:ujson",
+          "label": "ujson",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "ujson (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:uv_app:python:rich",
+          "label": "rich",
+          "kind": "dependency",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "rich (python, 13.9.2): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime library"
+        },
+        {
+          "id": "dep:python:uv_app:python:ruff",
+          "label": "ruff",
+          "kind": "dependency",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "ruff (python, 0.6.9): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:flask",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:google-cloud-storage",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:mylib",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:pytest",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:python-dateutil",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:.",
+          "target": "dep:python:.:python:requests",
+          "label": "depends on",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "project:python:legacy",
+          "target": "dep:python:legacy:python:nose",
+          "label": "depends on",
+          "project_id": "python:legacy",
+          "title": ""
+        },
+        {
+          "source": "project:python:legacy",
+          "target": "dep:python:legacy:python:pyyaml",
+          "label": "depends on",
+          "project_id": "python:legacy",
+          "title": ""
+        },
+        {
+          "source": "project:python:legacy",
+          "target": "dep:python:legacy:python:six",
+          "label": "depends on",
+          "project_id": "python:legacy",
+          "title": ""
+        },
+        {
+          "source": "project:python:pdm_app",
+          "target": "dep:python:pdm_app:python:httpx",
+          "label": "depends on",
+          "project_id": "python:pdm_app",
+          "title": ""
+        },
+        {
+          "source": "project:python:poetry_app",
+          "target": "dep:python:poetry_app:python:httpx",
+          "label": "depends on",
+          "project_id": "python:poetry_app",
+          "title": ""
+        },
+        {
+          "source": "project:python:poetry_app",
+          "target": "dep:python:poetry_app:python:pytest",
+          "label": "depends on",
+          "project_id": "python:poetry_app",
+          "title": ""
+        },
+        {
+          "source": "project:python:service",
+          "target": "dep:python:service:python:fastapi",
+          "label": "depends on",
+          "project_id": "python:service",
+          "title": ""
+        },
+        {
+          "source": "project:python:service",
+          "target": "dep:python:service:python:httpx",
+          "label": "depends on",
+          "project_id": "python:service",
+          "title": ""
+        },
+        {
+          "source": "project:python:service",
+          "target": "dep:python:service:python:pytest",
+          "label": "depends on",
+          "project_id": "python:service",
+          "title": ""
+        },
+        {
+          "source": "project:python:service",
+          "target": "dep:python:service:python:ujson",
+          "label": "depends on",
+          "project_id": "python:service",
+          "title": ""
+        },
+        {
+          "source": "project:python:uv_app",
+          "target": "dep:python:uv_app:python:rich",
+          "label": "depends on",
+          "project_id": "python:uv_app",
+          "title": ""
+        },
+        {
+          "source": "project:python:uv_app",
+          "target": "dep:python:uv_app:python:ruff",
+          "label": "depends on",
+          "project_id": "python:uv_app",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:.",
+          "label": "contains",
+          "project_id": "python:.",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:legacy",
+          "label": "contains",
+          "project_id": "python:legacy",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:pdm_app",
+          "label": "contains",
+          "project_id": "python:pdm_app",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:poetry_app",
+          "label": "contains",
+          "project_id": "python:poetry_app",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:service",
+          "label": "contains",
+          "project_id": "python:service",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:uv_app",
+          "label": "contains",
+          "project_id": "python:uv_app",
+          "title": ""
+        }
+      ]
+    },
+    "evidence": {
+      "nodes": [
+        {
+          "id": "file:app/main.py",
+          "label": "app/main.py",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "app/main.py"
+        },
+        {
+          "id": "file:constraints.txt",
+          "label": "constraints.txt",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "constraints.txt"
+        },
+        {
+          "id": "file:legacy/old.py",
+          "label": "legacy/old.py",
+          "kind": "file",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "legacy/old.py"
+        },
+        {
+          "id": "file:legacy/setup.cfg",
+          "label": "legacy/setup.cfg",
+          "kind": "file",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "legacy/setup.cfg"
+        },
+        {
+          "id": "file:legacy/setup.py",
+          "label": "legacy/setup.py",
+          "kind": "file",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "legacy/setup.py"
+        },
+        {
+          "id": "file:pdm_app/pyproject.toml",
+          "label": "pdm_app/pyproject.toml",
+          "kind": "file",
+          "projects": [
+            "python:pdm_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "pdm_app/pyproject.toml"
+        },
+        {
+          "id": "file:poetry_app/plugins.py",
+          "label": "poetry_app/plugins.py",
+          "kind": "file",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "poetry_app/plugins.py"
+        },
+        {
+          "id": "file:poetry_app/poetry.lock",
+          "label": "poetry_app/poetry.lock",
+          "kind": "file",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "poetry_app/poetry.lock"
+        },
+        {
+          "id": "file:poetry_app/pyproject.toml",
+          "label": "poetry_app/pyproject.toml",
+          "kind": "file",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "poetry_app/pyproject.toml"
+        },
+        {
+          "id": "file:requirements-dev.txt",
+          "label": "requirements-dev.txt",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "requirements-dev.txt"
+        },
+        {
+          "id": "file:requirements.txt",
+          "label": "requirements.txt",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "requirements.txt"
+        },
+        {
+          "id": "file:requirements/base.in",
+          "label": "requirements/base.in",
+          "kind": "file",
+          "projects": [
+            "python:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "requirements/base.in"
+        },
+        {
+          "id": "file:service/Pipfile",
+          "label": "service/Pipfile",
+          "kind": "file",
+          "projects": [
+            "python:service"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "service/Pipfile"
+        },
+        {
+          "id": "file:service/Pipfile.lock",
+          "label": "service/Pipfile.lock",
+          "kind": "file",
+          "projects": [
+            "python:service"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "service/Pipfile.lock"
+        },
+        {
+          "id": "file:service/api.py",
+          "label": "service/api.py",
+          "kind": "file",
+          "projects": [
+            "python:service"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "service/api.py"
+        },
+        {
+          "id": "file:service/tests/test_api.py",
+          "label": "service/tests/test_api.py",
+          "kind": "file",
+          "projects": [
+            "python:service"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "service/tests/test_api.py"
+        },
+        {
+          "id": "file:uv_app/notebooks/explore.ipynb",
+          "label": "uv_app/notebooks/explore.ipynb",
+          "kind": "file",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "uv_app/notebooks/explore.ipynb"
+        },
+        {
+          "id": "file:uv_app/pyproject.toml",
+          "label": "uv_app/pyproject.toml",
+          "kind": "file",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "uv_app/pyproject.toml"
+        },
+        {
+          "id": "file:uv_app/uv.lock",
+          "label": "uv_app/uv.lock",
+          "kind": "file",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "uv_app/uv.lock"
+        },
+        {
+          "id": "dep:python:.:python:flask",
+          "label": "flask",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Conflicting declaration",
+          "confidence": "Low",
+          "title": "flask (python, ==3.0.0, ==3.1.3): Conflicting declaration; Low 49 = declared 30 + imported 30 = 60 (conflict → capped at Low); runtime framework"
+        },
+        {
+          "id": "dep:python:.:python:google-cloud-storage",
+          "label": "google-cloud-storage",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "google-cloud-storage (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) library"
+        },
+        {
+          "id": "dep:python:.:python:mylib",
+          "label": "mylib",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "mylib (python, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); runtime library"
+        },
+        {
+          "id": "dep:python:.:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest (python, >=8): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); dev tool"
+        },
+        {
+          "id": "dep:python:.:python:python-dateutil",
+          "label": "python-dateutil",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "python-dateutil (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) library"
+        },
+        {
+          "id": "dep:python:.:python:requests",
+          "label": "requests",
+          "kind": "dependency",
+          "projects": [
+            "python:."
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "requests (python, 2.32.3): Declared but not observed; Medium 55 = declared 30 + pin 15 + consistent 10 (no lockfile version); runtime library"
+        },
+        {
+          "id": "dep:python:legacy:python:nose",
+          "label": "nose",
+          "kind": "dependency",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "nose (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); test tool"
+        },
+        {
+          "id": "dep:python:legacy:python:pyyaml",
+          "label": "pyyaml",
+          "kind": "dependency",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "pyyaml (python, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); optional library"
+        },
+        {
+          "id": "dep:python:legacy:python:six",
+          "label": "six",
+          "kind": "dependency",
+          "projects": [
+            "python:legacy"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "six (python, >=1.16): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:pdm_app:python:httpx",
+          "label": "httpx",
+          "kind": "dependency",
+          "projects": [
+            "python:pdm_app"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "httpx (python, >=0.27): Unable to determine; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); runtime library"
+        },
+        {
+          "id": "dep:python:poetry_app:python:httpx",
+          "label": "httpx",
+          "kind": "dependency",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "httpx (python, 0.27.2): Unable to determine; Medium 79 = declared 30 + lockfile 30 + dynamic import 15 + consistent 10 = 85 (only a dynamic import → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:python:poetry_app:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:poetry_app"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest (python, 8.3.3): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); dev tool"
+        },
+        {
+          "id": "dep:python:service:python:fastapi",
+          "label": "fastapi",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "fastapi (python, 0.115.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:python:service:python:httpx",
+          "label": "httpx",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "httpx (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:service:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "pytest (python, 8.3.4): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; dev tool"
+        },
+        {
+          "id": "dep:python:service:python:ujson",
+          "label": "ujson",
+          "kind": "dependency",
+          "projects": [
+            "python:service"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "ujson (python, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:python:uv_app:python:rich",
+          "label": "rich",
+          "kind": "dependency",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "rich (python, 13.9.2): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime library"
+        },
+        {
+          "id": "dep:python:uv_app:python:ruff",
+          "label": "ruff",
+          "kind": "dependency",
+          "projects": [
+            "python:uv_app"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "ruff (python, 0.6.9): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "file:app/main.py",
+          "target": "dep:python:.:python:flask",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:app/main.py",
+          "target": "dep:python:.:python:google-cloud-storage",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:app/main.py",
+          "target": "dep:python:.:python:python-dateutil",
+          "label": "imports",
+          "project_id": "python:.",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:constraints.txt",
+          "target": "dep:python:.:python:requests",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:legacy/old.py",
+          "target": "dep:python:legacy:python:nose",
+          "label": "imports",
+          "project_id": "python:legacy",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:legacy/old.py",
+          "target": "dep:python:legacy:python:pyyaml",
+          "label": "imports",
+          "project_id": "python:legacy",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:legacy/old.py",
+          "target": "dep:python:legacy:python:six",
+          "label": "imports",
+          "project_id": "python:legacy",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:legacy/setup.cfg",
+          "target": "dep:python:legacy:python:pyyaml",
+          "label": "declares",
+          "project_id": "python:legacy",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:legacy/setup.py",
+          "target": "dep:python:legacy:python:nose",
+          "label": "declares",
+          "project_id": "python:legacy",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:legacy/setup.py",
+          "target": "dep:python:legacy:python:six",
+          "label": "declares",
+          "project_id": "python:legacy",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:pdm_app/pyproject.toml",
+          "target": "dep:python:pdm_app:python:httpx",
+          "label": "declares",
+          "project_id": "python:pdm_app",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:poetry_app/plugins.py",
+          "target": "dep:python:poetry_app:python:httpx",
+          "label": "imports",
+          "project_id": "python:poetry_app",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:poetry_app/poetry.lock",
+          "target": "dep:python:poetry_app:python:httpx",
+          "label": "resolves",
+          "project_id": "python:poetry_app",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:poetry_app/poetry.lock",
+          "target": "dep:python:poetry_app:python:pytest",
+          "label": "resolves",
+          "project_id": "python:poetry_app",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:poetry_app/pyproject.toml",
+          "target": "dep:python:poetry_app:python:httpx",
+          "label": "declares",
+          "project_id": "python:poetry_app",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:poetry_app/pyproject.toml",
+          "target": "dep:python:poetry_app:python:pytest",
+          "label": "declares",
+          "project_id": "python:poetry_app",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:flask",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements-dev.txt",
+          "target": "dep:python:.:python:pytest",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements.txt",
+          "target": "dep:python:.:python:flask",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements.txt",
+          "target": "dep:python:.:python:mylib",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:requirements/base.in",
+          "target": "dep:python:.:python:requests",
+          "label": "declares",
+          "project_id": "python:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:service/Pipfile",
+          "target": "dep:python:service:python:fastapi",
+          "label": "declares",
+          "project_id": "python:service",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:service/Pipfile",
+          "target": "dep:python:service:python:pytest",
+          "label": "declares",
+          "project_id": "python:service",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:service/Pipfile.lock",
+          "target": "dep:python:service:python:fastapi",
+          "label": "resolves",
+          "project_id": "python:service",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:service/Pipfile.lock",
+          "target": "dep:python:service:python:pytest",
+          "label": "resolves",
+          "project_id": "python:service",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:service/api.py",
+          "target": "dep:python:service:python:fastapi",
+          "label": "imports",
+          "project_id": "python:service",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:service/api.py",
+          "target": "dep:python:service:python:httpx",
+          "label": "imports",
+          "project_id": "python:service",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:service/api.py",
+          "target": "dep:python:service:python:ujson",
+          "label": "imports",
+          "project_id": "python:service",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:service/tests/test_api.py",
+          "target": "dep:python:service:python:fastapi",
+          "label": "imports",
+          "project_id": "python:service",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:service/tests/test_api.py",
+          "target": "dep:python:service:python:pytest",
+          "label": "imports",
+          "project_id": "python:service",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:uv_app/notebooks/explore.ipynb",
+          "target": "dep:python:uv_app:python:rich",
+          "label": "imports",
+          "project_id": "python:uv_app",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:uv_app/pyproject.toml",
+          "target": "dep:python:uv_app:python:rich",
+          "label": "declares",
+          "project_id": "python:uv_app",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:uv_app/pyproject.toml",
+          "target": "dep:python:uv_app:python:ruff",
+          "label": "declares",
+          "project_id": "python:uv_app",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:uv_app/uv.lock",
+          "target": "dep:python:uv_app:python:rich",
+          "label": "resolves",
+          "project_id": "python:uv_app",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:uv_app/uv.lock",
+          "target": "dep:python:uv_app:python:ruff",
+          "label": "resolves",
+          "project_id": "python:uv_app",
+          "title": "resolves on 1 line(s)"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Imports are matched to packages by name, by swapping '_' and '-', and through data/import_map.yaml (e.g. 'yaml' → pyyaml); 2 imported name(s) that no project declares are not in that list, so their package name is assumed to be the import name (mapping uncertain). 1 import(s) of the projects' own modules were set aside, as were imports of the repository's other packages, Python's standard library and Node's own modules.",
+    "1 dynamic import(s) use a computed module name, which can't be known without running the code.",
+    "1 file(s) were found but not analyzed because their format is not supported yet (see 'Found but not analyzed')."
+  ],
+  "issues": [
+    {
+      "code": "INCLUDE_NOT_FOUND",
+      "severity": "warning",
+      "file": "requirements-dev.txt",
+      "message": "Line 5: '-r missing.txt' was not found in the repository.",
+      "hint": "Dependencies in that file are not included in this analysis."
+    },
+    {
+      "code": "MALFORMED_SOURCE",
+      "severity": "warning",
+      "file": "legacy/old.py",
+      "message": "legacy/old.py: Python 3.13 could not read the file (e.g. Python 2 code, syntax newer than Python 3.13, a syntax error, or a notebook magic spread over several lines); its imports were found line by line instead.",
+      "hint": "Imports written across several lines may be missed in this file."
+    },
+    {
+      "code": "DYNAMIC_IMPORT_UNKNOWN",
+      "severity": "info",
+      "file": "poetry_app/plugins.py",
+      "message": "poetry_app/plugins.py: 1 dynamic import(s) with a computed module name (line 6); the modules they load can't be known without running the code.",
+      "hint": "Packages loaded this way may show as not observed."
+    }
+  ]
+}

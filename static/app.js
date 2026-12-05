@@ -73,7 +73,7 @@ function showError(error) {
 function showResults(data) {
   document.getElementById("snapshot-stamp").textContent = data.snapshot.stamp;
   fillList("limitations", data.limitations);
-  document.getElementById("monorepo").textContent = data.discovery.monorepo_reason;
+  document.getElementById("monorepo").textContent = data.summary.monorepo_reason;
   fillList("projects", data.projects.map(projectText));
   fillList(
     "not-analyzed",
