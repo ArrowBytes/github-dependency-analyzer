@@ -204,3 +204,23 @@ def test_broken_toml_is_an_issue_not_a_crash() -> None:
 def test_odd_shapes_are_ignored_quietly(text: str) -> None:
     """Values of unexpected types are skipped without crashing."""
     assert python_pyproject.parse("pyproject.toml", text, PROJECT) == ([], [])
+
+
+def test_dependency_group_entries_are_tagged_group() -> None:
+    """PEP 735 groups and Poetry groups are separate install sets: their entries get the tag
+    'group' (so OBS-09 doesn't call a package listed in two groups a duplicate); [project]
+    dependencies, extras and Poetry's main / dev-dependencies sections don't."""
+    toml = (
+        '[project]\ndependencies = ["a"]\n'
+        '[project.optional-dependencies]\nx = ["b"]\n'
+        '[dependency-groups]\ntests = ["c"]\ntyping = ["c"]\n'
+        '[tool.poetry.dependencies]\nd = "^1"\n'
+        '[tool.poetry.dev-dependencies]\ne = "^1"\n'
+        '[tool.poetry.group.lint.dependencies]\nf = "^1"\n'
+    )
+    evidence, _ = python_pyproject.parse("pyproject.toml", toml, PROJECT)
+    tagged = [(item.raw_name, "group" in item.tags) for item in evidence]
+    assert sorted(tagged) == [
+        ("a", False), ("b", False), ("c", True), ("c", True), ("d", False), ("e", False),
+        ("f", True),
+    ]  # fmt: skip

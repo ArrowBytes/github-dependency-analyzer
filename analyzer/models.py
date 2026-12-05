@@ -86,6 +86,8 @@ class Project:
     outside every project folder.
     transitive_ignored_count counts lockfile/constraint names the project does not declare
     directly (dependencies of dependencies, out of scope).
+    overrides (Node) lists the packages package.json forces to a version (yarn "resolutions",
+    npm "overrides", "pnpm.overrides"); the lockfile then records the forced version.
     """
 
     id: str
@@ -102,6 +104,7 @@ class Project:
     info: dict[str, str] = field(default_factory=dict)
     file_links: list[FileLink] = field(default_factory=list)
     transitive_ignored_count: int = 0
+    overrides: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -153,7 +156,8 @@ class Evidence:
     ecosystem: "python", "node" or "docker"; empty means the project's own ecosystem.
     source_type: the kind of file, e.g. "requirements", "package-json", "npm-lock", "dockerfile".
     tags: short labels, e.g. "lock-entry", "constraint", "editable", "local", "git",
-          "git-commit", "git-branch", "url", "env-var", "workspace", "alias", "bundled";
+          "git-commit", "git-branch", "url", "env-var", "workspace", "alias", "bundled",
+          "group" (a PEP 735 dependency group or a Poetry group);
           images: "image-digest", "image-tag", "image-latest", "image-untagged", "service",
           "copy-from"; imports: "optional", "type-only", "dynamic", "regex-fallback", "test",
           "builtin" (a Node module), "stdlib" (Python standard library), "workspace"
@@ -242,6 +246,33 @@ class Dependency:
 
 
 @dataclass
+class ObservationLink:
+    """Where an observation's evidence is: a file, its line (None for a whole file) and the
+    permanent GitHub link."""
+
+    file: str
+    line: int | None
+    url: str
+
+
+@dataclass
+class Observation:
+    """A "worth a look" note about how dependencies are managed (spec 5.11), e.g. OBS-02 "no
+    lockfile". These are dependency-management observations, not vulnerability findings.
+
+    severity: "warning" or "info". dependency: the package it is about, or None for a note
+    about the whole project.
+    """
+
+    code: str
+    severity: str
+    project_id: str
+    dependency: str | None
+    message: str
+    evidence: list[ObservationLink] = field(default_factory=list)
+
+
+@dataclass
 class ApiUsage:
     """How much of GitHub's hourly API allowance this run used and what is left."""
 
@@ -264,5 +295,6 @@ class AnalysisResult:
     discovery: Discovery
     projects: list[Project]
     dependencies: list[Dependency]
+    observations: list[Observation]
     limitations: list[str]
     issues: list[Issue]

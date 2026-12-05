@@ -754,3 +754,72 @@ def test_nothing_hidden_by_default(python_full) -> None:
     """With the defaults no row is hidden and no limitation mentions it."""
     result, _ = python_full
     assert not any("are hidden" in text for text in result.limitations)
+
+
+# --- M10: observations end to end ------------------------------------------------------------
+
+
+def test_python_full_observations(python_full) -> None:
+    """The fixture's housekeeping notes, in their fixed order (project → severity → code)."""
+    result, _ = python_full
+    found = [(o.project_id, o.severity, o.code, o.dependency) for o in result.observations]
+    assert found == [
+        ("python:.", "warning", "OBS-02", None),
+        ("python:.", "warning", "OBS-04", "google-cloud-storage"),
+        ("python:.", "warning", "OBS-04", "python-dateutil"),
+        ("python:.", "warning", "OBS-07", "mylib"),  # git branch 'main'
+        ("python:.", "warning", "OBS-10", "flask"),  # 3.1.3 vs 3.0.0
+        ("python:.", "info", "OBS-05", "mylib"),
+        ("python:.", "info", "OBS-05", "pytest"),
+        ("python:.", "info", "OBS-05", "requests"),
+        ("python:.", "info", "OBS-09", "flask"),
+        ("python:legacy", "warning", "OBS-01", "nose"),
+        ("python:legacy", "warning", "OBS-01", "pyyaml"),
+        ("python:legacy", "warning", "OBS-02", None),
+        ("python:pdm_app", "warning", "OBS-02", None),
+        ("python:poetry_app", "info", "OBS-05", "pytest"),
+        ("python:poetry_app", "info", "OBS-12", "httpx"),  # dynamic import only
+        ("python:service", "warning", "OBS-04", "httpx"),
+        ("python:service", "warning", "OBS-04", "ujson"),
+        ("python:service", "info", "OBS-01", "fastapi"),  # Pipfile '*', locked
+        ("python:uv_app", "info", "OBS-01", "ruff"),
+        ("python:uv_app", "info", "OBS-05", "ruff"),
+    ]
+    flask = next(o for o in result.observations if o.code == "OBS-10")
+    assert [link.url.rsplit("/", 1)[-1] for link in flask.evidence] == [
+        "requirements-dev.txt#L7",
+        "requirements.txt#L5",
+    ]
+
+
+def test_node_full_and_docker_observations(node_full) -> None:
+    """Two lockfiles for a workspace member with its own yarn.lock; images with a moving tag;
+    a Node package installed only by a Dockerfile RUN line."""
+    result, _ = node_full
+    assert [(o.project_id, o.code, o.dependency) for o in result.observations if
+            o.severity == "warning"] == [
+        ("node:packages/legacy", "OBS-11", None),
+        ("node:packages/web", "OBS-04", "react-dom"),
+    ]  # fmt: skip
+    docker = analyze(URL, client=FakeGitHubClient(DOCKER_STACK))
+    assert [(o.code, o.dependency) for o in docker.observations] == [
+        ("OBS-06", "nginx"),
+        ("OBS-06", "redis"),
+        ("OBS-02", None),
+        ("OBS-13", "pm2"),
+    ]
+
+
+def test_hidden_rows_get_no_observations() -> None:
+    """With include_dev: false the dev-only pytest rows give no OBS-05."""
+    result = analyze(URL, AnalysisConfig(include_dev=False), FakeGitHubClient(PYTHON_FULL))
+    assert not any(o.dependency == "pytest" for o in result.observations)
+    assert any(o.code == "OBS-02" for o in result.observations)
+
+
+def test_node_full_reads_overrides(node_full) -> None:
+    """npm 'overrides' in the root package.json land on the root project (nested ones too);
+    members keep their own (empty) list and inherit the root's only in OBS-03."""
+    result, _ = node_full
+    overrides = {p.id: p.overrides for p in result.projects if p.overrides}
+    assert overrides == {"node:.": ["express", "qs"]}

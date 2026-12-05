@@ -4,7 +4,13 @@ from pathlib import Path
 
 from analyzer.models import Evidence, Project
 from analyzer.parsers import node_package_json
-from analyzer.parsers.node_package_json import bin_names, command_name, parse, project_info
+from analyzer.parsers.node_package_json import (
+    bin_names,
+    command_name,
+    override_names,
+    parse,
+    project_info,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "node"
 PROJECT = Project(id="node:.", path=".", ecosystem="node")
@@ -204,3 +210,18 @@ def test_one_line_file_points_at_line_1() -> None:
         "package.json", '{"dependencies": {"a": "^1"}, "scripts": {"t": "a"}}', PROJECT
     )
     assert [(e.kind, e.line) for e in evidence] == [("declared", 1), ("referenced", 1)]
+
+
+def test_override_names() -> None:
+    """yarn resolutions, npm overrides (nested too) and pnpm.overrides → the forced packages."""
+    text = """{
+      "resolutions": {"**/@types/node": "18.x", "parent/child": "1", "lru-cache@^10": "x",
+                      "**/sockjs/uuid": "3"},
+      "overrides": {"foo": {"bar@2": "1.0", ".": "2"}, "@s/p": "1"},
+      "pnpm": {"overrides": {"a>b@^1": "2", "Zed": "1"}}
+    }"""
+    assert override_names(text) == [
+        "@s/p", "@types/node", "b", "bar", "child", "foo", "lru-cache", "uuid", "zed",
+    ]  # fmt: skip
+    assert override_names('{"name": "x"}') == []
+    assert override_names("not json") == []

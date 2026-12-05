@@ -41,6 +41,21 @@ PNPM_LOCK = "pnpm-lock"  # Evidence.source_type of pnpm-lock.yaml entries
 
 
 @dataclass
+class Conflict:
+    """One conflict: a sentence for people, the two clues that clash, and whether a lockfile
+    is one of them (observation OBS-03 'manifest and lockfile inconsistent') or not (OBS-10
+    'conflicting versions across files')."""
+
+    message: str
+    items: list[Evidence]
+
+    @property
+    def with_lockfile(self) -> bool:
+        """True if one of the clashing clues is a lockfile entry."""
+        return any("lock-entry" in item.tags for item in self.items)
+
+
+@dataclass
 class Clue:
     """One version clue: an exact version or a range, where it came from, and the group it
     is compared within (a Python marker, or the npm range a lockfile entry was recorded for)."""
@@ -51,15 +66,18 @@ class Clue:
     group: str
 
 
-def find_conflicts(items: list[Evidence], ecosystem: str) -> list[str]:
-    """Return one plain-English sentence per conflict found among items (empty: none).
+def find_conflicts(items: list[Evidence], ecosystem: str) -> list[Conflict]:
+    """Return one Conflict per clash found among items (empty: none), each with a sentence.
 
-    items are all the clues for one package in one project (one merge-key group).
+    items are all the clues for one package in one project (one merge-key group). They are
+    read in a fixed order (declarations first, then by file and line), so the sentences don't
+    depend on the order the clues arrive in.
     """
+    items = sorted(items, key=place)
     if ecosystem == "docker":
         return digest_conflicts(items)
     clues = version_clues(items, ecosystem)
-    found: list[str] = []
+    found: list[Conflict] = []
     pins = [clue for clue in clues if clue.exact]
     ranges = [clue for clue in clues if not clue.exact]
     for index, first in enumerate(pins):
@@ -67,20 +85,25 @@ def find_conflicts(items: list[Evidence], ecosystem: str) -> list[str]:
             if comparable(first, second, ecosystem) and not same_version(
                 first.text, second.text, ecosystem
             ):
-                found.append(
+                message = (
                     f"{where(first)} has version {first.text}, but {where(second)} has "
                     f"version {second.text}."
                 )
+                found.append(Conflict(message, [first.item, second.item]))
     for pin in pins:
         for wanted in ranges:
             if not comparable(pin, wanted, ecosystem):
                 continue
             if fits(pin.text, wanted.text, ecosystem) is False:
-                found.append(
+                message = (
                     f"{where(pin)} has version {pin.text}, which is outside the range "
                     f"'{wanted.text}' from {where(wanted)}."
                 )
-    return list(dict.fromkeys(found))  # no repeats, first-seen order
+                found.append(Conflict(message, [pin.item, wanted.item]))
+    unique: dict[str, Conflict] = {}
+    for conflict in found:
+        unique.setdefault(conflict.message, conflict)  # no repeats, first-seen order
+    return list(unique.values())
 
 
 def version_clues(items: list[Evidence], ecosystem: str) -> list[Clue]:
@@ -187,18 +210,26 @@ def fits(version: str, spec: str, ecosystem: str) -> bool | None:
         return None
 
 
-def digest_conflicts(items: list[Evidence]) -> list[str]:
+def digest_conflicts(items: list[Evidence]) -> list[Conflict]:
     """Container images conflict only when two different digests are named."""
     digests = [item for item in items if "image-digest" in item.tags and item.ref]
     if len({item.ref for item in digests}) < 2:
         return []
     first = digests[0]
     return [
-        f"{where_item(first)} pins digest {first.ref}, but {where_item(other)} pins digest "
-        f"{other.ref}."
+        Conflict(
+            f"{where_item(first)} pins digest {first.ref}, but {where_item(other)} pins digest "
+            f"{other.ref}.",
+            [first, other],
+        )
         for other in digests[1:]
         if other.ref != first.ref
     ]
+
+
+def place(item: Evidence) -> tuple[bool, str, int]:
+    """Sort key: declarations before lockfile entries, then file path, then line."""
+    return "lock-entry" in item.tags, item.file_path, item.line
 
 
 def where(clue: Clue) -> str:

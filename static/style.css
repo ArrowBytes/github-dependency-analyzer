@@ -9,3 +9,6 @@ input, button { font-size: 1rem; padding: 0.3rem 0.5rem; }
 table { border-collapse: collapse; width: 100%; }
 th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
 th { background: #f4f4f4; }
+.note { color: #555; font-style: italic; margin-top: 0; }
+.observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.3rem 0; }
+.observation-info { border-left: 4px solid #9db3d6; padding-left: 0.4rem; margin: 0.3rem 0; }
