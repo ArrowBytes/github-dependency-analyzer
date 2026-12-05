@@ -25,21 +25,22 @@ def test_dict_has_all_sections_in_order() -> None:
         "schema_version",
         "snapshot",
         "config",
-        "incomplete",
-        "missed_files",
-        "api_usage",
-        "discovery",
+        "summary",
         "projects",
+        "discovery",
         "dependencies",
         "observations",
+        "graphs",
         "limitations",
         "issues",
     ]
+    assert list(data["discovery"]) == ["repo_docker_files", "not_analyzed", "log"]
+    assert list(data["graphs"]) == ["project", "evidence"]
     assert data["schema_version"] == SCHEMA_VERSION
     assert data["snapshot"]["stamp"].startswith("Analysis of octo/demo @ main")
     assert data["dependencies"][0]["evidence"][0]["line"] == 2
     assert data["config"]["max_source_files"] == 500
-    assert data["api_usage"]["calls_used"] == 3
+    assert data["summary"]["api_usage"]["calls_used"] == 3
 
 
 def test_run_folder_name_format() -> None:

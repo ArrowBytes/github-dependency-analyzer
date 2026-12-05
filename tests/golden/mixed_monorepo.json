@@ -1,0 +1,1283 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "owner": "octo",
+    "repo": "demo",
+    "branch": "main",
+    "sha": "abc1234def5678abc1234def5678abc1234def56",
+    "commit_date": "2026-11-28T10:14:00Z",
+    "commit_message": "Fake commit",
+    "analyzed_at": "<analyzed_at>",
+    "stamp": "Analysis of octo/demo @ main, commit abc1234 (committed 2026-11-28 10:14 UTC), analyzed <analyzed_at>"
+  },
+  "config": {
+    "include_dev": true,
+    "include_tests": true,
+    "analyze_imports": true,
+    "ecosystem": "auto",
+    "output": "both",
+    "max_source_files": 500,
+    "max_file_size_mb": 1,
+    "max_manifest_size_mb": 20,
+    "subfolder": "",
+    "ignored_dirs": [
+      "node_modules",
+      ".git",
+      "venv",
+      ".venv",
+      "env",
+      "dist",
+      "build",
+      "__pycache__",
+      "site-packages",
+      "vendor",
+      ".tox",
+      ".next",
+      "coverage"
+    ]
+  },
+  "summary": {
+    "project_types": [
+      "docker",
+      "node",
+      "python"
+    ],
+    "project_count": 4,
+    "monorepo": true,
+    "monorepo_reason": "Yes, 4 projects (workspaces)",
+    "files_total": 16,
+    "files_examined": 13,
+    "files_skipped": 2,
+    "files_other": 1,
+    "source_files_total": 5,
+    "source_files_scanned": 5,
+    "dependency_count": 7,
+    "by_status": {
+      "Declared (infrastructure)": 2,
+      "Declared and observed": 3,
+      "Declared but not observed": 1,
+      "Observed but not declared": 1
+    },
+    "by_confidence": {
+      "Medium": 6,
+      "Low": 1
+    },
+    "observations": {
+      "warning": 2,
+      "info": 1
+    },
+    "overall_confidence": {
+      "level": "Medium",
+      "reasons": [
+        "1 file(s) were found but their format is not supported.",
+        "1 project(s) have no lockfile (python:backend), so installed versions can vary."
+      ]
+    },
+    "api_usage": {
+      "has_token": true,
+      "calls_used": 3,
+      "remaining": 5000,
+      "limit": 5000,
+      "resets_at": "2026-11-30T00:53:20Z"
+    },
+    "incomplete": false,
+    "missed_files": []
+  },
+  "projects": [
+    {
+      "id": "node:.",
+      "path": ".",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [
+        "docker-compose.yml"
+      ],
+      "source_files": [],
+      "test_files": [],
+      "source_files_total": 0,
+      "workspace_root": null,
+      "info": {
+        "name": "mixed-monorepo"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    },
+    {
+      "id": "python:backend",
+      "path": "backend",
+      "ecosystem": "python",
+      "has_manifest": true,
+      "manifests": [
+        "backend/requirements.txt",
+        "backend/requirements/dev.txt"
+      ],
+      "lockfiles": [],
+      "docker_files": [
+        "backend/Dockerfile"
+      ],
+      "source_files": [
+        "backend/app/main.py",
+        "backend/tests/test_main.py"
+      ],
+      "test_files": [
+        "backend/tests/test_main.py"
+      ],
+      "source_files_total": 2,
+      "workspace_root": null,
+      "info": {},
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    },
+    {
+      "id": "node:packages/ui",
+      "path": "packages/ui",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "packages/ui/package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "packages/ui/index.ts"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": ".",
+      "info": {
+        "name": "ui"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    },
+    {
+      "id": "node:packages/web",
+      "path": "packages/web",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "packages/web/package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "packages/web/src/index.js",
+        "packages/web/src/index.test.js"
+      ],
+      "test_files": [
+        "packages/web/src/index.test.js"
+      ],
+      "source_files_total": 2,
+      "workspace_root": ".",
+      "info": {
+        "name": "web"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 0,
+      "overrides": []
+    }
+  ],
+  "discovery": {
+    "repo_docker_files": [],
+    "not_analyzed": [
+      {
+        "path": "conda/environment.yml",
+        "reason": "conda environment file: format not supported yet"
+      }
+    ],
+    "log": [
+      {
+        "path": "backend/Dockerfile",
+        "action": "used",
+        "reason": "Docker file of python:backend",
+        "files": 1
+      },
+      {
+        "path": "backend/app/main.py",
+        "action": "used",
+        "reason": "source file of python:backend",
+        "files": 1
+      },
+      {
+        "path": "backend/requirements.txt",
+        "action": "used",
+        "reason": "Python manifest of python:backend",
+        "files": 1
+      },
+      {
+        "path": "backend/requirements/dev.txt",
+        "action": "used",
+        "reason": "Python manifest of python:backend",
+        "files": 1
+      },
+      {
+        "path": "backend/tests/test_main.py",
+        "action": "used",
+        "reason": "test source file of python:backend",
+        "files": 1
+      },
+      {
+        "path": "conda/environment.yml",
+        "action": "skipped",
+        "reason": "conda environment file: format not supported yet",
+        "files": 1
+      },
+      {
+        "path": "docker-compose.yml",
+        "action": "used",
+        "reason": "Docker file of node:.",
+        "files": 1
+      },
+      {
+        "path": "node_modules/",
+        "action": "skipped",
+        "reason": "ignored folder",
+        "files": 1
+      },
+      {
+        "path": "package-lock.json",
+        "action": "used",
+        "reason": "lockfile of node:.",
+        "files": 1
+      },
+      {
+        "path": "package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:.",
+        "files": 1
+      },
+      {
+        "path": "packages/ui/index.ts",
+        "action": "used",
+        "reason": "source file of node:packages/ui",
+        "files": 1
+      },
+      {
+        "path": "packages/ui/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:packages/ui",
+        "files": 1
+      },
+      {
+        "path": "packages/web/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:packages/web",
+        "files": 1
+      },
+      {
+        "path": "packages/web/src/index.js",
+        "action": "used",
+        "reason": "source file of node:packages/web",
+        "files": 1
+      },
+      {
+        "path": "packages/web/src/index.test.js",
+        "action": "used",
+        "reason": "test source file of node:packages/web",
+        "files": 1
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "postgres",
+      "ecosystem": "docker",
+      "project_id": "node:.",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared (infrastructure)",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "image tag",
+      "resolved_version": null,
+      "declared_specs": [
+        "16"
+      ],
+      "evidence": [
+        {
+          "kind": "infrastructure",
+          "raw_name": "postgres",
+          "version_spec": "16",
+          "file_path": "docker-compose.yml",
+          "line": 3,
+          "line_text": "image: postgres:16",
+          "project_id": "node:.",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/docker-compose.yml#L3",
+          "source_type": "compose",
+          "tags": [
+            "image-tag",
+            "service"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "postgres:16",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "docker",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "tag": 10,
+        "image in use": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + tag 10 + image in use 30 + consistent 10 = 80 (no digest → capped at Medium)",
+      "category": "service",
+      "purpose": "runtime service"
+    },
+    {
+      "name": "lodash",
+      "ecosystem": "node",
+      "project_id": "node:packages/ui",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "pinned in manifest",
+      "resolved_version": "4.17.21",
+      "declared_specs": [
+        "4.17.21"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "lodash",
+          "version_spec": "4.17.21",
+          "file_path": "packages/ui/package.json",
+          "line": 1,
+          "line_text": "{\"name\": \"ui\", \"dependencies\": {\"lodash\": \"4.17.21\"}}",
+          "project_id": "node:packages/ui",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/ui/package.json#L1",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "4.17.21",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "lodash",
+          "version_spec": "",
+          "file_path": "packages/ui/index.ts",
+          "line": 1,
+          "line_text": "import _ from 'lodash';",
+          "project_id": "node:packages/ui",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/ui/index.ts#L1",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "lodash",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "lodash",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "pin": 15,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + pin 15 + imported 30 + consistent 10 = 85 (no lockfile version → capped at Medium)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "@testing-library/react",
+      "ecosystem": "node",
+      "project_id": "node:packages/web",
+      "scopes": [
+        "test"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "@testing-library/react",
+          "version_spec": "",
+          "file_path": "packages/web/src/index.test.js",
+          "line": 1,
+          "line_text": "import { render } from '@testing-library/react';",
+          "project_id": "node:packages/web",
+          "scope": "test",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/index.test.js#L1",
+          "source_type": "js-import",
+          "tags": [
+            "test"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "@testing-library/react",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "@testing-library/react",
+          "mapping": "unmapped"
+        }
+      ],
+      "notes": [
+        "Mapping uncertain: no declared package has this import name and data/import_map.yaml does not list it, so the package name is assumed to be the import name."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "tool",
+      "purpose": "test tool"
+    },
+    {
+      "name": "react",
+      "ecosystem": "node",
+      "project_id": "node:packages/web",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        "^18.2.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "react",
+          "version_spec": "^18.2.0",
+          "file_path": "packages/web/package.json",
+          "line": 1,
+          "line_text": "{\"name\": \"web\", \"dependencies\": {\"react\": \"^18.2.0\"}}",
+          "project_id": "node:packages/web",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/package.json#L1",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^18.2.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "react",
+          "version_spec": "",
+          "file_path": "packages/web/src/index.js",
+          "line": 1,
+          "line_text": "import React from 'react';",
+          "project_id": "node:packages/web",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/index.js#L1",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "react",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "react",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium)",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "fastapi",
+      "ecosystem": "python",
+      "project_id": "python:backend",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "pinned in manifest",
+      "resolved_version": "0.115.0",
+      "declared_specs": [
+        "==0.115.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "fastapi",
+          "version_spec": "==0.115.0",
+          "file_path": "backend/requirements.txt",
+          "line": 2,
+          "line_text": "fastapi==0.115.0",
+          "project_id": "python:backend",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/requirements.txt#L2",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "fastapi",
+          "version_spec": "",
+          "file_path": "backend/app/main.py",
+          "line": 1,
+          "line_text": "import fastapi",
+          "project_id": "python:backend",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/app/main.py#L1",
+          "source_type": "python-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "fastapi",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "fastapi",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "pin": 15,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + pin 15 + imported 30 + consistent 10 = 85 (no lockfile version → capped at Medium)",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "pytest",
+      "ecosystem": "python",
+      "project_id": "python:backend",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "range in manifest",
+      "resolved_version": null,
+      "declared_specs": [
+        ">=8"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "pytest",
+          "version_spec": ">=8",
+          "file_path": "backend/requirements/dev.txt",
+          "line": 2,
+          "line_text": "pytest>=8",
+          "project_id": "python:backend",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/requirements/dev.txt#L2",
+          "source_type": "requirements",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import of this package was found in the scanned source files (import names that differ from the package name are matched through data/import_map.yaml; a package missing from that list may be missed).",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Commonly used without being imported (a tool or plugin)."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 50,
+      "confidence_points": {
+        "declared": 30,
+        "range": 10,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version)",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "python",
+      "ecosystem": "docker",
+      "project_id": "python:backend",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared (infrastructure)",
+      "observed": false,
+      "version_certainty": "constrained",
+      "version_source": "image tag",
+      "resolved_version": null,
+      "declared_specs": [
+        "3.13-slim"
+      ],
+      "evidence": [
+        {
+          "kind": "infrastructure",
+          "raw_name": "python",
+          "version_spec": "3.13-slim",
+          "file_path": "backend/Dockerfile",
+          "line": 1,
+          "line_text": "FROM python:3.13-slim",
+          "project_id": "python:backend",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/Dockerfile#L1",
+          "source_type": "dockerfile",
+          "tags": [
+            "image-tag"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "python:3.13-slim",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "docker",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 79,
+      "confidence_points": {
+        "declared": 30,
+        "tag": 10,
+        "image in use": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 79 = declared 30 + tag 10 + image in use 30 + consistent 10 = 80 (no digest → capped at Medium)",
+      "category": "container image",
+      "purpose": "runtime container image"
+    }
+  ],
+  "observations": [
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "node:packages/web",
+      "dependency": "@testing-library/react",
+      "message": "'@testing-library/react' is imported but not declared in this project's manifest.",
+      "evidence": [
+        {
+          "file": "packages/web/src/index.test.js",
+          "line": 1,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/index.test.js#L1"
+        }
+      ]
+    },
+    {
+      "code": "OBS-02",
+      "severity": "warning",
+      "project_id": "python:backend",
+      "dependency": null,
+      "message": "No lockfile for 2 declared package(s), so the versions installed can change from one install to the next.",
+      "evidence": [
+        {
+          "file": "backend/requirements.txt",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/requirements.txt"
+        },
+        {
+          "file": "backend/requirements/dev.txt",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/requirements/dev.txt"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "python:backend",
+      "dependency": "pytest",
+      "message": "'pytest' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "backend/requirements/dev.txt",
+          "line": 2,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/backend/requirements/dev.txt#L2"
+        }
+      ]
+    }
+  ],
+  "graphs": {
+    "project": {
+      "nodes": [
+        {
+          "id": "repo",
+          "label": "octo/demo",
+          "kind": "repository",
+          "projects": [],
+          "status": "",
+          "confidence": "",
+          "title": "Repository octo/demo"
+        },
+        {
+          "id": "project:node:.",
+          "label": "node:.",
+          "kind": "project",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:.: 1 direct dependency"
+        },
+        {
+          "id": "project:node:packages/ui",
+          "label": "node:packages/ui",
+          "kind": "project",
+          "projects": [
+            "node:packages/ui"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:packages/ui: 1 direct dependency"
+        },
+        {
+          "id": "project:node:packages/web",
+          "label": "node:packages/web",
+          "kind": "project",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:packages/web: 2 direct dependencies"
+        },
+        {
+          "id": "project:python:backend",
+          "label": "python:backend",
+          "kind": "project",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "python:backend: 3 direct dependencies"
+        },
+        {
+          "id": "dep:node:.:docker:postgres",
+          "label": "postgres",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared (infrastructure)",
+          "confidence": "Medium",
+          "title": "postgres (docker, 16): Declared (infrastructure); Medium 79 = declared 30 + tag 10 + image in use 30 + consistent 10 = 80 (no digest → capped at Medium); runtime service"
+        },
+        {
+          "id": "dep:node:packages/ui:node:lodash",
+          "label": "lodash",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/ui"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "lodash (node, 4.17.21): Declared and observed; Medium 79 = declared 30 + pin 15 + imported 30 + consistent 10 = 85 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:node:packages/web:node:@testing-library/react",
+          "label": "@testing-library/react",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "@testing-library/react (node, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); test tool"
+        },
+        {
+          "id": "dep:node:packages/web:node:react",
+          "label": "react",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "react (node, ^18.2.0): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime framework"
+        },
+        {
+          "id": "dep:python:backend:docker:python",
+          "label": "python",
+          "kind": "dependency",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "Declared (infrastructure)",
+          "confidence": "Medium",
+          "title": "python (docker, 3.13-slim): Declared (infrastructure); Medium 79 = declared 30 + tag 10 + image in use 30 + consistent 10 = 80 (no digest → capped at Medium); runtime container image"
+        },
+        {
+          "id": "dep:python:backend:python:fastapi",
+          "label": "fastapi",
+          "kind": "dependency",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "fastapi (python, 0.115.0): Declared and observed; Medium 79 = declared 30 + pin 15 + imported 30 + consistent 10 = 85 (no lockfile version → capped at Medium); runtime framework"
+        },
+        {
+          "id": "dep:python:backend:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest (python, >=8): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "project:node:.",
+          "target": "dep:node:.:docker:postgres",
+          "label": "depends on",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/ui",
+          "target": "dep:node:packages/ui:node:lodash",
+          "label": "depends on",
+          "project_id": "node:packages/ui",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/web",
+          "target": "dep:node:packages/web:node:@testing-library/react",
+          "label": "depends on",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/web",
+          "target": "dep:node:packages/web:node:react",
+          "label": "depends on",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "project:python:backend",
+          "target": "dep:python:backend:docker:python",
+          "label": "depends on",
+          "project_id": "python:backend",
+          "title": ""
+        },
+        {
+          "source": "project:python:backend",
+          "target": "dep:python:backend:python:fastapi",
+          "label": "depends on",
+          "project_id": "python:backend",
+          "title": ""
+        },
+        {
+          "source": "project:python:backend",
+          "target": "dep:python:backend:python:pytest",
+          "label": "depends on",
+          "project_id": "python:backend",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:.",
+          "label": "contains",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:packages/ui",
+          "label": "contains",
+          "project_id": "node:packages/ui",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:packages/web",
+          "label": "contains",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:python:backend",
+          "label": "contains",
+          "project_id": "python:backend",
+          "title": ""
+        }
+      ]
+    },
+    "evidence": {
+      "nodes": [
+        {
+          "id": "file:backend/Dockerfile",
+          "label": "backend/Dockerfile",
+          "kind": "file",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "backend/Dockerfile"
+        },
+        {
+          "id": "file:backend/app/main.py",
+          "label": "backend/app/main.py",
+          "kind": "file",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "backend/app/main.py"
+        },
+        {
+          "id": "file:backend/requirements.txt",
+          "label": "backend/requirements.txt",
+          "kind": "file",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "backend/requirements.txt"
+        },
+        {
+          "id": "file:backend/requirements/dev.txt",
+          "label": "backend/requirements/dev.txt",
+          "kind": "file",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "backend/requirements/dev.txt"
+        },
+        {
+          "id": "file:docker-compose.yml",
+          "label": "docker-compose.yml",
+          "kind": "file",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "docker-compose.yml"
+        },
+        {
+          "id": "file:packages/ui/index.ts",
+          "label": "packages/ui/index.ts",
+          "kind": "file",
+          "projects": [
+            "node:packages/ui"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/ui/index.ts"
+        },
+        {
+          "id": "file:packages/ui/package.json",
+          "label": "packages/ui/package.json",
+          "kind": "file",
+          "projects": [
+            "node:packages/ui"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/ui/package.json"
+        },
+        {
+          "id": "file:packages/web/package.json",
+          "label": "packages/web/package.json",
+          "kind": "file",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/web/package.json"
+        },
+        {
+          "id": "file:packages/web/src/index.js",
+          "label": "packages/web/src/index.js",
+          "kind": "file",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/web/src/index.js"
+        },
+        {
+          "id": "file:packages/web/src/index.test.js",
+          "label": "packages/web/src/index.test.js",
+          "kind": "file",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/web/src/index.test.js"
+        },
+        {
+          "id": "dep:node:.:docker:postgres",
+          "label": "postgres",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared (infrastructure)",
+          "confidence": "Medium",
+          "title": "postgres (docker, 16): Declared (infrastructure); Medium 79 = declared 30 + tag 10 + image in use 30 + consistent 10 = 80 (no digest → capped at Medium); runtime service"
+        },
+        {
+          "id": "dep:node:packages/ui:node:lodash",
+          "label": "lodash",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/ui"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "lodash (node, 4.17.21): Declared and observed; Medium 79 = declared 30 + pin 15 + imported 30 + consistent 10 = 85 (no lockfile version → capped at Medium); runtime library"
+        },
+        {
+          "id": "dep:node:packages/web:node:@testing-library/react",
+          "label": "@testing-library/react",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "@testing-library/react (node, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); test tool"
+        },
+        {
+          "id": "dep:node:packages/web:node:react",
+          "label": "react",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "react (node, ^18.2.0): Declared and observed; Medium 79 = declared 30 + range 10 + imported 30 + consistent 10 = 80 (no lockfile version → capped at Medium); runtime framework"
+        },
+        {
+          "id": "dep:python:backend:docker:python",
+          "label": "python",
+          "kind": "dependency",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "Declared (infrastructure)",
+          "confidence": "Medium",
+          "title": "python (docker, 3.13-slim): Declared (infrastructure); Medium 79 = declared 30 + tag 10 + image in use 30 + consistent 10 = 80 (no digest → capped at Medium); runtime container image"
+        },
+        {
+          "id": "dep:python:backend:python:fastapi",
+          "label": "fastapi",
+          "kind": "dependency",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Medium",
+          "title": "fastapi (python, 0.115.0): Declared and observed; Medium 79 = declared 30 + pin 15 + imported 30 + consistent 10 = 85 (no lockfile version → capped at Medium); runtime framework"
+        },
+        {
+          "id": "dep:python:backend:python:pytest",
+          "label": "pytest",
+          "kind": "dependency",
+          "projects": [
+            "python:backend"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "pytest (python, >=8): Declared but not observed; Medium 50 = declared 30 + range 10 + consistent 10 (no lockfile version); dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "file:backend/Dockerfile",
+          "target": "dep:python:backend:docker:python",
+          "label": "declares",
+          "project_id": "python:backend",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:backend/app/main.py",
+          "target": "dep:python:backend:python:fastapi",
+          "label": "imports",
+          "project_id": "python:backend",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:backend/requirements.txt",
+          "target": "dep:python:backend:python:fastapi",
+          "label": "declares",
+          "project_id": "python:backend",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:backend/requirements/dev.txt",
+          "target": "dep:python:backend:python:pytest",
+          "label": "declares",
+          "project_id": "python:backend",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:docker-compose.yml",
+          "target": "dep:node:.:docker:postgres",
+          "label": "declares",
+          "project_id": "node:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/ui/index.ts",
+          "target": "dep:node:packages/ui:node:lodash",
+          "label": "imports",
+          "project_id": "node:packages/ui",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:packages/ui/package.json",
+          "target": "dep:node:packages/ui:node:lodash",
+          "label": "declares",
+          "project_id": "node:packages/ui",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/package.json",
+          "target": "dep:node:packages/web:node:react",
+          "label": "declares",
+          "project_id": "node:packages/web",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/src/index.js",
+          "target": "dep:node:packages/web:node:react",
+          "label": "imports",
+          "project_id": "node:packages/web",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/src/index.test.js",
+          "target": "dep:node:packages/web:node:@testing-library/react",
+          "label": "imports",
+          "project_id": "node:packages/web",
+          "title": "imports on 1 line(s)"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Imports are matched to packages by name, by swapping '_' and '-', and through data/import_map.yaml (e.g. 'yaml' → pyyaml); 1 imported name(s) that no project declares are not in that list, so their package name is assumed to be the import name (mapping uncertain). 1 import(s) of the projects' own modules were set aside, as were imports of the repository's other packages, Python's standard library and Node's own modules.",
+    "1 file(s) were found but not analyzed because their format is not supported yet (see 'Found but not analyzed')."
+  ],
+  "issues": []
+}

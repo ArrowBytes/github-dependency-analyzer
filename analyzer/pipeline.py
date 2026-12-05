@@ -3,6 +3,7 @@
 from analyzer.config import AnalysisConfig
 from analyzer.discovery import discover, workspace_files
 from analyzer.github_client import GitHubClient, Tree
+from analyzer.graphs import build_graphs
 from analyzer.manifests import parse_dependency_files
 from analyzer.mapping import map_imports
 from analyzer.models import (
@@ -18,6 +19,7 @@ from analyzer.models import (
 from analyzer.observations import build_observations
 from analyzer.reconcile import reconcile, transitive_counts, uncertain_mappings
 from analyzer.sources import ScannedSources, scan_sources
+from analyzer.summary import build_summary
 from analyzer.url_parser import RepoRef, parse_github_url
 
 INFRASTRUCTURE_ID = "infrastructure:."
@@ -78,22 +80,31 @@ def analyze(
     )
     limitations += hidden_limitation(config, hidden)
     observations = build_observations(projects, dependencies, evidence, snapshot.file_url)
+    issues = (
+        tree_issues(tree) + config_files.issues + discovery_issues + parsed.issues + sources.issues
+    )
+    summary = build_summary(
+        projects,
+        discovery,
+        dependencies,
+        observations,
+        issues,
+        config,
+        client.usage(),
+        missed,
+        tree.truncated,
+    )
     return AnalysisResult(
         snapshot=snapshot,
         config=config,
-        incomplete=bool(missed),
-        missed_files=missed,
-        api_usage=client.usage(),
-        discovery=discovery,
+        summary=summary,
         projects=projects,
+        discovery=discovery,
         dependencies=dependencies,
         observations=observations,
+        graphs=build_graphs(f"{owner}/{repo}", projects, dependencies),
         limitations=limitations,
-        issues=tree_issues(tree)
-        + config_files.issues
-        + discovery_issues
-        + parsed.issues
-        + sources.issues,
+        issues=issues,
     )
 
 

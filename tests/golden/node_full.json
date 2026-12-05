@@ -1,0 +1,2885 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "owner": "octo",
+    "repo": "demo",
+    "branch": "main",
+    "sha": "abc1234def5678abc1234def5678abc1234def56",
+    "commit_date": "2026-11-28T10:14:00Z",
+    "commit_message": "Fake commit",
+    "analyzed_at": "<analyzed_at>",
+    "stamp": "Analysis of octo/demo @ main, commit abc1234 (committed 2026-11-28 10:14 UTC), analyzed <analyzed_at>"
+  },
+  "config": {
+    "include_dev": true,
+    "include_tests": true,
+    "analyze_imports": true,
+    "ecosystem": "auto",
+    "output": "both",
+    "max_source_files": 500,
+    "max_file_size_mb": 1,
+    "max_manifest_size_mb": 20,
+    "subfolder": "",
+    "ignored_dirs": [
+      "node_modules",
+      ".git",
+      "venv",
+      ".venv",
+      "env",
+      "dist",
+      "build",
+      "__pycache__",
+      "site-packages",
+      "vendor",
+      ".tox",
+      ".next",
+      "coverage"
+    ]
+  },
+  "summary": {
+    "project_types": [
+      "node"
+    ],
+    "project_count": 7,
+    "monorepo": true,
+    "monorepo_reason": "Yes, 7 projects (workspaces)",
+    "files_total": 19,
+    "files_examined": 15,
+    "files_skipped": 0,
+    "files_other": 4,
+    "source_files_total": 4,
+    "source_files_scanned": 4,
+    "dependency_count": 14,
+    "by_status": {
+      "Declared and observed": 9,
+      "Declared but not observed": 2,
+      "Observed but not declared": 1,
+      "Unable to determine": 2
+    },
+    "by_confidence": {
+      "High": 8,
+      "Medium": 3,
+      "Low": 3
+    },
+    "observations": {
+      "warning": 2,
+      "info": 2
+    },
+    "overall_confidence": {
+      "level": "Low",
+      "reasons": [
+        "5 of 14 dependencies (35.7%) have Low confidence or could not be determined (more than 25%)."
+      ]
+    },
+    "api_usage": {
+      "has_token": true,
+      "calls_used": 3,
+      "remaining": 5000,
+      "limit": 5000,
+      "resets_at": "2026-11-30T00:53:20Z"
+    },
+    "incomplete": false,
+    "missed_files": []
+  },
+  "projects": [
+    {
+      "id": "node:.",
+      "path": ".",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [],
+      "source_files": [],
+      "test_files": [],
+      "source_files_total": 0,
+      "workspace_root": null,
+      "info": {
+        "name": "node-full",
+        "engines.node": ">=20",
+        "packageManager": "npm@10.8.2"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 5,
+      "overrides": [
+        "express",
+        "qs"
+      ]
+    },
+    {
+      "id": "node:packages/api",
+      "path": "packages/api",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "packages/api/package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "packages/api/src/index.js"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": ".",
+      "info": {
+        "name": "api"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 3,
+      "overrides": []
+    },
+    {
+      "id": "node:packages/legacy",
+      "path": "packages/legacy",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "packages/legacy/package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json",
+        "packages/legacy/yarn.lock"
+      ],
+      "docker_files": [],
+      "source_files": [],
+      "test_files": [],
+      "source_files_total": 0,
+      "workspace_root": ".",
+      "info": {
+        "name": "legacy"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 6,
+      "overrides": []
+    },
+    {
+      "id": "node:packages/web",
+      "path": "packages/web",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "packages/web/package.json"
+      ],
+      "lockfiles": [
+        "package-lock.json"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "packages/web/src/App.js",
+        "packages/web/src/main.tsx"
+      ],
+      "test_files": [],
+      "source_files_total": 2,
+      "workspace_root": ".",
+      "info": {
+        "name": "web"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 5,
+      "overrides": []
+    },
+    {
+      "id": "node:tools",
+      "path": "tools",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "tools/package.json"
+      ],
+      "lockfiles": [
+        "tools/pnpm-lock.yaml"
+      ],
+      "docker_files": [],
+      "source_files": [],
+      "test_files": [],
+      "source_files_total": 0,
+      "workspace_root": null,
+      "info": {
+        "name": "tools"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 4,
+      "overrides": []
+    },
+    {
+      "id": "node:tools/cli",
+      "path": "tools/cli",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "tools/cli/package.json"
+      ],
+      "lockfiles": [
+        "tools/pnpm-lock.yaml"
+      ],
+      "docker_files": [],
+      "source_files": [
+        "tools/cli/src/index.mjs"
+      ],
+      "test_files": [],
+      "source_files_total": 1,
+      "workspace_root": "tools",
+      "info": {
+        "name": "cli"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 2,
+      "overrides": []
+    },
+    {
+      "id": "node:tools/shared",
+      "path": "tools/shared",
+      "ecosystem": "node",
+      "has_manifest": true,
+      "manifests": [
+        "tools/shared/package.json"
+      ],
+      "lockfiles": [
+        "tools/pnpm-lock.yaml"
+      ],
+      "docker_files": [],
+      "source_files": [],
+      "test_files": [],
+      "source_files_total": 0,
+      "workspace_root": "tools",
+      "info": {
+        "name": "shared"
+      },
+      "file_links": [],
+      "transitive_ignored_count": 4,
+      "overrides": []
+    }
+  ],
+  "discovery": {
+    "repo_docker_files": [],
+    "not_analyzed": [],
+    "log": [
+      {
+        "path": "package-lock.json",
+        "action": "used",
+        "reason": "lockfile of node:.",
+        "files": 1
+      },
+      {
+        "path": "package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:.",
+        "files": 1
+      },
+      {
+        "path": "packages/api/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:packages/api",
+        "files": 1
+      },
+      {
+        "path": "packages/api/src/index.js",
+        "action": "used",
+        "reason": "source file of node:packages/api",
+        "files": 1
+      },
+      {
+        "path": "packages/legacy/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:packages/legacy",
+        "files": 1
+      },
+      {
+        "path": "packages/legacy/yarn.lock",
+        "action": "used",
+        "reason": "lockfile of node:packages/legacy",
+        "files": 1
+      },
+      {
+        "path": "packages/web/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:packages/web",
+        "files": 1
+      },
+      {
+        "path": "packages/web/src/App.js",
+        "action": "used",
+        "reason": "source file of node:packages/web",
+        "files": 1
+      },
+      {
+        "path": "packages/web/src/main.tsx",
+        "action": "used",
+        "reason": "source file of node:packages/web",
+        "files": 1
+      },
+      {
+        "path": "tools/cli/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:tools/cli",
+        "files": 1
+      },
+      {
+        "path": "tools/cli/src/index.mjs",
+        "action": "used",
+        "reason": "source file of node:tools/cli",
+        "files": 1
+      },
+      {
+        "path": "tools/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:tools",
+        "files": 1
+      },
+      {
+        "path": "tools/pnpm-lock.yaml",
+        "action": "used",
+        "reason": "lockfile of node:tools",
+        "files": 1
+      },
+      {
+        "path": "tools/pnpm-workspace.yaml",
+        "action": "used",
+        "reason": "workspace config of 'tools'",
+        "files": 1
+      },
+      {
+        "path": "tools/shared/package.json",
+        "action": "used",
+        "reason": "Node.js manifest of node:tools/shared",
+        "files": 1
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "typescript",
+      "ecosystem": "node",
+      "project_id": "node:.",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "5.6.3",
+      "declared_specs": [
+        "~5.6.2"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "typescript",
+          "version_spec": "5.6.3",
+          "file_path": "package-lock.json",
+          "line": 40,
+          "line_text": "\"node_modules/typescript\": {",
+          "project_id": "node:.",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json#L40",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "~5.6.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "typescript",
+          "version_spec": "~5.6.2",
+          "file_path": "package.json",
+          "line": 15,
+          "line_text": "\"typescript\": \"~5.6.2\"",
+          "project_id": "node:.",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package.json#L15",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "~5.6.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "referenced",
+          "raw_name": "typescript",
+          "version_spec": "",
+          "file_path": "package.json",
+          "line": 12,
+          "line_text": "\"build\": \"tsc -b\"",
+          "project_id": "node:.",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package.json#L12",
+          "source_type": "package-json",
+          "tags": [
+            "script"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "build",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Run by package.json script(s): build."
+      ],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 85,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "script": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 85 = declared 30 + lockfile 30 + script 15 + consistent 10",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "@types/express",
+      "ecosystem": "node",
+      "project_id": "node:packages/api",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "4.17.21",
+      "declared_specs": [
+        "^4.17.21"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "@types/express",
+          "version_spec": "4.17.21",
+          "file_path": "package-lock.json",
+          "line": 15,
+          "line_text": "\"node_modules/@types/express\": {",
+          "project_id": "node:packages/api",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json#L15",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^4.17.21",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "@types/express",
+          "version_spec": "^4.17.21",
+          "file_path": "packages/api/package.json",
+          "line": 12,
+          "line_text": "\"@types/express\": \"^4.17.21\",",
+          "project_id": "node:packages/api",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/api/package.json#L12",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^4.17.21",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Type definitions for 'express', which is imported, so they count as used."
+      ],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 85,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "types used": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 85 = declared 30 + lockfile 30 + types used 15 + consistent 10",
+      "category": "type definitions",
+      "purpose": "dev type definitions"
+    },
+    {
+      "name": "express",
+      "ecosystem": "node",
+      "project_id": "node:packages/api",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "4.19.2",
+      "declared_specs": [
+        "^4.19.2"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "express",
+          "version_spec": "4.19.2",
+          "file_path": "package-lock.json",
+          "line": 26,
+          "line_text": "\"node_modules/express\": {",
+          "project_id": "node:packages/api",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json#L26",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^4.19.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "express",
+          "version_spec": "^4.19.2",
+          "file_path": "packages/api/package.json",
+          "line": 9,
+          "line_text": "\"express\": \"^4.19.2\"",
+          "project_id": "node:packages/api",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/api/package.json#L9",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^4.19.2",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "express",
+          "version_spec": "",
+          "file_path": "packages/api/src/index.js",
+          "line": 1,
+          "line_text": "const express = require(\"express\");",
+          "project_id": "node:packages/api",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/api/src/index.js#L1",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "express",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "express",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "nodemon",
+      "ecosystem": "node",
+      "project_id": "node:packages/api",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "3.1.7",
+      "declared_specs": [
+        "^3.1.0"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "nodemon",
+          "version_spec": "3.1.7",
+          "file_path": "package-lock.json",
+          "line": 33,
+          "line_text": "\"node_modules/nodemon\": {",
+          "project_id": "node:packages/api",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json#L33",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^3.1.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "nodemon",
+          "version_spec": "^3.1.0",
+          "file_path": "packages/api/package.json",
+          "line": 13,
+          "line_text": "\"nodemon\": \"^3.1.0\"",
+          "project_id": "node:packages/api",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/api/package.json#L13",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^3.1.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "referenced",
+          "raw_name": "nodemon",
+          "version_spec": "",
+          "file_path": "packages/api/package.json",
+          "line": 6,
+          "line_text": "\"dev\": \"nodemon src/index.js\"",
+          "project_id": "node:packages/api",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/api/package.json#L6",
+          "source_type": "package-json",
+          "tags": [
+            "script"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "dev",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Run by package.json script(s): dev."
+      ],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 85,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "script": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 85 = declared 30 + lockfile 30 + script 15 + consistent 10",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "left-pad",
+      "ecosystem": "node",
+      "project_id": "node:packages/legacy",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Unable to determine",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "1.3.0",
+      "declared_specs": [
+        "1.3.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "left-pad",
+          "version_spec": "1.3.0",
+          "file_path": "packages/legacy/package.json",
+          "line": 4,
+          "line_text": "\"left-pad\": \"1.3.0\"",
+          "project_id": "node:packages/legacy",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/legacy/package.json#L4",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "1.3.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "left-pad",
+          "version_spec": "1.3.0",
+          "file_path": "packages/legacy/yarn.lock",
+          "line": 5,
+          "line_text": "left-pad@1.3.0:",
+          "project_id": "node:packages/legacy",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/legacy/yarn.lock#L5",
+          "source_type": "yarn-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "1.3.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Source-code imports were not analyzed for this project, so it is unknown whether this dependency is used."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 70,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "api",
+      "ecosystem": "node",
+      "project_id": "node:packages/web",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "unknown",
+      "version_source": "workspace package",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "api",
+          "version_spec": "",
+          "file_path": "package-lock.json",
+          "line": 22,
+          "line_text": "\"node_modules/api\": {",
+          "project_id": "node:packages/web",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json#L22",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry",
+            "workspace"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "packages/api",
+          "ref": "",
+          "alias": "",
+          "requested": "*",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "api",
+          "version_spec": "",
+          "file_path": "packages/web/package.json",
+          "line": 4,
+          "line_text": "\"api\": \"*\",",
+          "project_id": "node:packages/web",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/package.json#L4",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "*",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "api",
+          "version_spec": "",
+          "file_path": "packages/web/src/main.tsx",
+          "line": 6,
+          "line_text": "import api from \"api\";",
+          "project_id": "node:packages/web",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/main.tsx#L6",
+          "source_type": "js-import",
+          "tags": [
+            "workspace"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "api",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "api",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [
+        "Workspace package: its version comes from this repository itself."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 49,
+      "confidence_points": {
+        "declared": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "react",
+      "ecosystem": "node",
+      "project_id": "node:packages/web",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "18.3.1",
+      "declared_specs": [
+        "^18.2.0"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "react",
+          "version_spec": "18.3.1",
+          "file_path": "package-lock.json",
+          "line": 37,
+          "line_text": "\"node_modules/react\": {",
+          "project_id": "node:packages/web",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json#L37",
+          "source_type": "npm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^18.2.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "React",
+          "version_spec": "^18.2.0",
+          "file_path": "packages/web/package.json",
+          "line": 5,
+          "line_text": "\"React\": \"^18.2.0\"",
+          "project_id": "node:packages/web",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/package.json#L5",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^18.2.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "react",
+          "version_spec": "",
+          "file_path": "packages/web/src/App.js",
+          "line": 1,
+          "line_text": "import React from \"react\";",
+          "project_id": "node:packages/web",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/App.js#L1",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "react",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "react",
+          "mapping": "exact"
+        },
+        {
+          "kind": "observed",
+          "raw_name": "react",
+          "version_spec": "",
+          "file_path": "packages/web/src/main.tsx",
+          "line": 3,
+          "line_text": "import type { FC } from \"react\";",
+          "project_id": "node:packages/web",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/main.tsx#L3",
+          "source_type": "js-import",
+          "tags": [
+            "type-only"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "react",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "react",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "framework",
+      "purpose": "runtime framework"
+    },
+    {
+      "name": "react-dom",
+      "ecosystem": "node",
+      "project_id": "node:packages/web",
+      "scopes": [
+        "runtime (inferred)"
+      ],
+      "status": "Observed but not declared",
+      "observed": true,
+      "version_certainty": "unbounded",
+      "version_source": "none",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "raw_name": "react-dom",
+          "version_spec": "",
+          "file_path": "packages/web/src/main.tsx",
+          "line": 2,
+          "line_text": "import { createRoot } from \"react-dom/client\";",
+          "project_id": "node:packages/web",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/main.tsx#L2",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "react-dom/client",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "react-dom",
+          "mapping": "unmapped"
+        }
+      ],
+      "notes": [
+        "Mapping uncertain: no declared package has this import name and data/import_map.yaml does not list it, so the package name is assumed to be the import name."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = imported 30 + consistent 10 (not declared)",
+      "category": "unknown",
+      "purpose": "runtime (inferred) unknown"
+    },
+    {
+      "name": "prettier",
+      "ecosystem": "node",
+      "project_id": "node:tools",
+      "scopes": [
+        "dev"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "3.3.3",
+      "declared_specs": [
+        "^3.3.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "prettier",
+          "version_spec": "^3.3.0",
+          "file_path": "tools/package.json",
+          "line": 8,
+          "line_text": "\"prettier\": \"^3.3.0\"",
+          "project_id": "node:tools",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/package.json#L8",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^3.3.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "referenced",
+          "raw_name": "prettier",
+          "version_spec": "",
+          "file_path": "tools/package.json",
+          "line": 5,
+          "line_text": "\"format\": \"prettier --write .\"",
+          "project_id": "node:tools",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/package.json#L5",
+          "source_type": "package-json",
+          "tags": [
+            "script"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "format",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "prettier",
+          "version_spec": "3.3.3",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 17,
+          "line_text": "prettier:",
+          "project_id": "node:tools",
+          "scope": "dev",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L17",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^3.3.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "prettier",
+          "version_spec": "3.3.3",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 56,
+          "line_text": "prettier@3.3.3:",
+          "project_id": "node:tools",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L56",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Run by package.json script(s): format."
+      ],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 85,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "script": 15,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 85 = declared 30 + lockfile 30 + script 15 + consistent 10",
+      "category": "tool",
+      "purpose": "dev tool"
+    },
+    {
+      "name": "chalk",
+      "ecosystem": "node",
+      "project_id": "node:tools/cli",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "5.3.0",
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "chalk",
+          "version_spec": "",
+          "file_path": "tools/cli/package.json",
+          "line": 4,
+          "line_text": "\"chalk\": \"catalog:\",",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/package.json#L4",
+          "source_type": "package-json",
+          "tags": [
+            "catalog"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "catalog:",
+          "ref": "",
+          "alias": "",
+          "requested": "catalog:",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "chalk",
+          "version_spec": "5.3.0",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 23,
+          "line_text": "chalk:",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L23",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "catalog:",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "chalk",
+          "version_spec": "5.3.0",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 44,
+          "line_text": "chalk@5.3.0:",
+          "project_id": "node:tools/cli",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L44",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "chalk",
+          "version_spec": "",
+          "file_path": "tools/cli/src/index.mjs",
+          "line": 1,
+          "line_text": "import chalk from 'chalk';",
+          "project_id": "node:tools/cli",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/src/index.mjs#L1",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "chalk",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "chalk",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "lodash",
+      "ecosystem": "node",
+      "project_id": "node:tools/cli",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared and observed",
+      "observed": true,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "4.17.21",
+      "declared_specs": [
+        "^4.17.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "lodash",
+          "version_spec": "^4.17.0",
+          "file_path": "tools/cli/package.json",
+          "line": 5,
+          "line_text": "\"lodash\": \"^4.17.0\",",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/package.json#L5",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^4.17.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "lodash",
+          "version_spec": "4.17.21",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 26,
+          "line_text": "lodash:",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L26",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^4.17.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "lodash",
+          "version_spec": "3.10.1",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 50,
+          "line_text": "lodash@3.10.1:",
+          "project_id": "node:tools/cli",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L50",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "lodash",
+          "version_spec": "4.17.21",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 53,
+          "line_text": "lodash@4.17.21:",
+          "project_id": "node:tools/cli",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L53",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "observed",
+          "raw_name": "lodash",
+          "version_spec": "",
+          "file_path": "tools/cli/src/index.mjs",
+          "line": 2,
+          "line_text": "import { map } from 'lodash/fp';",
+          "project_id": "node:tools/cli",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/src/index.mjs#L2",
+          "source_type": "js-import",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "lodash/fp",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "lodash",
+          "mapping": "exact"
+        }
+      ],
+      "notes": [],
+      "conflicts": [],
+      "confidence": "High",
+      "confidence_score": 100,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "imported": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "shared",
+      "ecosystem": "node",
+      "project_id": "node:tools/cli",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "unknown",
+      "version_source": "workspace package",
+      "resolved_version": null,
+      "declared_specs": [],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "shared",
+          "version_spec": "",
+          "file_path": "tools/cli/package.json",
+          "line": 6,
+          "line_text": "\"shared\": \"workspace:*\",",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/package.json#L6",
+          "source_type": "package-json",
+          "tags": [
+            "workspace"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "*",
+          "ref": "",
+          "alias": "",
+          "requested": "workspace:*",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "shared",
+          "version_spec": "",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 29,
+          "line_text": "shared:",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L29",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry",
+            "workspace"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "../shared",
+          "ref": "",
+          "alias": "",
+          "requested": "workspace:*",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import or require() of this package was found in the scanned source files.",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+        "Workspace package: its version comes from this repository itself."
+      ],
+      "conflicts": [],
+      "confidence": "Low",
+      "confidence_score": 40,
+      "confidence_points": {
+        "declared": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Low 40 = declared 30 + consistent 10 (no version evidence)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "yargs",
+      "ecosystem": "node",
+      "project_id": "node:tools/cli",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Declared but not observed",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "17.7.2",
+      "declared_specs": [
+        "^17.7.0"
+      ],
+      "evidence": [
+        {
+          "kind": "declared",
+          "raw_name": "yargs",
+          "version_spec": "^17.7.0",
+          "file_path": "tools/cli/package.json",
+          "line": 7,
+          "line_text": "\"yargs\": \"^17.7.0\"",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/package.json#L7",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^17.7.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "yargs",
+          "version_spec": "17.7.2",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 32,
+          "line_text": "yargs:",
+          "project_id": "node:tools/cli",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L32",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^17.7.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "yargs",
+          "version_spec": "17.7.2",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 59,
+          "line_text": "yargs@17.7.2:",
+          "project_id": "node:tools/cli",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L59",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "No import or require() of this package was found in the scanned source files.",
+        "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 70,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)",
+      "category": "library",
+      "purpose": "runtime library"
+    },
+    {
+      "name": "lodash",
+      "ecosystem": "node",
+      "project_id": "node:tools/shared",
+      "scopes": [
+        "runtime"
+      ],
+      "status": "Unable to determine",
+      "observed": false,
+      "version_certainty": "exact",
+      "version_source": "lockfile",
+      "resolved_version": "3.10.1",
+      "declared_specs": [
+        "^3.10.0"
+      ],
+      "evidence": [
+        {
+          "kind": "resolved",
+          "raw_name": "lodash",
+          "version_spec": "3.10.1",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 38,
+          "line_text": "lodash:",
+          "project_id": "node:tools/shared",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L38",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^3.10.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "lodash",
+          "version_spec": "3.10.1",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 50,
+          "line_text": "lodash@3.10.1:",
+          "project_id": "node:tools/shared",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L50",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "resolved",
+          "raw_name": "lodash",
+          "version_spec": "4.17.21",
+          "file_path": "tools/pnpm-lock.yaml",
+          "line": 53,
+          "line_text": "lodash@4.17.21:",
+          "project_id": "node:tools/shared",
+          "scope": "",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/pnpm-lock.yaml#L53",
+          "source_type": "pnpm-lock",
+          "tags": [
+            "lock-entry"
+          ],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        },
+        {
+          "kind": "declared",
+          "raw_name": "lodash",
+          "version_spec": "^3.10.0",
+          "file_path": "tools/shared/package.json",
+          "line": 4,
+          "line_text": "\"lodash\": \"^3.10.0\"",
+          "project_id": "node:tools/shared",
+          "scope": "runtime",
+          "file_url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/shared/package.json#L4",
+          "source_type": "package-json",
+          "tags": [],
+          "extras": [],
+          "marker": "",
+          "location": "",
+          "ref": "",
+          "alias": "",
+          "requested": "^3.10.0",
+          "ecosystem": "",
+          "cell": null,
+          "package": "",
+          "mapping": ""
+        }
+      ],
+      "notes": [
+        "Source-code imports were not analyzed for this project, so it is unknown whether this dependency is used."
+      ],
+      "conflicts": [],
+      "confidence": "Medium",
+      "confidence_score": 70,
+      "confidence_points": {
+        "declared": 30,
+        "lockfile": 30,
+        "consistent": 10
+      },
+      "confidence_breakdown": "Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)",
+      "category": "library",
+      "purpose": "runtime library"
+    }
+  ],
+  "observations": [
+    {
+      "code": "OBS-11",
+      "severity": "warning",
+      "project_id": "node:packages/legacy",
+      "dependency": null,
+      "message": "2 lockfiles (package-lock.json, packages/legacy/yarn.lock): different tools may install different versions; keeping one is safer.",
+      "evidence": [
+        {
+          "file": "package-lock.json",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/package-lock.json"
+        },
+        {
+          "file": "packages/legacy/yarn.lock",
+          "line": null,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/legacy/yarn.lock"
+        }
+      ]
+    },
+    {
+      "code": "OBS-04",
+      "severity": "warning",
+      "project_id": "node:packages/web",
+      "dependency": "react-dom",
+      "message": "'react-dom' is imported but not declared in this project's manifest. Its package name is only assumed from the import name.",
+      "evidence": [
+        {
+          "file": "packages/web/src/main.tsx",
+          "line": 2,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/packages/web/src/main.tsx#L2"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "node:tools/cli",
+      "dependency": "shared",
+      "message": "'shared' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "tools/cli/package.json",
+          "line": 6,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/package.json#L6"
+        }
+      ]
+    },
+    {
+      "code": "OBS-05",
+      "severity": "info",
+      "project_id": "node:tools/cli",
+      "dependency": "yargs",
+      "message": "'yargs' is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.",
+      "evidence": [
+        {
+          "file": "tools/cli/package.json",
+          "line": 7,
+          "url": "https://github.com/octo/demo/blob/abc1234def5678abc1234def5678abc1234def56/tools/cli/package.json#L7"
+        }
+      ]
+    }
+  ],
+  "graphs": {
+    "project": {
+      "nodes": [
+        {
+          "id": "repo",
+          "label": "octo/demo",
+          "kind": "repository",
+          "projects": [],
+          "status": "",
+          "confidence": "",
+          "title": "Repository octo/demo"
+        },
+        {
+          "id": "project:node:.",
+          "label": "node:.",
+          "kind": "project",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:.: 1 direct dependency"
+        },
+        {
+          "id": "project:node:packages/api",
+          "label": "node:packages/api",
+          "kind": "project",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:packages/api: 3 direct dependencies"
+        },
+        {
+          "id": "project:node:packages/legacy",
+          "label": "node:packages/legacy",
+          "kind": "project",
+          "projects": [
+            "node:packages/legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:packages/legacy: 1 direct dependency"
+        },
+        {
+          "id": "project:node:packages/web",
+          "label": "node:packages/web",
+          "kind": "project",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:packages/web: 3 direct dependencies"
+        },
+        {
+          "id": "project:node:tools",
+          "label": "node:tools",
+          "kind": "project",
+          "projects": [
+            "node:tools"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:tools: 1 direct dependency"
+        },
+        {
+          "id": "project:node:tools/cli",
+          "label": "node:tools/cli",
+          "kind": "project",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:tools/cli: 4 direct dependencies"
+        },
+        {
+          "id": "project:node:tools/shared",
+          "label": "node:tools/shared",
+          "kind": "project",
+          "projects": [
+            "node:tools/shared"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "node:tools/shared: 1 direct dependency"
+        },
+        {
+          "id": "dep:node:.:node:typescript",
+          "label": "typescript",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "typescript (node, 5.6.3): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        },
+        {
+          "id": "dep:node:packages/api:node:@types/express",
+          "label": "@types/express",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "@types/express (node, 4.17.21): Declared and observed; High 85 = declared 30 + lockfile 30 + types used 15 + consistent 10; dev type definitions"
+        },
+        {
+          "id": "dep:node:packages/api:node:express",
+          "label": "express",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "express (node, 4.19.2): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:node:packages/api:node:nodemon",
+          "label": "nodemon",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "nodemon (node, 3.1.7): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        },
+        {
+          "id": "dep:node:packages/legacy:node:left-pad",
+          "label": "left-pad",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/legacy"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "left-pad (node, 1.3.0): Unable to determine; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:packages/web:node:api",
+          "label": "api",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "api (node, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); runtime library"
+        },
+        {
+          "id": "dep:node:packages/web:node:react",
+          "label": "react",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "react (node, 18.3.1): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:node:packages/web:node:react-dom",
+          "label": "react-dom",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "react-dom (node, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:node:tools/cli:node:chalk",
+          "label": "chalk",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "chalk (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime library"
+        },
+        {
+          "id": "dep:node:tools/cli:node:lodash",
+          "label": "lodash",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "lodash (node, 4.17.21): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime library"
+        },
+        {
+          "id": "dep:node:tools/cli:node:shared",
+          "label": "shared",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "shared (node, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); runtime library"
+        },
+        {
+          "id": "dep:node:tools/cli:node:yargs",
+          "label": "yargs",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "yargs (node, 17.7.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:tools/shared:node:lodash",
+          "label": "lodash",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/shared"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "lodash (node, 3.10.1): Unable to determine; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:tools:node:prettier",
+          "label": "prettier",
+          "kind": "dependency",
+          "projects": [
+            "node:tools"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "prettier (node, 3.3.3): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "project:node:.",
+          "target": "dep:node:.:node:typescript",
+          "label": "depends on",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/api",
+          "target": "dep:node:packages/api:node:@types/express",
+          "label": "depends on",
+          "project_id": "node:packages/api",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/api",
+          "target": "dep:node:packages/api:node:express",
+          "label": "depends on",
+          "project_id": "node:packages/api",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/api",
+          "target": "dep:node:packages/api:node:nodemon",
+          "label": "depends on",
+          "project_id": "node:packages/api",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/legacy",
+          "target": "dep:node:packages/legacy:node:left-pad",
+          "label": "depends on",
+          "project_id": "node:packages/legacy",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/web",
+          "target": "dep:node:packages/web:node:api",
+          "label": "depends on",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/web",
+          "target": "dep:node:packages/web:node:react",
+          "label": "depends on",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "project:node:packages/web",
+          "target": "dep:node:packages/web:node:react-dom",
+          "label": "depends on",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "project:node:tools",
+          "target": "dep:node:tools:node:prettier",
+          "label": "depends on",
+          "project_id": "node:tools",
+          "title": ""
+        },
+        {
+          "source": "project:node:tools/cli",
+          "target": "dep:node:tools/cli:node:chalk",
+          "label": "depends on",
+          "project_id": "node:tools/cli",
+          "title": ""
+        },
+        {
+          "source": "project:node:tools/cli",
+          "target": "dep:node:tools/cli:node:lodash",
+          "label": "depends on",
+          "project_id": "node:tools/cli",
+          "title": ""
+        },
+        {
+          "source": "project:node:tools/cli",
+          "target": "dep:node:tools/cli:node:shared",
+          "label": "depends on",
+          "project_id": "node:tools/cli",
+          "title": ""
+        },
+        {
+          "source": "project:node:tools/cli",
+          "target": "dep:node:tools/cli:node:yargs",
+          "label": "depends on",
+          "project_id": "node:tools/cli",
+          "title": ""
+        },
+        {
+          "source": "project:node:tools/shared",
+          "target": "dep:node:tools/shared:node:lodash",
+          "label": "depends on",
+          "project_id": "node:tools/shared",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:.",
+          "label": "contains",
+          "project_id": "node:.",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:packages/api",
+          "label": "contains",
+          "project_id": "node:packages/api",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:packages/legacy",
+          "label": "contains",
+          "project_id": "node:packages/legacy",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:packages/web",
+          "label": "contains",
+          "project_id": "node:packages/web",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:tools",
+          "label": "contains",
+          "project_id": "node:tools",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:tools/cli",
+          "label": "contains",
+          "project_id": "node:tools/cli",
+          "title": ""
+        },
+        {
+          "source": "repo",
+          "target": "project:node:tools/shared",
+          "label": "contains",
+          "project_id": "node:tools/shared",
+          "title": ""
+        }
+      ]
+    },
+    "evidence": {
+      "nodes": [
+        {
+          "id": "file:package-lock.json",
+          "label": "package-lock.json",
+          "kind": "file",
+          "projects": [
+            "node:.",
+            "node:packages/api",
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "package-lock.json"
+        },
+        {
+          "id": "file:package.json",
+          "label": "package.json",
+          "kind": "file",
+          "projects": [
+            "node:."
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "package.json"
+        },
+        {
+          "id": "file:packages/api/package.json",
+          "label": "packages/api/package.json",
+          "kind": "file",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/api/package.json"
+        },
+        {
+          "id": "file:packages/api/src/index.js",
+          "label": "packages/api/src/index.js",
+          "kind": "file",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/api/src/index.js"
+        },
+        {
+          "id": "file:packages/legacy/package.json",
+          "label": "packages/legacy/package.json",
+          "kind": "file",
+          "projects": [
+            "node:packages/legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/legacy/package.json"
+        },
+        {
+          "id": "file:packages/legacy/yarn.lock",
+          "label": "packages/legacy/yarn.lock",
+          "kind": "file",
+          "projects": [
+            "node:packages/legacy"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/legacy/yarn.lock"
+        },
+        {
+          "id": "file:packages/web/package.json",
+          "label": "packages/web/package.json",
+          "kind": "file",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/web/package.json"
+        },
+        {
+          "id": "file:packages/web/src/App.js",
+          "label": "packages/web/src/App.js",
+          "kind": "file",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/web/src/App.js"
+        },
+        {
+          "id": "file:packages/web/src/main.tsx",
+          "label": "packages/web/src/main.tsx",
+          "kind": "file",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "packages/web/src/main.tsx"
+        },
+        {
+          "id": "file:tools/cli/package.json",
+          "label": "tools/cli/package.json",
+          "kind": "file",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tools/cli/package.json"
+        },
+        {
+          "id": "file:tools/cli/src/index.mjs",
+          "label": "tools/cli/src/index.mjs",
+          "kind": "file",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tools/cli/src/index.mjs"
+        },
+        {
+          "id": "file:tools/package.json",
+          "label": "tools/package.json",
+          "kind": "file",
+          "projects": [
+            "node:tools"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tools/package.json"
+        },
+        {
+          "id": "file:tools/pnpm-lock.yaml",
+          "label": "tools/pnpm-lock.yaml",
+          "kind": "file",
+          "projects": [
+            "node:tools",
+            "node:tools/cli",
+            "node:tools/shared"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tools/pnpm-lock.yaml"
+        },
+        {
+          "id": "file:tools/shared/package.json",
+          "label": "tools/shared/package.json",
+          "kind": "file",
+          "projects": [
+            "node:tools/shared"
+          ],
+          "status": "",
+          "confidence": "",
+          "title": "tools/shared/package.json"
+        },
+        {
+          "id": "dep:node:.:node:typescript",
+          "label": "typescript",
+          "kind": "dependency",
+          "projects": [
+            "node:."
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "typescript (node, 5.6.3): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        },
+        {
+          "id": "dep:node:packages/api:node:@types/express",
+          "label": "@types/express",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "@types/express (node, 4.17.21): Declared and observed; High 85 = declared 30 + lockfile 30 + types used 15 + consistent 10; dev type definitions"
+        },
+        {
+          "id": "dep:node:packages/api:node:express",
+          "label": "express",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "express (node, 4.19.2): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:node:packages/api:node:nodemon",
+          "label": "nodemon",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/api"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "nodemon (node, 3.1.7): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        },
+        {
+          "id": "dep:node:packages/legacy:node:left-pad",
+          "label": "left-pad",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/legacy"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "left-pad (node, 1.3.0): Unable to determine; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:packages/web:node:api",
+          "label": "api",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Declared and observed",
+          "confidence": "Low",
+          "title": "api (node, no version): Declared and observed; Low 49 = declared 30 + imported 30 + consistent 10 = 70 (no version evidence → capped at Low); runtime library"
+        },
+        {
+          "id": "dep:node:packages/web:node:react",
+          "label": "react",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "react (node, 18.3.1): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"
+        },
+        {
+          "id": "dep:node:packages/web:node:react-dom",
+          "label": "react-dom",
+          "kind": "dependency",
+          "projects": [
+            "node:packages/web"
+          ],
+          "status": "Observed but not declared",
+          "confidence": "Low",
+          "title": "react-dom (node, no version): Observed but not declared; Low 40 = imported 30 + consistent 10 (not declared); runtime (inferred) unknown"
+        },
+        {
+          "id": "dep:node:tools/cli:node:chalk",
+          "label": "chalk",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "chalk (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime library"
+        },
+        {
+          "id": "dep:node:tools/cli:node:lodash",
+          "label": "lodash",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "lodash (node, 4.17.21): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime library"
+        },
+        {
+          "id": "dep:node:tools/cli:node:shared",
+          "label": "shared",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Low",
+          "title": "shared (node, no version): Declared but not observed; Low 40 = declared 30 + consistent 10 (no version evidence); runtime library"
+        },
+        {
+          "id": "dep:node:tools/cli:node:yargs",
+          "label": "yargs",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/cli"
+          ],
+          "status": "Declared but not observed",
+          "confidence": "Medium",
+          "title": "yargs (node, 17.7.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:tools/shared:node:lodash",
+          "label": "lodash",
+          "kind": "dependency",
+          "projects": [
+            "node:tools/shared"
+          ],
+          "status": "Unable to determine",
+          "confidence": "Medium",
+          "title": "lodash (node, 3.10.1): Unable to determine; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"
+        },
+        {
+          "id": "dep:node:tools:node:prettier",
+          "label": "prettier",
+          "kind": "dependency",
+          "projects": [
+            "node:tools"
+          ],
+          "status": "Declared and observed",
+          "confidence": "High",
+          "title": "prettier (node, 3.3.3): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"
+        }
+      ],
+      "edges": [
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:.:node:typescript",
+          "label": "resolves",
+          "project_id": "node:.",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:packages/api:node:@types/express",
+          "label": "resolves",
+          "project_id": "node:packages/api",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:packages/api:node:express",
+          "label": "resolves",
+          "project_id": "node:packages/api",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:packages/api:node:nodemon",
+          "label": "resolves",
+          "project_id": "node:packages/api",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:packages/web:node:api",
+          "label": "resolves",
+          "project_id": "node:packages/web",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package-lock.json",
+          "target": "dep:node:packages/web:node:react",
+          "label": "resolves",
+          "project_id": "node:packages/web",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:package.json",
+          "target": "dep:node:.:node:typescript",
+          "label": "declares",
+          "project_id": "node:.",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:package.json",
+          "target": "dep:node:.:node:typescript",
+          "label": "references",
+          "project_id": "node:.",
+          "title": "references on 1 line(s)"
+        },
+        {
+          "source": "file:packages/api/package.json",
+          "target": "dep:node:packages/api:node:@types/express",
+          "label": "declares",
+          "project_id": "node:packages/api",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/api/package.json",
+          "target": "dep:node:packages/api:node:express",
+          "label": "declares",
+          "project_id": "node:packages/api",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/api/package.json",
+          "target": "dep:node:packages/api:node:nodemon",
+          "label": "declares",
+          "project_id": "node:packages/api",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/api/package.json",
+          "target": "dep:node:packages/api:node:nodemon",
+          "label": "references",
+          "project_id": "node:packages/api",
+          "title": "references on 1 line(s)"
+        },
+        {
+          "source": "file:packages/api/src/index.js",
+          "target": "dep:node:packages/api:node:express",
+          "label": "imports",
+          "project_id": "node:packages/api",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:packages/legacy/package.json",
+          "target": "dep:node:packages/legacy:node:left-pad",
+          "label": "declares",
+          "project_id": "node:packages/legacy",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/legacy/yarn.lock",
+          "target": "dep:node:packages/legacy:node:left-pad",
+          "label": "resolves",
+          "project_id": "node:packages/legacy",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/package.json",
+          "target": "dep:node:packages/web:node:api",
+          "label": "declares",
+          "project_id": "node:packages/web",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/package.json",
+          "target": "dep:node:packages/web:node:react",
+          "label": "declares",
+          "project_id": "node:packages/web",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/src/App.js",
+          "target": "dep:node:packages/web:node:react",
+          "label": "imports",
+          "project_id": "node:packages/web",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/src/main.tsx",
+          "target": "dep:node:packages/web:node:api",
+          "label": "imports",
+          "project_id": "node:packages/web",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/src/main.tsx",
+          "target": "dep:node:packages/web:node:react",
+          "label": "imports",
+          "project_id": "node:packages/web",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:packages/web/src/main.tsx",
+          "target": "dep:node:packages/web:node:react-dom",
+          "label": "imports",
+          "project_id": "node:packages/web",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tools/cli/package.json",
+          "target": "dep:node:tools/cli:node:chalk",
+          "label": "declares",
+          "project_id": "node:tools/cli",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:tools/cli/package.json",
+          "target": "dep:node:tools/cli:node:lodash",
+          "label": "declares",
+          "project_id": "node:tools/cli",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:tools/cli/package.json",
+          "target": "dep:node:tools/cli:node:shared",
+          "label": "declares",
+          "project_id": "node:tools/cli",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:tools/cli/package.json",
+          "target": "dep:node:tools/cli:node:yargs",
+          "label": "declares",
+          "project_id": "node:tools/cli",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:tools/cli/src/index.mjs",
+          "target": "dep:node:tools/cli:node:chalk",
+          "label": "imports",
+          "project_id": "node:tools/cli",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tools/cli/src/index.mjs",
+          "target": "dep:node:tools/cli:node:lodash",
+          "label": "imports",
+          "project_id": "node:tools/cli",
+          "title": "imports on 1 line(s)"
+        },
+        {
+          "source": "file:tools/package.json",
+          "target": "dep:node:tools:node:prettier",
+          "label": "declares",
+          "project_id": "node:tools",
+          "title": "declares on 1 line(s)"
+        },
+        {
+          "source": "file:tools/package.json",
+          "target": "dep:node:tools:node:prettier",
+          "label": "references",
+          "project_id": "node:tools",
+          "title": "references on 1 line(s)"
+        },
+        {
+          "source": "file:tools/pnpm-lock.yaml",
+          "target": "dep:node:tools/cli:node:chalk",
+          "label": "resolves",
+          "project_id": "node:tools/cli",
+          "title": "resolves on 2 line(s)"
+        },
+        {
+          "source": "file:tools/pnpm-lock.yaml",
+          "target": "dep:node:tools/cli:node:lodash",
+          "label": "resolves",
+          "project_id": "node:tools/cli",
+          "title": "resolves on 3 line(s)"
+        },
+        {
+          "source": "file:tools/pnpm-lock.yaml",
+          "target": "dep:node:tools/cli:node:shared",
+          "label": "resolves",
+          "project_id": "node:tools/cli",
+          "title": "resolves on 1 line(s)"
+        },
+        {
+          "source": "file:tools/pnpm-lock.yaml",
+          "target": "dep:node:tools/cli:node:yargs",
+          "label": "resolves",
+          "project_id": "node:tools/cli",
+          "title": "resolves on 2 line(s)"
+        },
+        {
+          "source": "file:tools/pnpm-lock.yaml",
+          "target": "dep:node:tools/shared:node:lodash",
+          "label": "resolves",
+          "project_id": "node:tools/shared",
+          "title": "resolves on 3 line(s)"
+        },
+        {
+          "source": "file:tools/pnpm-lock.yaml",
+          "target": "dep:node:tools:node:prettier",
+          "label": "resolves",
+          "project_id": "node:tools",
+          "title": "resolves on 2 line(s)"
+        },
+        {
+          "source": "file:tools/shared/package.json",
+          "target": "dep:node:tools/shared:node:lodash",
+          "label": "declares",
+          "project_id": "node:tools/shared",
+          "title": "declares on 1 line(s)"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Imports are matched to packages by name, by swapping '_' and '-', and through data/import_map.yaml (e.g. 'yaml' → pyyaml); 1 imported name(s) that no project declares are not in that list, so their package name is assumed to be the import name (mapping uncertain). 0 import(s) of the projects' own modules were set aside, as were imports of the repository's other packages, Python's standard library and Node's own modules.",
+    "1 dynamic import(s) use a computed module name, which can't be known without running the code."
+  ],
+  "issues": [
+    {
+      "code": "DYNAMIC_IMPORT_UNKNOWN",
+      "severity": "info",
+      "file": "packages/web/src/main.tsx",
+      "message": "packages/web/src/main.tsx: 1 dynamic import(s) with a computed module name (line 11); the modules they load can't be known without running the code.",
+      "hint": "Packages loaded this way may show as not observed."
+    }
+  ]
+}

@@ -284,17 +284,120 @@ class ApiUsage:
 
 
 @dataclass
+class OverallConfidence:
+    """How far the whole result can be trusted (spec 5.12): High, Medium or Low, and why."""
+
+    level: str
+    reasons: list[str]
+
+
+@dataclass
+class Summary:
+    """The headline numbers of one run (spec 5.12 'summary').
+
+    project_types: the ecosystems found ("docker", "node", "python"); project_count counts
+    real projects (not the repo-level infrastructure group). files_*: from discovery
+    (examined = files used for the analysis; skipped = files in ignored folders such as
+    node_modules or outside the subfolder; other = files of no interest). by_status /
+    by_confidence count the dependency rows shown; observations counts them by severity.
+    incomplete is True when a file could not be downloaded (missed_files lists them).
+    """
+
+    project_types: list[str]
+    project_count: int
+    monorepo: bool
+    monorepo_reason: str
+    files_total: int
+    files_examined: int
+    files_skipped: int
+    files_other: int
+    source_files_total: int
+    source_files_scanned: int
+    dependency_count: int
+    by_status: dict[str, int]
+    by_confidence: dict[str, int]
+    observations: dict[str, int]
+    overall_confidence: OverallConfidence
+    api_usage: ApiUsage
+    incomplete: bool
+    missed_files: list[str]
+
+
+@dataclass
+class GraphNode:
+    """One node of a graph.
+
+    kind: "repository", "project", "dependency" or "file". projects: the project ids the node
+    belongs to (for the per-project filter; empty for the repository). status / confidence:
+    for a dependency node. title: the text shown on hover.
+    """
+
+    id: str
+    label: str
+    kind: str
+    projects: list[str] = field(default_factory=list)
+    status: str = ""
+    confidence: str = ""
+    title: str = ""
+
+
+@dataclass
+class GraphEdge:
+    """One edge: source → target, with a label ("declares", "imports", ...) and its project."""
+
+    source: str
+    target: str
+    label: str
+    project_id: str = ""
+    title: str = ""
+
+
+@dataclass
+class Graph:
+    """Nodes and edges, both sorted, so the same input always gives the same graph."""
+
+    nodes: list[GraphNode]
+    edges: list[GraphEdge]
+
+
+@dataclass
+class Graphs:
+    """The two graphs of spec 5.12.
+
+    project: repository → project → direct dependency (dependency nodes coloured by status).
+    evidence: file → declares / resolves / imports / references → dependency.
+    """
+
+    project: Graph
+    evidence: Graph
+
+
+@dataclass
 class AnalysisResult:
     """Everything one run found. This is what becomes analysis.json."""
 
     snapshot: Snapshot
     config: AnalysisConfig
-    incomplete: bool
-    missed_files: list[str]
-    api_usage: ApiUsage
-    discovery: Discovery
+    summary: Summary
     projects: list[Project]
+    discovery: Discovery
     dependencies: list[Dependency]
     observations: list[Observation]
+    graphs: Graphs
     limitations: list[str]
     issues: list[Issue]
+
+    @property
+    def incomplete(self) -> bool:
+        """True when a file could not be downloaded (the result is partial)."""
+        return self.summary.incomplete
+
+    @property
+    def missed_files(self) -> list[str]:
+        """The files that could not be downloaded."""
+        return self.summary.missed_files
+
+    @property
+    def api_usage(self) -> ApiUsage:
+        """GitHub API calls used and left."""
+        return self.summary.api_usage
