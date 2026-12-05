@@ -7,8 +7,8 @@
     "sha": "49943b5a94413a530761350f04e896f76e8d620e",
     "commit_date": "2026-10-30T15:05:20Z",
     "commit_message": "add `versionchanged` for ctx signature change (#6176)",
-    "analyzed_at": "2026-12-05T21:28:57Z",
-    "stamp": "Analysis of pallets/flask @ main, commit 49943b5 (committed 2026-10-30 15:05 UTC), analyzed 2026-12-05 21:28 UTC"
+    "analyzed_at": "2026-12-05T21:46:32Z",
+    "stamp": "Analysis of pallets/flask @ main, commit 49943b5 (committed 2026-10-30 15:05 UTC), analyzed 2026-12-05 21:46 UTC"
   },
   "config": {
     "include_dev": true,
@@ -74,7 +74,7 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4967,
+      "remaining": 4947,
       "limit": 5000,
       "resets_at": "2026-12-05T22:19:11Z"
     },
