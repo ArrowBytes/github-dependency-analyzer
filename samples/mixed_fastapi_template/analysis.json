@@ -7,8 +7,8 @@
     "sha": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
     "commit_date": "2026-12-05T11:27:47Z",
     "commit_message": "📝 Update release notes\n\n[skip ci]",
-    "analyzed_at": "2026-12-05T21:29:22Z",
-    "stamp": "Analysis of fastapi/full-stack-fastapi-template @ master, commit a79cf1c (committed 2026-12-05 11:27 UTC), analyzed 2026-12-05 21:29 UTC"
+    "analyzed_at": "2026-12-05T21:46:58Z",
+    "stamp": "Analysis of fastapi/full-stack-fastapi-template @ master, commit a79cf1c (committed 2026-12-05 11:27 UTC), analyzed 2026-12-05 21:46 UTC"
   },
   "config": {
     "include_dev": true,
@@ -77,7 +77,7 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4954,
+      "remaining": 4934,
       "limit": 5000,
       "resets_at": "2026-12-05T22:19:11Z"
     },

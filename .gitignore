@@ -1,5 +1,7 @@
 # Secrets: the GitHub token lives here and must never be committed
 .env
+# Private words hidden from the exported chat logs (scripts/export_chat_logs.py)
+.redact-words
 
 # Run results written by the app (leading / = only the top-level folder, not analyzer/output/)
 /output/

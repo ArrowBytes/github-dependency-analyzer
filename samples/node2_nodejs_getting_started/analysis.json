@@ -7,8 +7,8 @@
     "sha": "d33649d5edae61fc766fe6d47e530c475c05a7a0",
     "commit_date": "2026-11-04T19:13:47Z",
     "commit_message": "Bump qs from 6.16.0 to 6.17.1 (#422)\n\nBumps [qs](https://github.com/ljharb/qs) from 6.16.0 to 6.17.1.\n- [Changelog](https://github.com/ljharb/qs/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/ljharb/qs/compare/v6.16.0...v6.17.1)\n\n---\nupdated-dependencies:\n- dependency-name: qs\n  dependency-version: 6.17.1\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
-    "analyzed_at": "2026-12-05T21:29:19Z",
-    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit d33649d (committed 2026-11-04 19:13 UTC), analyzed 2026-12-05 21:29 UTC"
+    "analyzed_at": "2026-12-05T21:46:55Z",
+    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit d33649d (committed 2026-11-04 19:13 UTC), analyzed 2026-12-05 21:46 UTC"
   },
   "config": {
     "include_dev": true,
@@ -70,7 +70,7 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4957,
+      "remaining": 4937,
       "limit": 5000,
       "resets_at": "2026-12-05T22:19:11Z"
     },

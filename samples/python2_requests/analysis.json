@@ -7,8 +7,8 @@
     "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
     "commit_date": "2026-12-03T22:56:05Z",
     "commit_message": "Bump the actions group with 2 updates (#7640)\n\nBumps the actions group with 2 updates: [actions/setup-python](https://github.com/actions/setup-python) and [zizmorcore/zizmor-action](https://github.com/zizmorcore/zizmor-action).\n\n\nUpdates `actions/setup-python` from 7.0.0 to 7.1.0\n- [Release notes](https://github.com/actions/setup-python/releases)\n- [Commits](https://github.com/actions/setup-python/compare/5fda3b95a4ea91299a34e894583c3862153e4b97...6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)\n\nUpdates `zizmorcore/zizmor-action` from 0.7.1 to 0.8.0\n- [Release notes](https://github.com/zizmorcore/zizmor-action/releases)\n- [Commits](https://github.com/zizmorcore/zizmor-action/compare/85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e...53290badfa369cb0bf7ad16342cb62c2fa47ac7b)\n\n---\nupdated-dependencies:\n- dependency-name: actions/setup-python\n  dependency-version: 7.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: actions\n- dependency-name: zizmorcore/zizmor-action\n  dependency-version: 0.8.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
-    "analyzed_at": "2026-12-05T21:29:05Z",
-    "stamp": "Analysis of psf/requests @ main, commit 76dfda3 (committed 2026-12-03 22:56 UTC), analyzed 2026-12-05 21:29 UTC"
+    "analyzed_at": "2026-12-05T21:46:40Z",
+    "stamp": "Analysis of psf/requests @ main, commit 76dfda3 (committed 2026-12-03 22:56 UTC), analyzed 2026-12-05 21:46 UTC"
   },
   "config": {
     "include_dev": true,
@@ -73,7 +73,7 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4964,
+      "remaining": 4944,
       "limit": 5000,
       "resets_at": "2026-12-05T22:19:11Z"
     },

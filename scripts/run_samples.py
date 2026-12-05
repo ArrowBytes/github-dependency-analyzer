@@ -169,7 +169,12 @@ TEST_AREAS = {
     "Configuration": ["test_config", "test_config_examples"],
     "End to end (golden files)": ["test_pipeline", "test_golden"],
     "Web app": ["test_app", "test_page"],
-    "Tooling": ["test_smoke", "test_run_samples"],
+    "Tooling and documentation": [
+        "test_smoke",
+        "test_run_samples",
+        "test_export_chat_logs",
+        "test_docs",
+    ],
 }
 
 
