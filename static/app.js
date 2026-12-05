@@ -141,7 +141,8 @@ function dependencyRow(dependency) {
     link.href = item.file_url;
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = `${item.file_path}:${item.line}`;
+    const place = item.cell === null ? item.line : `cell ${item.cell}:${item.line}`;
+    link.textContent = `${item.file_path}:${place}`;
     link.title = item.line_text;
     evidenceCell.append(link, " ");
   });

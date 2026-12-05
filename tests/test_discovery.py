@@ -422,6 +422,17 @@ def test_test_files_are_excluded_when_include_tests_is_off() -> None:
     assert entry.reason == "test file (include_tests is off)"
 
 
+def test_sources_are_skipped_when_imports_are_off() -> None:
+    """analyze_imports off: no source file is selected or counted; each is logged as skipped,
+    and loose sources make no '(no manifest)' project."""
+    config = AnalysisConfig(analyze_imports=False)
+    projects, discovery, issues = run("requirements.txt", "app.py", "web/x.js", config=config)
+    assert [(p.id, p.source_files, p.source_files_total) for p in projects] == [("python:.", [], 0)]
+    entry = next(e for e in discovery.log if e.path == "app.py")
+    assert entry.reason == "source file (analyze_imports is off)"
+    assert issues == []
+
+
 def test_source_cap_picks_non_test_then_shallow_then_alphabetical() -> None:
     """The cap keeps a deterministic choice and reports 'Scanned N of M'."""
     config = AnalysisConfig(max_source_files=3)

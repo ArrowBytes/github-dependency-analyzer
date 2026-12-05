@@ -47,9 +47,13 @@ class Snapshot:
             f"(committed {format_utc(self.commit_date)}), analyzed {format_utc(self.analyzed_at)}"
         )
 
+    def file_url(self, path: str) -> str:
+        """Permanent GitHub link to one file at this commit."""
+        return f"https://github.com/{self.owner}/{self.repo}/blob/{self.sha}/{quote(path)}"
+
     def line_url(self, path: str, line: int) -> str:
         """Permanent GitHub link to one line of one file at this commit."""
-        return f"https://github.com/{self.owner}/{self.repo}/blob/{self.sha}/{quote(path)}#L{line}"
+        return f"{self.file_url(path)}#L{line}"
 
 
 @dataclass
@@ -143,23 +147,26 @@ class Evidence:
     """One clue: 'file X, line N, says package Y, version Z'. Parsers only ever produce these.
 
     kind: "declared" (manifest or Dockerfile RUN install), "resolved" (lockfile), "referenced"
-          (a package's command used in package.json "scripts") or "infrastructure" (a container
-          image from a Dockerfile or Compose file); later also observed.
+          (a package's command used in package.json "scripts"), "infrastructure" (a container
+          image from a Dockerfile or Compose file) or "observed" (an import in source code).
     ecosystem: "python", "node" or "docker"; empty means the project's own ecosystem.
     source_type: the kind of file, e.g. "requirements", "package-json", "npm-lock", "dockerfile".
     tags: short labels, e.g. "lock-entry", "constraint", "editable", "local", "git",
           "git-commit", "git-branch", "url", "env-var", "workspace", "alias", "bundled";
           images: "image-digest", "image-tag", "image-latest", "image-untagged", "service",
-          "copy-from".
+          "copy-from"; imports: "optional", "type-only", "dynamic", "regex-fallback", "test".
     extras / marker: PEP 508 extras ("security") and environment marker ('python_version<"3.12"').
     location / ref: the git URL or local path (no passwords) and the git branch or commit; for a
           script reference, location is the script's name; for an image, location is the
-          reference as written after variables are filled in, and ref is its digest.
+          reference as written after variables are filled in, and ref is its digest; for an
+          import, location is the full module ('google.cloud.storage', raw_name 'google').
     alias: the name a Node package is installed under when it is an alias
           ('"my-react": "npm:react@18"' → raw_name "react", alias "my-react").
     requested: the exact version text a Node project asked for: in package.json the spec as
           written, in a lockfile the range the lockfile recorded. The reconciler uses the
           lockfile entry whose range matches package.json (yarn/pnpm can hold several versions).
+    cell: for an import in a Jupyter notebook, the cell number (1-based); line is then the line
+          inside that cell.
     """
 
     kind: str
@@ -180,6 +187,7 @@ class Evidence:
     alias: str = ""
     requested: str = ""
     ecosystem: str = ""
+    cell: int | None = None
 
 
 @dataclass
