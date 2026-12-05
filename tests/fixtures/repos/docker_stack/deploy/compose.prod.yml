@@ -1,0 +1,5 @@
+services:
+  proxy:
+    image: nginx:latest
+  db:
+    image: postgres:${PG_TAG:-16-alpine}

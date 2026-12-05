@@ -1,0 +1,8 @@
+services:
+  api:
+    build: ./api
+    image: acme/api:dev
+  db:
+    image: postgres:16-alpine
+  cache:
+    image: redis

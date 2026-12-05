@@ -1,0 +1,80 @@
+# Well-known container images that run a *service* next to the app (a database, a cache,
+# a message queue, a web server, ...). An image on this list gets category "service";
+# every other image is a "container image" (spec 5.7 / 5.10).
+#
+# Names are compared in lowercase after Docker Hub's "docker.io/" and "library/" are removed.
+# The last part of a longer name also counts, so "bitnami/redis" and "ghcr.io/x/postgres" match.
+# Add entries freely.
+
+services:
+  # databases
+  - postgres
+  - postgresql
+  - postgis/postgis
+  - mysql
+  - mariadb
+  - mongo
+  - mongodb
+  - cassandra
+  - cockroachdb/cockroach
+  - couchdb
+  - neo4j
+  - clickhouse/clickhouse-server
+  - influxdb
+  - timescale/timescaledb
+  - mcr.microsoft.com/mssql/server
+  - gvenzl/oracle-xe
+  - supabase/postgres
+  - pgvector/pgvector
+  - qdrant/qdrant
+  - chromadb/chroma
+  - weaviate
+  # caches and key-value stores
+  - redis
+  - redis/redis-stack
+  - valkey/valkey
+  - memcached
+  - etcd
+  # queues and streaming
+  - rabbitmq
+  - kafka
+  - confluentinc/cp-kafka
+  - bitnami/kafka
+  - apache/kafka
+  - zookeeper
+  - confluentinc/cp-zookeeper
+  - nats
+  - redpanda
+  - redpandadata/redpanda
+  - eclipse-mosquitto
+  # search
+  - elasticsearch
+  - docker.elastic.co/elasticsearch/elasticsearch
+  - opensearchproject/opensearch
+  - solr
+  - getmeili/meilisearch
+  - typesense/typesense
+  # web servers and proxies
+  - nginx
+  - httpd
+  - traefik
+  - caddy
+  - haproxy
+  - envoyproxy/envoy
+  # storage, mail and tooling services
+  - minio/minio
+  - localstack/localstack
+  - mailhog/mailhog
+  - axllent/mailpit
+  - adminer
+  - dpage/pgadmin4
+  - vault
+  - hashicorp/vault
+  - consul
+  - keycloak
+  - quay.io/keycloak/keycloak
+  # monitoring
+  - prom/prometheus
+  - grafana/grafana
+  - jaegertracing/all-in-one
+  - otel/opentelemetry-collector

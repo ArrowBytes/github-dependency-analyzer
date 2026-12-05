@@ -13,6 +13,7 @@ from analyzer.errors import (
     RepoNotFoundOrPrivate,
     UnsupportedRepo,
 )
+from analyzer.output.json_writer import result_to_dict
 from analyzer.pipeline import NO_TOKEN_LIMITATION, TRUNCATED_LIMITATION, analyze
 
 URL = "https://github.com/octo/demo"
@@ -20,6 +21,7 @@ BASIC_REPO = FIXTURE_REPOS / "python_basic"
 MONOREPO = FIXTURE_REPOS / "mixed_monorepo"
 NODE_FULL = FIXTURE_REPOS / "node_full"
 PYTHON_FULL = FIXTURE_REPOS / "python_full"
+DOCKER_STACK = FIXTURE_REPOS / "docker_stack"
 
 
 @pytest.fixture
@@ -234,23 +236,28 @@ def test_monorepo_backend_files_are_assigned(monorepo_result) -> None:
 
 
 def test_monorepo_dependencies_come_from_each_project(monorepo_result) -> None:
-    """Each workspace member's package.json and the backend's requirements files are read."""
+    """Each workspace member's package.json, the backend's requirements files and the Docker
+    images (the root Compose file belongs to the root Node project) are read."""
     result, _ = monorepo_result
-    assert [(d.name, d.project_id) for d in result.dependencies] == [
-        ("lodash", "node:packages/ui"),
-        ("react", "node:packages/web"),
-        ("fastapi", "python:backend"),
-        ("pytest", "python:backend"),
+    assert [(d.name, d.project_id, d.ecosystem) for d in result.dependencies] == [
+        ("postgres", "node:.", "docker"),
+        ("lodash", "node:packages/ui", "node"),
+        ("react", "node:packages/web", "node"),
+        ("fastapi", "python:backend", "python"),
+        ("pytest", "python:backend", "python"),
+        ("python", "python:backend", "docker"),
     ]
 
 
-def test_monorepo_downloads_only_workspace_configs_and_requirements(monorepo_result) -> None:
-    """Remote-only rule: dependency files only, each once; no source code."""
+def test_monorepo_downloads_only_dependency_files(monorepo_result) -> None:
+    """Remote-only rule: dependency and Docker files only, each once; no source code."""
     _, fake = monorepo_result
     assert len(fake.downloaded) == len(set(fake.downloaded))  # nothing fetched twice
     assert sorted(fake.downloaded) == [
+        "backend/Dockerfile",
         "backend/requirements.txt",
         "backend/requirements/dev.txt",
+        "docker-compose.yml",
         "package-lock.json",
         "package.json",
         "packages/ui/package.json",
@@ -469,3 +476,98 @@ def test_node_full_has_nothing_unparsed_and_no_issues(node_full) -> None:
     assert result.discovery.not_analyzed == []
     assert result.issues == []
     assert result.discovery.monorepo_reason == "Yes, 7 projects (workspaces)"
+
+
+# --- Docker and Compose end to end (docker_stack fixture) -------------------------------------
+
+
+@pytest.fixture(scope="module")
+def docker_stack():
+    """docker_stack: Compose files outside every project, and a Python API with a Dockerfile."""
+    fake = FakeGitHubClient(DOCKER_STACK)
+    return analyze(URL, client=fake), fake
+
+
+def test_docker_stack_rows(docker_stack) -> None:
+    """Images become 'Declared (infrastructure)' rows; Compose files outside every project
+    form the repo-level 'infrastructure:.' group; postgres from two Compose files is one row;
+    the Dockerfile's 'npm install -g pm2' is a Node row of the Python project."""
+    result, _ = docker_stack
+    found = [
+        (d.project_id, d.ecosystem, d.name, d.declared_specs, d.version_certainty)
+        for d in result.dependencies
+    ]
+    assert found == [
+        ("infrastructure:.", "docker", "nginx", ["latest"], "unbounded"),
+        ("infrastructure:.", "docker", "postgres", ["16-alpine"], "constrained"),
+        ("infrastructure:.", "docker", "redis", [], "unbounded"),
+        ("python:api", "python", "fastapi", ["==0.115.0"], "exact"),
+        ("python:api", "node", "pm2", ["5.4.2"], "exact"),
+        ("python:api", "docker", "python", ["3.12-slim"], "constrained"),
+    ]
+    statuses = {d.ecosystem: d.status for d in result.dependencies}
+    assert statuses == {
+        "docker": "Declared (infrastructure)",
+        "python": "Unable to determine",
+        "node": "Unable to determine",
+    }
+    postgres = result.dependencies[1]
+    assert [item.file_path for item in postgres.evidence] == [
+        "deploy/compose.prod.yml",
+        "docker-compose.yml",
+    ]
+
+
+def test_docker_stack_projects_and_links(docker_stack) -> None:
+    """The infrastructure group has no manifest and is not counted as a project; file links
+    show which Dockerfile a Compose service builds and which file pip installs from."""
+    result, _ = docker_stack
+    groups = [(p.id, p.ecosystem, p.has_manifest, p.docker_files) for p in result.projects]
+    assert groups == [
+        ("infrastructure:.", "docker", False, ["deploy/compose.prod.yml", "docker-compose.yml"]),
+        ("python:api", "python", True, ["api/Dockerfile"]),
+    ]
+    links = {
+        p.id: [(link.file, link.line, link.target, link.how) for link in p.file_links]
+        for p in result.projects
+    }
+    assert links == {
+        "infrastructure:.": [("docker-compose.yml", 3, "api/Dockerfile", "compose build")],
+        "python:api": [("api/Dockerfile", 5, "requirements.txt", "pip -r")],
+    }  # fmt: skip
+    assert result.discovery.monorepo is False  # one real project
+
+
+def test_docker_stack_limitations_and_downloads(docker_stack) -> None:
+    """OS packages are named as out of scope; the old 'not parsed yet' note is gone; only
+    dependency and Docker files are downloaded."""
+    result, fake = docker_stack
+    assert any("operating-system packages" in text for text in result.limitations)
+    assert not any("not parsed yet" in text for text in result.limitations)
+    assert sorted(fake.downloaded) == [
+        "api/Dockerfile",
+        "api/requirements.txt",
+        "deploy/compose.prod.yml",
+        "docker-compose.yml",
+    ]
+    assert result.issues == []
+
+
+def test_ecosystem_filter_keeps_images_but_drops_other_installs() -> None:
+    """With 'ecosystem: python' the Dockerfile's Node install is dropped; images stay."""
+    result = analyze(URL, AnalysisConfig(ecosystem="python"), FakeGitHubClient(DOCKER_STACK))
+    assert [(d.ecosystem, d.name) for d in result.dependencies] == [
+        ("docker", "nginx"),
+        ("docker", "postgres"),
+        ("docker", "redis"),
+        ("python", "fastapi"),
+        ("docker", "python"),
+    ]
+
+
+def test_json_output_includes_ecosystem_and_links(docker_stack) -> None:
+    """The saved JSON carries each row's ecosystem and each project's file links."""
+    result, _ = docker_stack
+    data = result_to_dict(result)
+    assert data["dependencies"][0]["ecosystem"] == "docker"
+    assert data["projects"][0]["file_links"][0]["how"] == "compose build"

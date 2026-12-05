@@ -96,6 +96,10 @@ function projectText(project) {
   if (project.docker_files.length > 0) {
     parts.push(`Docker: ${project.docker_files.join(", ")}`);
   }
+  if (project.file_links.length > 0) {
+    const links = project.file_links.map((link) => `${link.file}:${link.line} → ${link.target}`);
+    parts.push(`links: ${links.join(", ")}`);
+  }
   if (project.workspace_root !== null) {
     parts.push(`workspace member of '${project.workspace_root}'`);
   }
@@ -126,6 +130,7 @@ function fillList(listId, texts) {
 function dependencyRow(dependency) {
   const row = document.createElement("tr");
   addCell(row, dependency.project_id);
+  addCell(row, dependency.ecosystem);
   addCell(row, dependency.name);
   addCell(row, dependency.declared_specs.join(", ") || "(none)");
   addCell(row, dependency.version_certainty);
