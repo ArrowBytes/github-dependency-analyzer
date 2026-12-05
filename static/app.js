@@ -135,6 +135,9 @@ function dependencyRow(dependency) {
   addCell(row, dependency.declared_specs.join(", ") || "(none)");
   addCell(row, dependency.version_certainty);
   addCell(row, dependency.status);
+  const confidence = addCell(row, `${dependency.confidence} ${dependency.confidence_score}`);
+  confidence.title = dependency.confidence_breakdown;
+  addCell(row, dependency.purpose);
   const evidenceCell = document.createElement("td");
   dependency.evidence.forEach((item) => {
     const link = document.createElement("a");
@@ -150,9 +153,10 @@ function dependencyRow(dependency) {
   return row;
 }
 
-// Add a plain-text cell to a table row.
+// Add a plain-text cell to a table row and return it.
 function addCell(row, text) {
   const cell = document.createElement("td");
   cell.textContent = text;
   row.append(cell);
+  return cell;
 }

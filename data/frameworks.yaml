@@ -1,0 +1,96 @@
+# Packages that are *frameworks*: they shape the whole application (its structure, how it
+# starts, how requests or pages flow), rather than being one library among many.
+# A package on this list gets category "framework" (spec 5.10).
+#
+# Names are package (install) names, compared after normalization: Python names by PEP 503
+# (lowercase, '_' and '.' become '-'), npm names in lowercase.
+# Add entries freely.
+
+python:
+  # web
+  - django
+  - flask
+  - fastapi
+  - starlette
+  - litestar
+  - pyramid
+  - bottle
+  - tornado
+  - sanic
+  - quart
+  - falcon
+  - aiohttp
+  - cherrypy
+  - web2py
+  - masonite
+  - djangorestframework
+  - django-ninja
+  # apps, UI, data apps
+  - streamlit
+  - gradio
+  - dash
+  - panel
+  - nicegui
+  - reflex
+  - kivy
+  - pyside6
+  - pyqt5
+  - pyqt6
+  - textual
+  # jobs, pipelines, agents
+  - celery
+  - scrapy
+  - airflow
+  - apache-airflow
+  - prefect
+  - dagster
+  - luigi
+  - langchain
+  - llama-index
+  # machine learning
+  - torch
+  - tensorflow
+  - keras
+  - jax
+  - pytorch-lightning
+  - lightning
+
+node:
+  # UI
+  - react
+  - react-native
+  - preact
+  - vue
+  - "@angular/core"
+  - svelte
+  - solid-js
+  - lit
+  - ember-source
+  - backbone
+  - alpinejs
+  - htmx.org
+  - "@builder.io/qwik"
+  - electron
+  # full-stack / meta-frameworks
+  - next
+  - nuxt
+  - "@sveltejs/kit"
+  - "@remix-run/react"
+  - "@remix-run/node"
+  - astro
+  - gatsby
+  - expo
+  - "@redwoodjs/core"
+  # server
+  - express
+  - koa
+  - fastify
+  - hapi
+  - "@hapi/hapi"
+  - "@nestjs/core"
+  - hono
+  - restify
+  - sails
+  - "@adonisjs/core"
+  - "@feathersjs/feathers"
+  - meteor-node-stubs

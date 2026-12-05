@@ -210,7 +210,15 @@ class Issue:
 
 @dataclass
 class Dependency:
-    """One package for one project, with every piece of evidence about it and our decisions."""
+    """One package for one project, with every piece of evidence about it and our decisions.
+
+    conflicts: one sentence per version conflict found (empty: none).
+    confidence / confidence_score / confidence_points / confidence_breakdown: the level
+          (High, Medium, Low), the score 0-100, the points it is made of, and the sentence
+          that explains it (spec 5.10).
+    category / purpose: what kind of thing it is ("framework", "tool", ...) and that combined
+          with its main scope ("runtime framework").
+    """
 
     name: str
     ecosystem: str
@@ -224,6 +232,13 @@ class Dependency:
     declared_specs: list[str]
     evidence: list[Evidence]
     notes: list[str] = field(default_factory=list)
+    conflicts: list[str] = field(default_factory=list)
+    confidence: str = ""
+    confidence_score: int = 0
+    confidence_points: dict[str, int] = field(default_factory=dict)
+    confidence_breakdown: str = ""
+    category: str = ""
+    purpose: str = ""
 
 
 @dataclass

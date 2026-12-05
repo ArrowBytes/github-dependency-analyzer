@@ -1,26 +1,41 @@
-"""Groups evidence into one Dependency per package and decides status and version certainty.
+"""Groups evidence into one Dependency per package and decides about it (spec 5.10).
 
-Still basic (the full decision table of spec 5.10 arrives in M9):
-- evidence is grouped per project, ecosystem and normalized name: Python names by PEP 503, npm
-  names in lowercase, images without Docker Hub's 'docker.io/' and 'library/'; an import is
-  grouped under the package it was matched to (Evidence.package, set by mapping.py: 'yaml'
-  → pyyaml);
-- a name the project declares becomes a dependency. It is 'Declared and observed' (status rule
-  2) when an import of it was found, when a package.json script runs its command (M5a), or,
-  for type definitions (@types/x, types-x, x-stubs), when 'x' is imported; a package seen only
-  through a dynamic import stays 'Unable to determine' (rule 5); a container image is
-  'Declared (infrastructure)' (M6);
-- a name that is imported but not declared is 'Observed but not declared' (rule 4), with
-  scope 'test' if it is only imported by test files, else 'runtime (inferred)'; when only a
-  dynamic import loads it, it is 'Unable to determine'. Imports of Python's standard library,
-  of Node's own modules and of the repository's other packages give no row of their own;
-- names seen only in lockfiles or constraints files are dependencies of dependencies and are
-  just counted (transitive_counts);
-- every other status is 'Unable to determine' until M9.
+Grouping: evidence is grouped per project, ecosystem and normalized name (the "merge key"):
+Python names by PEP 503, npm names in lowercase, images without Docker Hub's 'docker.io/' and
+'library/'. An import is grouped under the package mapping.py matched it to ('yaml' → pyyaml).
+A name the project declares, or imports, becomes a dependency; names seen only in lockfiles or
+constraints files are dependencies of dependencies and are just counted (transitive_counts).
+
+Status, first match wins:
+1. a version conflict (conflicts.py) → 'Conflicting declaration';
+2. declared and observed: imported, run by a package.json script, or type definitions
+   (@types/x, types-x, x-stubs) whose package 'x' is imported → 'Declared and observed';
+3. declared, not observed, and the project's source files were scanned → 'Declared but not
+   observed', with a note that this is not proof the package is unused;
+4. imported but not declared → 'Observed but not declared' (scope 'test' if only test files
+   import it, else 'runtime (inferred)'). Imports of Python's standard library, of Node's own
+   modules and of the repository's other packages give no row of their own;
+5. anything else (imports not analyzed, only a dynamic import) → 'Unable to determine'.
+A container image is 'Declared (infrastructure)' unless its digests conflict. The 'observed'
+field is kept whatever the status.
+
+Then each dependency gets its version certainty (version_certainty: 'conflicting' first),
+its confidence (confidence.py), category and purpose (categories.py). Tools, plugins, type
+definitions and peer packages that are not observed get the note "commonly used without
+being imported".
 """
 
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 
+from analyzer.categories import (
+    TOOL,
+    TYPE_DEFINITIONS,
+    category_of,
+    purpose_of,
+    stub_base,
+)
+from analyzer.confidence import Facts, confidence_of
+from analyzer.conflicts import find_conflicts
 from analyzer.mapping import (
     IMPORT_MAP,
     NAMESPACE,
@@ -38,6 +53,8 @@ STATUS_UNABLE = "Unable to determine"
 STATUS_DECLARED_OBSERVED = "Declared and observed"
 STATUS_OBSERVED_NOT_DECLARED = "Observed but not declared"
 STATUS_INFRASTRUCTURE = "Declared (infrastructure)"
+STATUS_CONFLICTING = "Conflicting declaration"
+STATUS_DECLARED_NOT_OBSERVED = "Declared but not observed"
 DECLARING_KINDS = frozenset({"declared", "infrastructure"})
 # imports that give no row of their own: the standard library, Node's own modules, and other
 # packages of this repository
@@ -53,6 +70,12 @@ NOTE_NOT_FOUND = {
     "missing from that list may be missed).",
     "node": "No import or require() of this package was found in the scanned source files.",
 }
+NOTE_NOT_PROOF = (
+    "Not proof the dependency is unused: dynamic loading, generated code, unsupported files or "
+    "incomplete inspection may limit this."
+)
+NOTE_USED_WITHOUT_IMPORT = "Commonly used without being imported (a {what})."
+NOTE_WORKSPACE = "Workspace package: its version comes from this repository itself."
 NOTE_DYNAMIC_ONLY = (
     "Only loaded by a dynamic import (importlib / __import__ / import()), which does not show "
     "that the code really uses it."
@@ -138,19 +161,6 @@ def import_index(groups: dict[GroupKey, list[Evidence]]) -> ImportIndex:
     return index
 
 
-def stub_base(name: str, ecosystem: str) -> str | None:
-    """The package a type-definition package describes: '@types/react' → react,
-    '@types/babel__core' → @babel/core, 'types-requests' and 'requests-stubs' → requests."""
-    if ecosystem == "node" and name.startswith("@types/"):
-        base = name.removeprefix("@types/")
-        return "@" + base.replace("__", "/", 1) if "__" in base else base
-    if ecosystem == "python" and name.startswith("types-"):
-        return name.removeprefix("types-")
-    if ecosystem == "python" and name.endswith("-stubs"):
-        return name.removesuffix("-stubs")
-    return None
-
-
 def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
     """Per project: how many names appear only in lockfiles/constraints (not declared directly).
 
@@ -193,47 +203,121 @@ def build_dependency(
     """Turn all the evidence for one package (or image) in one project into a Dependency."""
     project_id, ecosystem, name = key
     declarations = [item for item in items if is_declaration(item)]
-    scripts = sorted({item.location for item in items if item.kind == "referenced"})
     imports = [item for item in items if item.kind == "observed"]
-    static_imports = [item for item in imports if "dynamic" not in item.tags]
     base = stub_base(name, ecosystem)
     typed = base is not None and base in (imported or {}).get((project_id, ecosystem), set())
+    observed_by = observation(ecosystem, declarations, items, typed)
+    uncertain = not declarations and any(map(is_uncertain, imports))
+    scanned = project_id in scanned_projects and project_id.startswith(f"{ecosystem}:")
+    status, notes = status_and_notes(items, ecosystem, observed_by, scanned, base)
+    conflicts = find_conflicts(items, ecosystem)
     certainty, source, resolved = version_certainty(items, ecosystem)
-    notes = [f"Run by package.json script(s): {', '.join(scripts)}."] if scripts else []
-    notes += mapping_notes(imports)
-    scopes = sorted({item.scope for item in declarations})
-    if not declarations:
-        status = STATUS_OBSERVED_NOT_DECLARED if static_imports else STATUS_UNABLE
-        notes += [] if static_imports else [NOTE_DYNAMIC_ONLY]
-        notes += [NOTE_MAPPING_UNCERTAIN] if any(map(is_uncertain, imports)) else []
-        notes += [NOTE_FROM_LOCKFILE] if any("lock-entry" in i.tags for i in items) else []
-        scopes = ["test" if all(item.scope == "test" for item in imports) else SCOPE_INFERRED]
-    elif ecosystem == "docker":
-        status = STATUS_INFRASTRUCTURE
-    elif scripts or static_imports:
-        status = STATUS_DECLARED_OBSERVED
-    elif typed:
-        status = STATUS_DECLARED_OBSERVED
-        notes.append(f"Type definitions for '{base}', which is imported, so they count as used.")
-    elif imports:
-        status, notes = STATUS_UNABLE, [*notes, NOTE_DYNAMIC_ONLY]
+    if conflicts:
+        status, certainty, source, resolved = STATUS_CONFLICTING, "conflicting", "conflict", None
+    if source == "workspace package":
+        notes.append(NOTE_WORKSPACE)
+    if declarations:
+        scopes = sorted({item.scope for item in declarations})
     else:
-        scanned = project_id in scanned_projects and project_id.startswith(f"{ecosystem}:")
-        status, notes = STATUS_UNABLE, [NOTE_NOT_FOUND[ecosystem] if scanned else NOTE_NO_IMPORTS]
+        scopes = ["test" if all(item.scope == "test" for item in imports) else SCOPE_INFERRED]
+    category = category_of(name, ecosystem, items, uncertain)
+    notes += used_without_import_note(category, declarations, observed_by)
+    confidence = confidence_of(
+        Facts(
+            declared=bool(declarations),
+            certainty=certainty,
+            version_source=source,
+            observed_by=observed_by,
+            conflict=bool(conflicts),
+            uncertain=uncertain,
+        )
+    )
     return Dependency(
         name=name,
         ecosystem=ecosystem,
         project_id=project_id,
         scopes=scopes,
         status=status,
-        observed=bool(scripts or imports or typed),
+        observed=bool(observed_by) and observed_by != "image",
         version_certainty=certainty,
         version_source=source,
         resolved_version=resolved,
         declared_specs=sorted({item.version_spec for item in declarations if item.version_spec}),
         evidence=items,
         notes=notes,
+        conflicts=conflicts,
+        confidence=confidence.level,
+        confidence_score=confidence.score,
+        confidence_points=confidence.points,
+        confidence_breakdown=confidence.breakdown,
+        category=category,
+        purpose=purpose_of(scopes, category),
     )
+
+
+def observation(
+    ecosystem: str, declarations: list[Evidence], items: list[Evidence], typed: bool
+) -> str:
+    """How the package was seen in use, strongest first: 'image' (a declared container image
+    is in use by definition), 'import' (static), 'script' (package.json script), 'types'
+    (type definitions whose package is imported), 'dynamic' (only a dynamic import), ''."""
+    imports = [item for item in items if item.kind == "observed"]
+    if ecosystem == "docker" and declarations:
+        return "image"
+    if any("dynamic" not in item.tags for item in imports):
+        return "import"
+    if any(item.kind == "referenced" for item in items):
+        return "script"
+    if typed:
+        return "types"
+    return "dynamic" if imports else ""
+
+
+def status_and_notes(
+    items: list[Evidence], ecosystem: str, observed_by: str, scanned: bool, base: str | None
+) -> tuple[str, list[str]]:
+    """Status rules 2-5 (rule 1, a conflict, is applied afterwards) and their notes."""
+    declared = any(is_declaration(item) for item in items)
+    imports = [item for item in items if item.kind == "observed"]
+    scripts = sorted({item.location for item in items if item.kind == "referenced"})
+    notes = [f"Run by package.json script(s): {', '.join(scripts)}."] if scripts else []
+    notes += mapping_notes(imports)
+    if not declared:
+        static = observed_by == "import"
+        notes += [] if static else [NOTE_DYNAMIC_ONLY]
+        notes += [NOTE_MAPPING_UNCERTAIN] if any(map(is_uncertain, imports)) else []
+        notes += [NOTE_FROM_LOCKFILE] if any("lock-entry" in i.tags for i in items) else []
+        return (STATUS_OBSERVED_NOT_DECLARED if static else STATUS_UNABLE), notes
+    if observed_by == "image":
+        return STATUS_INFRASTRUCTURE, notes
+    if observed_by in ("import", "script"):
+        return STATUS_DECLARED_OBSERVED, notes
+    if observed_by == "types":
+        notes.append(f"Type definitions for '{base}', which is imported, so they count as used.")
+        return STATUS_DECLARED_OBSERVED, notes
+    if observed_by == "dynamic":
+        return STATUS_UNABLE, [*notes, NOTE_DYNAMIC_ONLY]
+    if scanned:
+        return STATUS_DECLARED_NOT_OBSERVED, [NOTE_NOT_FOUND[ecosystem], NOTE_NOT_PROOF]
+    return STATUS_UNABLE, [NOTE_NO_IMPORTS]
+
+
+def used_without_import_note(
+    category: str, declarations: list[Evidence], observed_by: str
+) -> list[str]:
+    """Tools, plugins, type definitions and peer packages are often used without being
+    imported; say so when one of them was not observed."""
+    if observed_by or not declarations:
+        return []
+    if category == TOOL:
+        what = "tool or plugin"
+    elif category == TYPE_DEFINITIONS:
+        what = "type-definition package"
+    elif any(item.scope == "peer" or "peer" in item.tags for item in declarations):
+        what = "peer dependency"
+    else:
+        return []
+    return [NOTE_USED_WITHOUT_IMPORT.format(what=what)]
 
 
 def mapping_notes(imports: list[Evidence]) -> list[str]:
