@@ -17,9 +17,9 @@ from analyzer.reconcile import reconcile, transitive_counts
 from analyzer.url_parser import RepoRef, parse_github_url
 
 SCOPE_LIMITATIONS = [
-    "Docker and Compose files are found but not parsed yet.",
     "Source-code imports are not analyzed yet, so no dependency can be confirmed as used.",
 ]
+INFRASTRUCTURE_ID = "infrastructure:."
 NO_TOKEN_LIMITATION = (
     "No GitHub token was found in .env, so GitHub allows only 60 API calls per hour."
 )
@@ -46,12 +46,14 @@ def analyze(
     config_entries = workspace_files(tree, config)
     config_files = client.download_files(owner, repo, sha, config_entries, max_bytes)
     projects, discovery, discovery_issues = discover(tree, config, config_files.texts)
+    projects = with_infrastructure_group(projects, discovery)
     parsed = parse_dependency_files(
         projects,
         tree,
         lambda entries: client.download_files(owner, repo, sha, entries, max_bytes),
         prefetched={entry.path: config_files.texts.get(entry.path) for entry in config_entries},
     )
+    parsed.evidence = wanted_evidence(parsed.evidence, config)
     add_line_links(snapshot, parsed.evidence)
     discovery.not_analyzed = sorted(
         discovery.not_analyzed + parsed.not_analyzed, key=lambda item: item.path
@@ -67,7 +69,7 @@ def analyze(
         discovery=discovery,
         projects=projects,
         dependencies=reconcile(parsed.evidence),
-        limitations=collect_limitations(client, tree, discovery, missed),
+        limitations=collect_limitations(client, tree, discovery, missed, parsed.os_package_lines),
         issues=tree_issues(tree) + config_files.issues + discovery_issues + parsed.issues,
     )
 
@@ -88,6 +90,33 @@ def take_snapshot(client: GitHubClient, repo_ref: RepoRef) -> Snapshot:
     )
 
 
+def with_infrastructure_group(projects: list[Project], discovery: Discovery) -> list[Project]:
+    """Add the repo-level 'infrastructure:.' group for Docker files outside every project folder.
+
+    It is not a real project (no manifest), so discovery's project count is not changed.
+    """
+    if not discovery.repo_docker_files:
+        return projects
+    group = Project(
+        id=INFRASTRUCTURE_ID,
+        path=".",
+        ecosystem="docker",
+        has_manifest=False,
+        docker_files=list(discovery.repo_docker_files),
+    )
+    return sorted([*projects, group], key=lambda project: (project.path, project.ecosystem))
+
+
+def wanted_evidence(evidence: list[Evidence], config: AnalysisConfig) -> list[Evidence]:
+    """With 'ecosystem: python' (or node), drop packages a Dockerfile installs for the other one.
+
+    Images are always kept.
+    """
+    if config.ecosystem == "auto":
+        return evidence
+    return [item for item in evidence if item.ecosystem in ("", "docker", config.ecosystem)]
+
+
 def add_line_links(snapshot: Snapshot, evidence: list[Evidence]) -> None:
     """Give each evidence item its permanent GitHub link to the exact line at the snapshot."""
     for item in evidence:
@@ -102,7 +131,11 @@ def count_transitive(projects: list[Project], evidence: list[Evidence]) -> None:
 
 
 def collect_limitations(
-    client: GitHubClient, tree: Tree, discovery: Discovery, missed: list[str]
+    client: GitHubClient,
+    tree: Tree,
+    discovery: Discovery,
+    missed: list[str],
+    os_package_lines: int = 0,
 ) -> list[str]:
     """Everything the reader should know that limits how complete this result is."""
     limitations = list(SCOPE_LIMITATIONS)
@@ -119,6 +152,11 @@ def collect_limitations(
         limitations.append(
             f"{len(discovery.not_analyzed)} file(s) were found but not analyzed because their "
             "format is not supported yet (see 'Found but not analyzed')."
+        )
+    if os_package_lines:
+        limitations.append(
+            f"{os_package_lines} Dockerfile RUN line(s) install operating-system packages "
+            "(apt-get, apk, ...); those are out of scope and not listed."
         )
     if missed:
         limitations.append(

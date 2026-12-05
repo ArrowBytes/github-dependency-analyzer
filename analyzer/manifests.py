@@ -1,4 +1,4 @@
-"""Download and parse every Python and Node dependency file discovery found.
+"""Download and parse every dependency file discovery found: Python, Node and Docker.
 
 requirements files can include others with '-r' (more requirements) and '-c' (constraints).
 Rule (owner decision): every file is parsed exactly once, as itself. An include only makes sure
@@ -7,19 +7,23 @@ its target is downloaded and parsed too. A target that discovery did not already
 collected first and the files parsed afterwards, so a '-c' target is known to be a constraints
 file before it is read. A 'seen' set stops include loops.
 
-A Node lockfile shared by a workspace is downloaded once and parsed once per project that uses
-it (Job.more_projects). package.json files that discovery already downloaded are not fetched
-again.
+A file shared by several projects (a Node workspace's lockfile) is downloaded once and parsed
+once per project (Job.more_projects); its issues are reported once. A Docker file shared by
+several projects in one folder (a Python and a Node project) is parsed once and each clue is
+given to one project only (owner decision): pip installs to the Python project, npm installs
+to the Node project, images and file links to the first project. package.json files that
+discovery already downloaded are not fetched again.
 """
 
 import posixpath
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from analyzer.discovery import is_requirements_file
+from analyzer.discovery import is_docker_file, is_requirements_file
 from analyzer.github_client import Downloads, Tree, TreeEntry
 from analyzer.models import Evidence, Issue, NotAnalyzed, Project
 from analyzer.parsers import (
+    docker,
     node_locks,
     node_package_json,
     node_pnpm,
@@ -57,6 +61,10 @@ FILE_NAMES = {
     "npm-shrinkwrap.json": NPM_LOCK,
     "yarn.lock": YARN_LOCK,
     "pnpm-lock.yaml": PNPM_LOCK,
+}
+DOCKER_PARSERS: dict[str, Callable[[str, str, Project], docker.DockerFileResult]] = {
+    docker.DOCKERFILE: docker.parse_dockerfile,
+    docker.COMPOSE: docker.parse_compose,
 }
 Parser = Callable[[str, str, Project], tuple[list[Evidence], list[Issue]]]
 PARSERS: dict[str, Parser] = {
@@ -105,6 +113,7 @@ class ParsedFiles:
     issues: list[Issue] = field(default_factory=list)
     missed: list[str] = field(default_factory=list)
     not_analyzed: list[NotAnalyzed] = field(default_factory=list)
+    os_package_lines: int = 0  # Dockerfile RUN lines installing OS packages (out of scope)
 
 
 def parser_kind(path: str) -> str | None:
@@ -114,14 +123,16 @@ def parser_kind(path: str) -> str | None:
         return FILE_NAMES[name]
     if is_requirements_file(path):
         return REQUIREMENTS
+    if is_docker_file(path):
+        return docker.DOCKERFILE if docker.path_is_dockerfile(path) else docker.COMPOSE
     return None
 
 
 def initial_jobs(projects: list[Project]) -> dict[str, Job]:
-    """A job for every manifest and lockfile of every project (all of them have a parser)."""
+    """A job for every manifest, lockfile and Docker file of every project."""
     jobs: dict[str, Job] = {}
     for project in projects:
-        for path in project.manifests + project.lockfiles:
+        for path in project.manifests + project.lockfiles + project.docker_files:
             kind = parser_kind(path)
             if kind is None:
                 continue  # discovery only assigns files that have a parser
@@ -164,15 +175,35 @@ def parse_dependency_files(
 
 
 def parse_job(job: Job, text: str, result: ParsedFiles) -> None:
-    """Parse one downloaded file for each of its projects and collect what it gives."""
-    for project in job.projects:
+    """Parse one downloaded file for each of its projects and collect what it gives.
+
+    The file's issues are the same for every project, so they are taken from the first parse
+    only. Docker files are parsed once, and each clue goes to one owner (docker_owner).
+    """
+    if job.parser in DOCKER_PARSERS:
+        found = DOCKER_PARSERS[job.parser](job.path, text, job.project)
+        for item in found.evidence:
+            item.project_id = docker_owner(item.ecosystem, job.projects).id
+        result.evidence.extend(found.evidence)
+        result.issues.extend(found.issues)
+        result.os_package_lines += found.os_package_lines
+        job.project.file_links.extend(found.links)
+        return
+    for number, project in enumerate(job.projects):
         evidence, issues = run_parser(job, text, project)
         result.evidence.extend(evidence)
-        result.issues.extend(issues)
+        if number == 0:
+            result.issues.extend(issues)
     if job.parser == PYPROJECT:
         result.not_analyzed.extend(python_pyproject.find_not_analyzed(job.path, text))
     if job.parser == PACKAGE_JSON:
         job.project.info = node_package_json.project_info(text)
+
+
+def docker_owner(ecosystem: str, projects: list[Project]) -> Project:
+    """The project a Docker-file clue belongs to: the first project of the clue's ecosystem
+    (python for pip installs, node for npm installs), else the first project (images)."""
+    return next((project for project in projects if project.ecosystem == ecosystem), projects[0])
 
 
 def follow_includes(

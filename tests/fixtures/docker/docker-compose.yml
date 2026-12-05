@@ -1,0 +1,24 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    image: myorg/api:latest
+  web:
+    build: ./frontend
+  db:
+    image: postgres:${POSTGRES_TAG:-16}
+  cache:
+    image: docker.io/library/redis
+  proxy:
+    image: "traefik:latest"
+  queue:
+    image: ghcr.io/acme/worker@sha256:abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd
+  search:
+    image: localhost:5000/search:${SEARCH_TAG}
+  mystery:
+    image: ${REGISTRY}/thing:1.0
+  stack:
+    extends:
+      file: common.yml
+      service: base

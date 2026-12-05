@@ -3,9 +3,11 @@
 Still basic (the full decision table of spec 5.10 arrives in M9):
 - only names a project declares directly become dependencies; names seen only in lockfiles or
   constraints files are dependencies of dependencies and are just counted (transitive_counts);
-- names are compared per ecosystem: Python names by PEP 503, npm names in lowercase;
+- names are compared per ecosystem: Python names by PEP 503, npm names in lowercase, images
+  without Docker Hub's 'docker.io/' and 'library/';
 - no imports are scanned yet. A Node package whose command is run by a package.json script is
-  'Declared and observed' (status rule 2, owner decision); every other status is
+  'Declared and observed' (status rule 2, owner decision); a container image is
+  'Declared (infrastructure)' (spec 5.10, owner decision M6); every other status is
   'Unable to determine'.
 """
 
@@ -17,6 +19,8 @@ from analyzer.parsers.npm_spec import exact_version
 
 STATUS_UNABLE = "Unable to determine"
 STATUS_DECLARED_OBSERVED = "Declared and observed"
+STATUS_INFRASTRUCTURE = "Declared (infrastructure)"
+DECLARING_KINDS = frozenset({"declared", "infrastructure"})
 NOTE_NO_IMPORTS = (
     "Source-code imports are not analyzed yet, so it is unknown whether this dependency is used."
 )
@@ -24,24 +28,28 @@ UNKNOWN_VERSION_TAGS = frozenset({"env-var", "local", "url", "catalog"})
 
 
 def is_declaration(item: Evidence) -> bool:
-    """True for a real declaration (not a lockfile entry and not a '-c' constraint)."""
-    return item.kind == "declared" and "constraint" not in item.tags
+    """True for a real declaration or image (not a lockfile entry, not a '-c' constraint)."""
+    return item.kind in DECLARING_KINDS and "constraint" not in item.tags
 
 
-def ecosystem_of(project_id: str) -> str:
-    """'python' or 'node', from a project id such as 'node:packages/web'."""
-    return project_id.split(":", 1)[0]
+GroupKey = tuple[str, str, str]  # (project id, ecosystem, normalized name)
 
 
-def group_evidence(evidence: list[Evidence]) -> dict[tuple[str, str], list[Evidence]]:
-    """Group evidence by (project, normalized name), keeping file order inside each group.
+def ecosystem_of(item: Evidence) -> str:
+    """The clue's ecosystem: its own ('docker' for images), else its project's ('node:web')."""
+    if item.ecosystem:
+        return item.ecosystem
+    prefix = item.project_id.split(":", 1)[0]
+    return "docker" if prefix == "infrastructure" else prefix
 
-    The project id starts with the ecosystem, so this is also the spec's merge key
-    (project, ecosystem, name).
-    """
-    groups: dict[tuple[str, str], list[Evidence]] = {}
+
+def group_evidence(evidence: list[Evidence]) -> dict[GroupKey, list[Evidence]]:
+    """Group evidence by the spec's merge key (project, ecosystem, normalized name), keeping
+    file order inside each group."""
+    groups: dict[GroupKey, list[Evidence]] = {}
     for item in evidence:
-        key = (item.project_id, normalize_name(item.raw_name, ecosystem_of(item.project_id)))
+        ecosystem = ecosystem_of(item)
+        key = (item.project_id, ecosystem, normalize_name(item.raw_name, ecosystem))
         groups.setdefault(key, []).append(item)
     return groups
 
@@ -49,11 +57,11 @@ def group_evidence(evidence: list[Evidence]) -> dict[tuple[str, str], list[Evide
 def reconcile(evidence: list[Evidence]) -> list[Dependency]:
     """One Dependency per directly declared package; sorted by project, then name."""
     dependencies = [
-        build_dependency(project_id, name, items)
-        for (project_id, name), items in group_evidence(evidence).items()
+        build_dependency(key, items)
+        for key, items in group_evidence(evidence).items()
         if any(is_declaration(item) for item in items)
     ]
-    return sorted(dependencies, key=lambda dependency: (dependency.project_id, dependency.name))
+    return sorted(dependencies, key=lambda d: (d.project_id, d.name, d.ecosystem))
 
 
 def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
@@ -63,7 +71,7 @@ def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
     are not counted.
     """
     counts: dict[str, int] = {}
-    for (project_id, _), items in group_evidence(evidence).items():
+    for (project_id, _, _), items in group_evidence(evidence).items():
         if all("workspace" in item.tags for item in items):
             continue
         if not any(is_declaration(item) for item in items):
@@ -71,27 +79,34 @@ def transitive_counts(evidence: list[Evidence]) -> dict[str, int]:
     return counts
 
 
-def build_dependency(project_id: str, name: str, items: list[Evidence]) -> Dependency:
-    """Turn all the evidence for one package in one project into a Dependency."""
-    ecosystem = ecosystem_of(project_id)
+def build_dependency(key: GroupKey, items: list[Evidence]) -> Dependency:
+    """Turn all the evidence for one package (or image) in one project into a Dependency."""
+    project_id, ecosystem, name = key
     declarations = [item for item in items if is_declaration(item)]
     scripts = sorted({item.location for item in items if item.kind == "referenced"})
     certainty, source, resolved = version_certainty(items, ecosystem)
+    if ecosystem == "docker":
+        status, notes = STATUS_INFRASTRUCTURE, []
+    elif scripts:
+        status, notes = (
+            STATUS_DECLARED_OBSERVED,
+            [f"Run by package.json script(s): {', '.join(scripts)}."],
+        )
+    else:
+        status, notes = STATUS_UNABLE, [NOTE_NO_IMPORTS]
     return Dependency(
         name=name,
         ecosystem=ecosystem,
         project_id=project_id,
         scopes=sorted({item.scope for item in declarations}),
-        status=STATUS_DECLARED_OBSERVED if scripts else STATUS_UNABLE,
+        status=status,
         observed=bool(scripts),
         version_certainty=certainty,
         version_source=source,
         resolved_version=resolved,
         declared_specs=sorted({item.version_spec for item in declarations if item.version_spec}),
         evidence=items,
-        notes=[f"Run by package.json script(s): {', '.join(scripts)}."]
-        if scripts
-        else [NOTE_NO_IMPORTS],
+        notes=notes,
     )
 
 
@@ -106,6 +121,8 @@ def version_certainty(
     unknown: only versions we cannot know (environment variable, local path, plain URL,
     pnpm catalog).
     """
+    if ecosystem == "docker":
+        return image_certainty(items)
     exact = exact_version if ecosystem == "node" else exact_pin  # '1.2.3' vs '==1.2.3'
     declarations = [item for item in items if is_declaration(item)]
     constraints = [item for item in items if "constraint" in item.tags]
@@ -135,6 +152,21 @@ def version_certainty(
     if declarations and all(UNKNOWN_VERSION_TAGS & set(item.tags) for item in declarations):
         return "unknown", "unable to determine", None
     return "unbounded", "none", None
+
+
+def image_certainty(items: list[Evidence]) -> tuple[str, str, str | None]:
+    """Container images: a digest is exact; a tag can be moved (constrained); 'latest' or no
+    tag is unbounded; a tag hidden in a variable is unknown. The first rule that fits wins."""
+    for tag, certainty, source in (
+        ("image-digest", "exact", "image digest"),
+        ("image-tag", "constrained", "image tag"),
+        ("image-latest", "unbounded", "latest tag"),
+        ("image-untagged", "unbounded", "no tag"),
+    ):
+        for item in items:
+            if tag in item.tags:
+                return certainty, source, item.ref if certainty == "exact" else None
+    return "unknown", "unable to determine", None
 
 
 def matching_locks(locks: list[Evidence], declarations: list[Evidence]) -> list[Evidence]:

@@ -71,6 +71,12 @@ def codes(issues: list[Issue]) -> list[str]:
         ("yarn.lock", "yarn-lock"),
         ("tools/pnpm-lock.yaml", "pnpm-lock"),
         ("bun.lock", None),
+        ("Dockerfile", "dockerfile"),
+        ("api/Dockerfile.prod", "dockerfile"),
+        ("deploy/web.dockerfile", "dockerfile"),
+        ("docker-compose.yml", "compose"),
+        ("deploy/compose.prod.yaml", "compose"),
+        ("dockerfile-notes.txt", None),
     ],
 )
 def test_parser_kind(path: str, kind: str | None) -> None:
@@ -288,3 +294,68 @@ def test_files_without_a_parser_get_no_job() -> None:
     """A safety net: a file name no parser knows is skipped instead of crashing."""
     project = Project(id="node:.", path=".", ecosystem="node", manifests=["bun.lock"])
     assert initial_jobs([project]) == {}
+
+
+# --- Docker files (M6) ------------------------------------------------------------------------
+
+SHARED_DOCKERFILE = (
+    "FROM python:3.12\n"
+    "RUN apt-get install -y curl\n"
+    "RUN pip install -r requirements.txt gunicorn $EXTRA\n"
+    "RUN npm install -g pm2@5\n"
+)
+
+
+def test_a_dockerfile_shared_by_two_projects_is_attached_once() -> None:
+    """A Dockerfile in a folder with a Python and a Node project (owner decision): downloaded
+    and parsed once; the image and links go to the first project, pip installs to the Python
+    project, npm installs to the Node project; issues and OS-package lines counted once."""
+    files = {
+        "app/requirements.txt": "flask\n",
+        "app/package.json": "{}",
+        "app/Dockerfile": SHARED_DOCKERFILE,
+    }
+    fake = FakeFiles(files)
+    projects, _, _ = discover(fake.tree, AnalysisConfig(), {})
+    parsed = parse_dependency_files(projects, fake.tree, fake.download)
+    assert fake.rounds[0].count("app/Dockerfile") == 1
+    docker_clues = [
+        (item.raw_name, item.project_id, item.ecosystem)
+        for item in parsed.evidence
+        if item.file_path == "app/Dockerfile"
+    ]
+    assert docker_clues == [
+        ("python", "node:app", "docker"),
+        ("gunicorn", "python:app", "python"),
+        ("pm2", "node:app", "node"),
+    ]
+    assert codes(parsed.issues) == ["UNRESOLVED_VARIABLE"]
+    assert parsed.os_package_lines == 1
+    assert [(p.id, [link.target for link in p.file_links]) for p in projects] == [
+        ("node:app", ["requirements.txt"]),
+        ("python:app", []),
+    ]
+
+
+def test_a_docker_file_of_one_project_keeps_every_clue() -> None:
+    """Owned by a Node project only: its pip installs still belong to it (owner decision)."""
+    parsed, _ = run({"web/package.json": "{}", "web/Dockerfile": SHARED_DOCKERFILE})
+    owners = {item.project_id for item in parsed.evidence if item.file_path == "web/Dockerfile"}
+    assert owners == {"node:web"}
+
+
+def test_docker_links_are_kept_on_the_owning_project() -> None:
+    """'pip install -r' and Compose 'build:' links land on the project that owns the file."""
+    files = {
+        "api/requirements.txt": "flask\n",
+        "api/Dockerfile": "FROM python:3.12\nRUN pip install -r requirements.txt\n",
+        "api/docker-compose.yml": "services:\n  api:\n    build: .\n",
+    }
+    fake = FakeFiles(files)
+    projects, _, _ = discover(fake.tree, AnalysisConfig(), {})
+    parse_dependency_files(projects, fake.tree, fake.download)
+    links = [(link.file, link.line, link.target, link.how) for link in projects[0].file_links]
+    assert links == [
+        ("api/Dockerfile", 2, "requirements.txt", "pip -r"),
+        ("api/docker-compose.yml", 3, "api/Dockerfile", "compose build"),
+    ]

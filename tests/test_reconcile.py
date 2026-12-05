@@ -3,9 +3,15 @@
 import pytest
 
 from analyzer.models import Evidence
-from analyzer.normalize import normalize_name, normalize_npm_name, normalize_python_name
+from analyzer.normalize import (
+    normalize_image_name,
+    normalize_name,
+    normalize_npm_name,
+    normalize_python_name,
+)
 from analyzer.reconcile import (
     STATUS_DECLARED_OBSERVED,
+    STATUS_INFRASTRUCTURE,
     STATUS_UNABLE,
     exact_pin,
     reconcile,
@@ -387,3 +393,125 @@ def test_python_lock_entries_ignore_the_matching_rule() -> None:
     """Python lockfiles record no ranges; the first exact lock version is still used."""
     items = [declared("flask", ">=3"), locked("flask", "==3.0.3")]
     assert version_certainty(items, "python") == ("exact", "lockfile", "3.0.3")
+
+
+# --- Docker images (M6) -----------------------------------------------------------------------
+
+DIGEST = "sha256:" + "ab" * 32
+
+
+def image(
+    name: str,
+    tags: list[str],
+    tag: str = "",
+    ref: str = "",
+    project_id: str = "python:.",
+    scope: str = "runtime",
+) -> Evidence:
+    """An image clue from a Dockerfile or Compose file."""
+    return Evidence(
+        kind="infrastructure",
+        raw_name=name,
+        version_spec=tag,
+        file_path="Dockerfile",
+        line=1,
+        line_text=f"FROM {name}",
+        project_id=project_id,
+        scope=scope,
+        tags=tags,
+        ref=ref,
+        ecosystem="docker",
+    )
+
+
+@pytest.mark.parametrize(
+    ("raw", "normalized"),
+    [
+        ("Postgres", "postgres"),
+        ("docker.io/library/redis", "redis"),
+        ("index.docker.io/library/redis", "redis"),
+        ("registry-1.docker.io/bitnami/redis", "bitnami/redis"),
+        ("library/nginx", "nginx"),
+        ("ghcr.io/Org/App", "ghcr.io/org/app"),
+        ("localhost:5000/app", "localhost:5000/app"),
+    ],
+)
+def test_normalize_image_name(raw: str, normalized: str) -> None:
+    """Images: lowercase; Docker Hub's 'docker.io/' and 'library/' removed (spec 5.10)."""
+    assert normalize_image_name(raw) == normalized
+    assert normalize_name(raw, "docker") == normalized
+
+
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [
+        ([image("a", ["image-digest"], "1", DIGEST)], ("exact", "image digest", DIGEST)),
+        ([image("a", ["image-tag"], "1")], ("constrained", "image tag", None)),
+        ([image("a", ["image-latest"], "latest")], ("unbounded", "latest tag", None)),
+        ([image("a", ["image-untagged"])], ("unbounded", "no tag", None)),
+        ([image("a", ["env-var"])], ("unknown", "unable to determine", None)),
+        (
+            [image("a", ["image-tag"], "1"), image("a", ["image-digest"], "1", DIGEST)],
+            ("exact", "image digest", DIGEST),
+        ),
+        (
+            [image("a", ["env-var"]), image("a", ["image-latest"], "latest")],
+            ("unbounded", "latest tag", None),
+        ),
+    ],
+)
+def test_image_version_certainty(items: list[Evidence], expected: tuple) -> None:
+    """Digest exact > tag constrained > latest/no tag unbounded > variable unknown."""
+    assert version_certainty(items, "docker") == expected
+
+
+def test_images_are_infrastructure_rows() -> None:
+    """Spellings of one image merge; status 'Declared (infrastructure)', no import note."""
+    found = reconcile(
+        [
+            image("redis", ["image-tag"], "7"),
+            image("docker.io/library/redis", ["image-tag"], "7.2", scope="build"),
+        ]
+    )
+    assert len(found) == 1
+    row = found[0]
+    assert (row.name, row.ecosystem, row.status, row.notes) == (
+        "redis",
+        "docker",
+        STATUS_INFRASTRUCTURE,
+        [],
+    )
+    assert (row.declared_specs, row.scopes, len(row.evidence)) == (
+        ["7", "7.2"],
+        ["build", "runtime"],
+        2,
+    )
+
+
+def test_same_name_in_two_ecosystems_stays_two_rows() -> None:
+    """The 'redis' Python package and the 'redis' image are different dependencies; so are a
+    Node package installed by a Dockerfile and the Python project's own packages."""
+    pip_installed = declared("redis", ">=5")
+    npm_installed = declared("pm2", "5")
+    npm_installed.ecosystem = "node"
+    found = reconcile([pip_installed, image("redis", ["image-tag"], "7"), npm_installed])
+    assert [(row.name, row.ecosystem) for row in found] == [
+        ("pm2", "node"),
+        ("redis", "docker"),
+        ("redis", "python"),
+    ]
+    assert [row.project_id for row in found] == ["python:."] * 3
+
+
+def test_repo_level_infrastructure_group_is_docker() -> None:
+    """Clues of the 'infrastructure:.' group without their own ecosystem count as docker."""
+    item = image("nginx", ["image-latest"], "latest", project_id="infrastructure:.")
+    item.ecosystem = ""
+    assert [(row.ecosystem, row.status) for row in reconcile([item])] == [
+        ("docker", STATUS_INFRASTRUCTURE)
+    ]
+
+
+def test_images_are_not_counted_as_transitive() -> None:
+    """Images are declared clues, so they never add to the transitive count."""
+    assert transitive_counts([image("a", ["image-tag"], "1")]) == {}

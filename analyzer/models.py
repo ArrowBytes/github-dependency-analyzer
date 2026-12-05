@@ -53,6 +53,20 @@ class Snapshot:
 
 
 @dataclass
+class FileLink:
+    """One file pointing at another, e.g. a Dockerfile line 'pip install -r requirements.txt'.
+
+    target is the path as written in the file (inside a container it may not match the repo).
+    how says what made the link: "pip -r", "pip -c" or "compose build".
+    """
+
+    file: str
+    line: int
+    target: str
+    how: str
+
+
+@dataclass
 class Project:
     """One Python or Node.js project inside the repository (a folder + an ecosystem).
 
@@ -62,6 +76,9 @@ class Project:
     workspace_root is the folder of the Node workspace this project is a member of, if any.
     info holds facts about a Node project that are not dependencies: its package "name",
     "engines.<tool>" (e.g. engines.node = ">=18") and "packageManager" (e.g. "pnpm@9.1.0").
+    file_links lists Docker files pointing at other files (requirements files, Dockerfiles).
+    The repo-level "infrastructure:." group (ecosystem "docker") holds Docker files that sit
+    outside every project folder.
     transitive_ignored_count counts lockfile/constraint names the project does not declare
     directly (dependencies of dependencies, out of scope).
     """
@@ -78,6 +95,7 @@ class Project:
     source_files_total: int = 0
     workspace_root: str | None = None
     info: dict[str, str] = field(default_factory=dict)
+    file_links: list[FileLink] = field(default_factory=list)
     transitive_ignored_count: int = 0
 
 
@@ -124,14 +142,19 @@ class Discovery:
 class Evidence:
     """One clue: 'file X, line N, says package Y, version Z'. Parsers only ever produce these.
 
-    kind: "declared" (manifest), "resolved" (lockfile) or "referenced" (a package's command used
-          in package.json "scripts"); later also observed/infrastructure.
-    source_type: the kind of file, e.g. "requirements", "pipfile", "package-json", "npm-lock".
+    kind: "declared" (manifest or Dockerfile RUN install), "resolved" (lockfile), "referenced"
+          (a package's command used in package.json "scripts") or "infrastructure" (a container
+          image from a Dockerfile or Compose file); later also observed.
+    ecosystem: "python", "node" or "docker"; empty means the project's own ecosystem.
+    source_type: the kind of file, e.g. "requirements", "package-json", "npm-lock", "dockerfile".
     tags: short labels, e.g. "lock-entry", "constraint", "editable", "local", "git",
-          "git-commit", "git-branch", "url", "env-var", "workspace", "alias", "bundled".
+          "git-commit", "git-branch", "url", "env-var", "workspace", "alias", "bundled";
+          images: "image-digest", "image-tag", "image-latest", "image-untagged", "service",
+          "copy-from".
     extras / marker: PEP 508 extras ("security") and environment marker ('python_version<"3.12"').
     location / ref: the git URL or local path (no passwords) and the git branch or commit; for a
-          script reference, location is the script's name.
+          script reference, location is the script's name; for an image, location is the
+          reference as written after variables are filled in, and ref is its digest.
     alias: the name a Node package is installed under when it is an alias
           ('"my-react": "npm:react@18"' → raw_name "react", alias "my-react").
     requested: the exact version text a Node project asked for: in package.json the spec as
@@ -156,6 +179,7 @@ class Evidence:
     ref: str = ""
     alias: str = ""
     requested: str = ""
+    ecosystem: str = ""
 
 
 @dataclass
