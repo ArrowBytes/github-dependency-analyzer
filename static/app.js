@@ -102,11 +102,13 @@ function showError(error) {
   messageBox.hidden = false;
 }
 
-// Fill in every results section from the analysis JSON, then draw the graphs.
+// Fill in every results section from the analysis JSON. The graphs are drawn later, when
+// their tab is first opened (see openGraphs).
 function showResults(data) {
-  document.getElementById("snapshot-stamp").textContent = data.snapshot.stamp;
+  showStamp(data.snapshot);
   showDownloads(data.run);
   showSummary(data.summary);
+  showCards(data.summary);
   fillRows("settings-rows", Object.entries(data.config).map(([key, value]) => [key, settingText(value)]));
   const notProof = PAGE.notProof;
   document.getElementById("not-proof").textContent = notProof[0].toLowerCase() + notProof.slice(1);
@@ -121,20 +123,117 @@ function showResults(data) {
     "not-analyzed",
     data.discovery.not_analyzed.map((item) => `${item.path} (${item.reason})`),
   );
-  document.getElementById("dependency-count").textContent = data.dependencies.length;
   const rows = document.getElementById("dependency-rows");
   rows.replaceChildren(...data.dependencies.flatMap(dependencyRows));
-  document.getElementById("observation-count").textContent = data.observations.length;
   const observations = data.observations.map(observationItem);
   if (observations.length === 0) {
     observations.push(textItem("(none)"));
   }
   document.getElementById("observations").replaceChildren(...observations);
-  results.hidden = false; // before drawing: a hidden container has no size to draw into
-  showGraphs(data.graphs, PAGE.colors, PAGE.bigGraphNodes);
+  setTabCount("dependency-count", data.dependencies.length);
+  setTabCount("observation-count", data.observations.length);
+  setTabCount("project-count", data.projects.length);
+  setTabCount("limitations-count", data.limitations.length + data.issues.length);
+  pendingGraphs = data.graphs;
+  results.hidden = false;
+  selectTab(document.getElementById("tab-dependencies"), false); // a new run starts here
 }
 
-// The summary: INCOMPLETE warning, overall confidence with its reasons, and the numbers.
+// The stamp bar: "owner/repo @ branch · commit abc1234 · committed … · analyzed …".
+// The commit links to GitHub; hovering it shows the commit message.
+function showStamp(snapshot) {
+  const repo = document.createElement("strong");
+  repo.textContent = `${snapshot.owner}/${snapshot.repo}`;
+  const branch = document.createElement("code");
+  branch.textContent = snapshot.branch;
+  const commit = githubLink(
+    `https://github.com/${snapshot.owner}/${snapshot.repo}/commit/${snapshot.sha}`,
+    snapshot.sha.slice(0, 7),
+  );
+  commit.className = "mono";
+  commit.title = snapshot.commit_message;
+  document.getElementById("snapshot-stamp").replaceChildren(
+    repo, " @ ", branch, " · commit ", commit,
+    ` · committed ${utcTime(snapshot.commit_date)} · analyzed ${utcTime(snapshot.analyzed_at)}`,
+  );
+}
+
+// "2026-10-30T15:05:20Z" → "2026-10-30 15:05 UTC" (GitHub and the analyzer use UTC).
+function utcTime(isoTime) {
+  return `${isoTime.slice(0, 16).replace("T", " ")} UTC`;
+}
+
+// The five summary cards. The overall-confidence card also lists its reasons.
+function showCards(summary) {
+  const confidence = summary.by_confidence;
+  setCard("card-dependencies", summary.dependency_count,
+    ["High", "Medium", "Low"].map((level) => `${level} ${confidence[level] || 0}`).join(" · "));
+  const severities = summary.observations;
+  const observations = Object.values(severities).reduce((total, count) => total + count, 0);
+  setCard("card-observations", observations,
+    `${severities.warning || 0} warning(s) · ${severities.info || 0} info`);
+  setCard("card-projects", summary.project_count, `Monorepo: ${summary.monorepo_reason}`);
+  setCard("card-files", `${summary.source_files_scanned} / ${summary.source_files_total}`,
+    `${summary.files_examined} of ${summary.files_total} repository files used`);
+}
+
+// Set one card's big value and its small note.
+function setCard(id, value, note) {
+  document.getElementById(id).textContent = String(value);
+  document.getElementById(`${id}-note`).textContent = note;
+}
+
+// A tab's count, shown as "(7)".
+function setTabCount(id, count) {
+  document.getElementById(id).textContent = `(${count})`;
+}
+
+// ---- Tabs ----
+// Plain buttons with role="tab" (index.html). Click or arrow keys select a tab; only the
+// selected tab is in the Tab-key order (tabindex 0), the others are reached with the arrows.
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+tabs.forEach((tab) => tab.addEventListener("click", () => selectTab(tab, false)));
+document.querySelector('[role="tablist"]').addEventListener("keydown", (event) => {
+  const index = tabs.indexOf(document.activeElement);
+  if (index === -1) return;
+  const moves = {
+    ArrowRight: (index + 1) % tabs.length,
+    ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+    Home: 0,
+    End: tabs.length - 1,
+  };
+  if (!(event.key in moves)) return;
+  event.preventDefault();
+  selectTab(tabs[moves[event.key]], true);
+});
+
+// Show one tab's panel and hide the others; focus the tab when chosen with the keyboard.
+function selectTab(selected, focus) {
+  tabs.forEach((tab) => {
+    const isSelected = tab === selected;
+    tab.setAttribute("aria-selected", String(isSelected));
+    tab.tabIndex = isSelected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !isSelected;
+  });
+  if (focus) selected.focus();
+  if (selected.id === "tab-graphs") openGraphs();
+}
+
+// The graphs of the latest run, until they are drawn. A graph cannot be drawn into a hidden
+// tab (its box has no size yet), so they are drawn the first time the Graphs tab is opened.
+let pendingGraphs = null;
+function openGraphs() {
+  if (pendingGraphs !== null) {
+    showGraphs(pendingGraphs, PAGE.colors, PAGE.bigGraphNodes);
+    pendingGraphs = null;
+  } else {
+    // Already drawn: the window may have changed size while the tab was hidden.
+    Object.values(graphNetworks).forEach((network) => network.redraw());
+  }
+}
+
+// The summary: INCOMPLETE warning, overall confidence with its reasons (in its card), and the
+// numbers under "More details".
 function showSummary(summary) {
   const incomplete = document.getElementById("incomplete");
   incomplete.hidden = !summary.incomplete;
@@ -144,7 +243,7 @@ function showSummary(summary) {
     : "";
   const level = document.getElementById("overall-level");
   level.textContent = summary.overall_confidence.level;
-  level.className = `level level-${summary.overall_confidence.level}`;
+  level.className = `card-value level level-${summary.overall_confidence.level}`;
   fillList("overall-reasons", summary.overall_confidence.reasons);
   const api = summary.api_usage;
   let apiText = `${api.calls_used} call(s) used`;
@@ -205,7 +304,8 @@ function showDownloads(run) {
     const link = document.createElement("a");
     link.href = `/download/${encodeURIComponent(run.id)}/${file}`;
     link.textContent = text;
-    link.className = "download";
+    link.className = "download outline"; // Pico draws a link with role="button" as a button
+    link.setAttribute("role", "button");
     return link;
   });
   document.getElementById("downloads").replaceChildren(...links);
@@ -309,6 +409,7 @@ function dependencyRows(dependency) {
   addCell(row, dependency.purpose);
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "evidence-button outline secondary";
   button.textContent = `Show ${dependency.evidence.length}`;
   button.setAttribute("aria-expanded", "false");
   const buttonCell = document.createElement("td");

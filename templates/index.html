@@ -1,49 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GitHub Dependency Analyzer</title>
+  <!-- Pico CSS (vendored, so the page works offline) first; our own style.css on top. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/pico.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1>GitHub Dependency Analyzer</h1>
+<main class="container">
+  <header class="page-header">
+    <h1>GitHub Dependency Analyzer</h1>
+    <p class="tagline">Evidence-based direct dependencies of a public GitHub repository.</p>
+  </header>
 
   <form id="analyze-form" novalidate>
-    <label for="repo-url">Public GitHub repository URL</label><br>
-    <input id="repo-url" type="text" placeholder="https://github.com/owner/repo" size="60">
-    <button id="analyze-button" type="submit">Analyze</button>
+    <label for="repo-url">Public GitHub repository URL</label>
+    <div class="url-row">
+      <input id="repo-url" type="text" placeholder="https://github.com/owner/repo"
+             autocomplete="off" spellcheck="false">
+      <button id="analyze-button" type="submit">Analyze</button>
+    </div>
     <div id="url-error" class="error-text" hidden></div>
 
     <!-- Every field with a name is sent as an option of the same name (spec 5.2). The starting
          values come from the config file in use (defaults < YAML file < these fields). -->
-    <details id="advanced">
+    <details id="advanced" class="advanced">
       <summary>Advanced options</summary>
-      <fieldset id="options">
-        <label><input type="checkbox" name="include_dev" {{ "checked" if config.include_dev }}>
-          Include dev dependencies</label><br>
-        <label><input type="checkbox" name="include_tests" {{ "checked" if config.include_tests }}>
-          Include test files</label><br>
-        <label><input type="checkbox" name="analyze_imports" {{ "checked" if config.analyze_imports }}>
-          Analyze source imports</label><br>
+      <fieldset id="options" class="options-grid">
+        <label><input type="checkbox" role="switch" name="include_dev" {{ "checked" if config.include_dev }}>
+          Include dev dependencies</label>
+        <label><input type="checkbox" role="switch" name="include_tests" {{ "checked" if config.include_tests }}>
+          Include test files</label>
+        <label><input type="checkbox" role="switch" name="analyze_imports" {{ "checked" if config.analyze_imports }}>
+          Analyze source imports</label>
         <label>Ecosystem
           <select name="ecosystem">
             {% for value, text in [("auto", "Auto"), ("python", "Python"), ("node", "Node.js")] %}
             <option value="{{ value }}" {{ "selected" if config.ecosystem == value }}>{{ text }}</option>
             {% endfor %}
-          </select></label><br>
+          </select></label>
         <label>Output
           <select name="output">
             {% for value, text in [("both", "Both"), ("json", "JSON"), ("report", "Report")] %}
             <option value="{{ value }}" {{ "selected" if config.output == value }}>{{ text }}</option>
             {% endfor %}
-          </select></label><br>
+          </select></label>
         <label>Max source files
           <input type="number" name="max_source_files" min="1" max="5000" step="1"
-                 value="{{ config.max_source_files }}"></label><br>
+                 value="{{ config.max_source_files }}"></label>
         <label>Max source file size (MB)
           <input type="number" name="max_file_size_mb" min="0.001" max="20" step="any"
-                 value="{{ config.max_file_size_mb }}"></label><br>
+                 value="{{ config.max_file_size_mb }}"></label>
         <label>Only analyze this subfolder (optional)
           <input type="text" name="subfolder" placeholder="e.g. backend" value="{{ config.subfolder }}"></label>
       </fieldset>
@@ -51,7 +60,7 @@
     </details>
   </form>
 
-  <p id="spinner" hidden>Analyzing… this can take a few seconds.</p>
+  <p id="spinner" aria-busy="true" hidden>Analyzing… this can take a few seconds.</p>
 
   <!-- One box for problems: red for errors, yellow for warnings (e.g. the rate-limit stop). -->
   <div id="message-box" class="error-box" role="alert" hidden>
@@ -61,66 +70,119 @@
   </div>
 
   <section id="results" hidden>
-    <p id="snapshot-stamp" class="stamp"></p>
-    <p id="downloads"></p>
+    <!-- Which exact version was analyzed, and the saved files. -->
+    <div class="stamp-bar">
+      <p id="snapshot-stamp" class="stamp"></p>
+      <p id="downloads" class="downloads"></p>
+    </div>
 
-    <h2>Summary</h2>
-    <p id="incomplete" class="warning-box" hidden></p>
-    <p>Overall analysis confidence: <span id="overall-level" class="level"></span></p>
-    <ul id="overall-reasons"></ul>
-    <table class="facts"><tbody id="summary-rows"></tbody></table>
-    <details>
-      <summary>Settings used</summary>
+    <p id="incomplete" class="banner banner-warning" hidden></p>
+
+    <div class="cards">
+      <article class="card">
+        <span class="card-label">Direct dependencies</span>
+        <span id="card-dependencies" class="card-value"></span>
+        <span id="card-dependencies-note" class="card-note"></span>
+      </article>
+      <article class="card card-wide">
+        <span class="card-label">Overall confidence</span>
+        <span id="overall-level" class="card-value level"></span>
+        <ul id="overall-reasons" class="card-reasons"></ul>
+      </article>
+      <article class="card">
+        <span class="card-label">Observations</span>
+        <span id="card-observations" class="card-value"></span>
+        <span id="card-observations-note" class="card-note"></span>
+      </article>
+      <article class="card">
+        <span class="card-label">Projects</span>
+        <span id="card-projects" class="card-value"></span>
+        <span id="card-projects-note" class="card-note"></span>
+      </article>
+      <article class="card">
+        <span class="card-label">Source files scanned</span>
+        <span id="card-files" class="card-value"></span>
+        <span id="card-files-note" class="card-note"></span>
+      </article>
+    </div>
+
+    <details class="more-details">
+      <summary>More details</summary>
+      <table class="facts"><tbody id="summary-rows"></tbody></table>
+      <h4>Settings used</h4>
       <table class="facts"><tbody id="settings-rows"></tbody></table>
     </details>
 
-    <h2>Limitations</h2>
-    <p class="note">"Declared but not observed" is <span id="not-proof"></span></p>
-    <ul id="limitations"></ul>
-    <h3>Problems met while reading files (<span id="issue-count"></span>)</h3>
-    <ul id="issues"></ul>
+    <!-- Tabs: plain buttons with ARIA roles; app.js handles clicks and arrow keys. -->
+    <div class="tabs" role="tablist" aria-label="Results">
+      <button type="button" role="tab" id="tab-dependencies" aria-controls="panel-dependencies"
+              aria-selected="true">Dependencies <span id="dependency-count" class="count"></span></button>
+      <button type="button" role="tab" id="tab-observations" aria-controls="panel-observations"
+              aria-selected="false" tabindex="-1">Observations <span id="observation-count" class="count"></span></button>
+      <button type="button" role="tab" id="tab-graphs" aria-controls="panel-graphs"
+              aria-selected="false" tabindex="-1">Graphs</button>
+      <button type="button" role="tab" id="tab-projects" aria-controls="panel-projects"
+              aria-selected="false" tabindex="-1">Projects <span id="project-count" class="count"></span></button>
+      <button type="button" role="tab" id="tab-limitations" aria-controls="panel-limitations"
+              aria-selected="false" tabindex="-1">Limitations &amp; issues <span id="limitations-count" class="count"></span></button>
+    </div>
 
-    <h2>Projects</h2>
-    <ul id="projects"></ul>
-    <h3>Found but not analyzed</h3>
-    <ul id="not-analyzed"></ul>
+    <section id="panel-dependencies" class="panel" role="tabpanel" aria-labelledby="tab-dependencies" tabindex="0">
+      <p class="note">Click a row to see its evidence: every clue, linked to the exact line on GitHub.</p>
+      <div class="table-wrap">
+        <table class="dependency-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Name</th>
+              <th>Version</th>
+              <th>Version certainty</th>
+              <th>Status</th>
+              <th>Confidence</th>
+              <th>Purpose (scope + category)</th>
+              <th>Evidence</th>
+            </tr>
+          </thead>
+          <tbody id="dependency-rows"></tbody>
+        </table>
+      </div>
+    </section>
 
-    <h2>Dependencies (<span id="dependency-count"></span>)</h2>
-    <p class="note">Click a row to see its evidence: every clue, linked to the exact line on GitHub.</p>
-    <table>
-      <thead>
-        <tr>
-          <th>Project</th>
-          <th>Name</th>
-          <th>Version</th>
-          <th>Version certainty</th>
-          <th>Status</th>
-          <th>Confidence</th>
-          <th>Purpose (scope + category)</th>
-          <th>Evidence</th>
-        </tr>
-      </thead>
-      <tbody id="dependency-rows"></tbody>
-    </table>
+    <section id="panel-observations" class="panel" role="tabpanel" aria-labelledby="tab-observations" tabindex="0" hidden>
+      <p class="note">Dependency-management observations, not vulnerability findings.</p>
+      <ul id="observations" class="observation-list"></ul>
+    </section>
 
-    <h2>Observations (<span id="observation-count"></span>)</h2>
-    <p class="note">Dependency-management observations, not vulnerability findings.</p>
-    <ul id="observations"></ul>
+    <section id="panel-graphs" class="panel" role="tabpanel" aria-labelledby="tab-graphs" tabindex="0" hidden>
+      <p class="legend">
+        {% for status, color in page_settings.colors.status.items() %}
+        <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
+        {% endfor %}
+      </p>
+      <p class="graph-filter"><label for="graph-project">Show:</label>
+        <select id="graph-project"></select>
+        <span id="graph-note" class="note"></span></p>
+      <h3>Project graph: repository → project → direct dependency</h3>
+      <div id="project-graph" class="graph"></div>
+      <h3>Evidence graph: file → declares / resolves / imports / references → dependency</h3>
+      <div id="evidence-graph" class="graph"></div>
+    </section>
 
-    <h2>Graphs</h2>
-    <p class="legend">
-      {% for status, color in page_settings.colors.status.items() %}
-      <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
-      {% endfor %}
-    </p>
-    <p><label for="graph-project">Show:</label>
-      <select id="graph-project"></select>
-      <span id="graph-note" class="note"></span></p>
-    <h3>Project graph: repository → project → direct dependency</h3>
-    <div id="project-graph" class="graph"></div>
-    <h3>Evidence graph: file → declares / resolves / imports / references → dependency</h3>
-    <div id="evidence-graph" class="graph"></div>
+    <section id="panel-projects" class="panel" role="tabpanel" aria-labelledby="tab-projects" tabindex="0" hidden>
+      <ul id="projects" class="project-list"></ul>
+      <h3>Found but not analyzed</h3>
+      <ul id="not-analyzed"></ul>
+    </section>
+
+    <section id="panel-limitations" class="panel" role="tabpanel" aria-labelledby="tab-limitations" tabindex="0" hidden>
+      <p class="note">"Declared but not observed" is <span id="not-proof"></span></p>
+      <h3>Limitations</h3>
+      <ul id="limitations"></ul>
+      <h3>Problems met while reading files (<span id="issue-count"></span>)</h3>
+      <ul id="issues"></ul>
+    </section>
   </section>
+</main>
 
   <script>
     // Fixed settings from the server: graph colours, the big-graph limit, a disclaimer text.
