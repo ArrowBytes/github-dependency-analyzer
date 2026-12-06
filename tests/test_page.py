@@ -1,6 +1,7 @@
-"""Tests for the analyzer page (spec 5.1, Phase 1): its Advanced options, its sections and the
-scripts it loads. The page's JavaScript itself is checked in the browser (see PROGRESS.md)."""
+"""Tests for the analyzer page (spec 5.1): its Advanced options, its sections, tabs, styles and
+the scripts it loads. The page's JavaScript itself is checked in the browser (see PROGRESS.md)."""
 
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -26,7 +27,17 @@ RESULT_IDS = [
     "graph-project",
     "project-graph",
     "evidence-graph",
+    "projects",
+    "not-analyzed",
+    "issues",
+    "settings-rows",
+    "incomplete",
+    "card-dependencies",
+    "card-observations",
+    "card-projects",
+    "card-files",
 ]
+TABS = ["dependencies", "observations", "graphs", "projects", "limitations"]
 
 
 class Fields(HTMLParser):
@@ -38,6 +49,9 @@ class Fields(HTMLParser):
         self.options: dict[str, list[tuple[str, bool]]] = {}
         self.ids: list[str] = []
         self.scripts: list[str] = []
+        self.stylesheets: list[str] = []
+        self.roles: dict[str, list[dict[str, str | None]]] = {}
+        self.theme = ""
         self.select = ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -55,6 +69,12 @@ class Fields(HTMLParser):
             self.options[self.select].append((values["value"] or "", "selected" in values))
         if tag == "script" and values.get("src"):
             self.scripts.append(values["src"] or "")
+        if tag == "link" and values.get("rel") == "stylesheet":
+            self.stylesheets.append(values["href"] or "")
+        if "role" in values:
+            self.roles.setdefault(values["role"] or "", []).append(values)
+        if tag == "html":
+            self.theme = values.get("data-theme") or ""
 
     def handle_endtag(self, tag: str) -> None:
         """Leave a select."""
@@ -159,7 +179,33 @@ def test_page_loads_the_graph_scripts(tmp_path: Path) -> None:
     ]
 
 
-@pytest.mark.parametrize("path", ["/static/vendor/vis-network.min.js", "/static/graphs.js"])
+def test_page_uses_local_styles_in_dark_theme(tmp_path: Path) -> None:
+    """Pico CSS from static/vendor (no CDN), then our style.css; dark theme."""
+    fields = page(tmp_path)
+    assert fields.stylesheets == ["/static/vendor/pico.min.css", "/static/style.css"]
+    assert fields.theme == "dark"
+
+
+def test_tabs_point_to_their_panels(tmp_path: Path) -> None:
+    """Five tabs with ARIA roles; each controls an existing panel labelled by it; only the
+    first is selected and in the Tab-key order."""
+    fields = page(tmp_path)
+    tabs = fields.roles["tab"]
+    assert [tab["id"] for tab in tabs] == [f"tab-{name}" for name in TABS]
+    assert [tab["aria-selected"] for tab in tabs] == ["true", "false", "false", "false", "false"]
+    assert [tab.get("tabindex") for tab in tabs] == [None, "-1", "-1", "-1", "-1"]
+    panels = {panel["id"]: panel for panel in fields.roles["tabpanel"]}
+    for tab in tabs:
+        panel = panels[tab["aria-controls"] or ""]
+        assert panel["aria-labelledby"] == tab["id"]
+    assert ["hidden" in panel for panel in panels.values()] == [False, True, True, True, True]
+    assert len(fields.roles["tablist"]) == 1
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/static/vendor/vis-network.min.js", "/static/graphs.js", "/static/vendor/pico.min.css"],
+)
 def test_scripts_are_served(tmp_path: Path, path: str) -> None:
     """The scripts are served by the app itself (no internet needed)."""
     app = create_app(output_root=tmp_path, config_file_finder=lambda: None)
@@ -198,3 +244,13 @@ def test_options_from_the_page_are_accepted(tmp_path: Path) -> None:
     data = response.get_json()
     assert data["config"]["include_dev"] is False
     assert data["run"]["files"] == ["analysis.json"]
+
+
+def test_vendored_styles_load_nothing_from_the_internet() -> None:
+    """pico.min.css has no @import and only inline data: URLs, so the page works offline."""
+    css = (Path(__file__).resolve().parents[1] / "static" / "vendor" / "pico.min.css").read_text(
+        encoding="utf-8"
+    )
+    assert "@import" not in css
+    urls = re.findall(r"url\(([^)]*)\)", css)
+    assert urls and all(url.strip("\"'").startswith("data:") for url in urls)

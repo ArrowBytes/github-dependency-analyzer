@@ -1,29 +1,207 @@
-/* Basic styling only; the polished look comes at the end (spec 5.1, Phase 2). */
-body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 1100px; }
-input, button { font-size: 1rem; padding: 0.3rem 0.5rem; }
-.error-text { color: #b00020; margin-top: 0.3rem; }
-.error-box { border: 1px solid #b00020; background: #fdecee; padding: 0.8rem; margin: 1rem 0; }
-.warning-box { border: 1px solid #b38600; background: #fff8e1; padding: 0.8rem; margin: 1rem 0; }
-.error-box p, .warning-box p { margin: 0.3rem 0; }
-.stamp { background: #eef3fb; padding: 0.6rem; font-family: ui-monospace, monospace; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #ccc; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
-th { background: #f4f4f4; }
-.note { color: #555; font-style: italic; margin-top: 0; }
-.observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.3rem 0; }
-.observation-info { border-left: 4px solid #9db3d6; padding-left: 0.4rem; margin: 0.3rem 0; }
-.download { display: inline-block; margin-right: 1rem; padding: 0.3rem 0.7rem; border: 1px solid #1565c0; border-radius: 4px; text-decoration: none; }
-fieldset { border: 1px solid #ccc; margin: 0.5rem 0; line-height: 2; }
-.level { font-weight: bold; }
-.level-High { color: #2e7d32; }
-.level-Medium { color: #a06b00; }
-.level-Low { color: #c62828; }
-.facts { width: auto; }
-.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: middle; }
-.legend span.item { margin-right: 1rem; white-space: nowrap; }
+/* The analyzer page's own styles, on top of Pico CSS (static/vendor/pico.min.css).
+   Every colour and spacing comes from the variables below, so the look is changed in one place.
+   Pico reads its own --pico-* variables; we point the main ones at ours. */
+
+:root[data-theme="dark"] {
+  /* Surfaces and text */
+  --bg: #0f1217;
+  --surface: #161a21;
+  --surface-2: #1d222b;
+  --border: #2a303a;
+  --text: #e4e7ec;
+  --muted: #98a2b3;
+  /* The one accent colour (buttons, links, the selected tab) */
+  --accent: #5b9df9;
+  --accent-hover: #7ab0fb;
+  --accent-text: #0b1220;
+  /* Messages */
+  --error: #f26d6d;
+  --error-bg: #2a1517;
+  --warning: #f2c14e;
+  --warning-bg: #2a2313;
+  /* Confidence levels, readable on the dark background */
+  --level-high: #5cc87a;
+  --level-medium: #f2c14e;
+  --level-low: #f26d6d;
+  /* Spacing and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --radius: 10px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Pico's variables, pointed at ours */
+  --pico-background-color: var(--bg);
+  --pico-color: var(--text);
+  --pico-muted-color: var(--muted);
+  --pico-muted-border-color: var(--border);
+  --pico-primary: var(--accent);
+  --pico-primary-hover: var(--accent-hover);
+  --pico-primary-background: var(--accent);
+  --pico-primary-hover-background: var(--accent-hover);
+  --pico-primary-border: var(--accent);
+  --pico-primary-hover-border: var(--accent-hover);
+  --pico-primary-inverse: var(--accent-text);
+  --pico-card-background-color: var(--surface);
+  --pico-card-sectioning-background-color: var(--surface-2);
+  --pico-form-element-background-color: var(--surface);
+  --pico-form-element-border-color: var(--border);
+  --pico-table-border-color: var(--border);
+  --pico-code-background-color: var(--surface-2);
+  --pico-border-radius: var(--radius);
+  --pico-font-family-monospace: var(--mono);
+}
+
+body { background: var(--bg); }
+main.container { padding-block: var(--space-4) var(--space-5); }
+
+/* Monospace only where text is code-like: versions, paths, commits, code lines. */
+code, .mono { font-family: var(--mono); font-size: 0.85em; }
+code { white-space: pre-wrap; word-break: break-all; padding: 0.1em 0.3em; }
+
+/* ---- Header and URL box ---- */
+.page-header { margin-bottom: var(--space-4); }
+.page-header h1 { margin-bottom: var(--space-1); }
+.tagline { color: var(--muted); margin: 0; }
+
+.url-row { display: flex; gap: var(--space-2); }
+.url-row input { flex: 1; margin-bottom: 0; font-size: 1.1rem; padding-block: 0.8rem; }
+.url-row button { width: auto; margin-bottom: 0; padding-inline: var(--space-4); }
+.error-text { color: var(--error); margin-top: var(--space-2); }
+
+.advanced { margin-top: var(--space-3); }
+.advanced summary { color: var(--muted); }
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.options-grid label { margin-bottom: 0; }
+.options-grid select, .options-grid input:not([type="checkbox"]) { margin-top: var(--space-1); margin-bottom: 0; }
+
+/* ---- Messages ---- */
+.error-box, .warning-box, .banner {
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin: var(--space-3) 0;
+  border: 1px solid;
+}
+.error-box { border-color: var(--error); background: var(--error-bg); }
+.warning-box, .banner-warning { border-color: var(--warning); background: var(--warning-bg); }
+.error-box strong { color: var(--error); }
+.warning-box strong { color: var(--warning); }
+.error-box p, .warning-box p { margin: var(--space-1) 0; }
+#message-hint { color: var(--muted); }
+#spinner { color: var(--muted); margin-top: var(--space-3); }
+
+/* ---- Stamp bar and downloads ---- */
+.stamp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.stamp { margin: 0; color: var(--muted); }
+.stamp strong { color: var(--text); }
+.downloads { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.download { font-size: 0.9rem; padding: var(--space-1) var(--space-3); }
+
+/* ---- Summary cards ---- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.card { margin: 0; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
+.card-wide { grid-column: span 2; }
+.card-label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.card-value { font-size: 1.8rem; font-weight: 600; line-height: 1.2; }
+.card-note { color: var(--muted); font-size: 0.9rem; }
+.card-reasons { margin: var(--space-1) 0 0; padding-left: var(--space-3); font-size: 0.9rem; color: var(--muted); }
+.card-reasons li { margin-bottom: var(--space-1); list-style: disc; }
+
+.level { font-weight: 600; }
+.level-High { color: var(--level-high); }
+.level-Medium { color: var(--level-medium); }
+.level-Low { color: var(--level-low); }
+
+.more-details { margin: var(--space-3) 0 var(--space-4); }
+.more-details summary { color: var(--muted); }
+.facts { width: auto; min-width: 50%; }
+.facts th { color: var(--muted); font-weight: 500; white-space: nowrap; }
+
+/* ---- Tabs ---- */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;              /* on a phone the tab bar scrolls sideways */
+  scrollbar-width: thin;
+}
+.tabs [role="tab"] {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  box-shadow: none;
+  white-space: nowrap;
+}
+.tabs [role="tab"]:hover { color: var(--text); background: none; }
+.tabs [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.count { color: var(--muted); font-size: 0.9em; }
+.panel { padding-top: var(--space-3); }
+.panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+/* ---- Tables and lists ---- */
+.table-wrap { overflow-x: auto; }   /* wide tables scroll inside their box, not the page */
+.dependency-table { font-size: 0.9rem; }
+.dependency-table td { vertical-align: top; }
+/* Only long code-like text may break anywhere; ordinary words never split. */
+.dependency-table a, .dependency-table code { overflow-wrap: anywhere; }
 tr.dependency { cursor: pointer; }
-tr.dependency:hover { background: #f7f9fc; }
-tr.evidence-row > td { background: #fafafa; }
-code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; }
-.graph { height: 640px; border: 1px solid #ccc; margin: 0.5rem 0 1.5rem; }
+tr.dependency:hover td { background: var(--surface-2); }
+tr.evidence-row > td { background: var(--surface); padding: var(--space-3); }
+tr.evidence-row table { margin-bottom: 0; font-size: 0.85rem; }
+.evidence-button { width: auto; margin: 0; padding: 0.15rem 0.6rem; font-size: 0.8rem; white-space: nowrap; }
+
+.note { color: var(--muted); font-style: italic; }
+.observation-list li, .project-list li { margin-bottom: var(--space-2); overflow-wrap: anywhere; }
+.observation-warning { border-left: 3px solid var(--warning); padding-left: var(--space-2); list-style: none; }
+.observation-info { border-left: 3px solid var(--accent); padding-left: var(--space-2); list-style: none; }
+
+/* ---- Graphs ---- */
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: middle; }
+.legend .item { margin-right: var(--space-3); white-space: nowrap; display: inline-block; }
+.graph-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.graph-filter select { width: auto; margin: 0; }
+/* Light box for now: vis-network's default dark labels need it (graph colours for dark: step 6). */
+.graph { height: 600px; border: 1px solid var(--border); border-radius: var(--radius); background: #f4f6f9; margin: var(--space-2) 0 var(--space-4); }
 .graph-tooltip { max-width: 420px; white-space: normal; }
+
+/* ---- Phone width ---- */
+@media (max-width: 600px) {
+  .url-row { flex-direction: column; }
+  .url-row button { width: 100%; }
+  .card-wide { grid-column: auto; }
+  .card-value { font-size: 1.5rem; }
+  .graph { height: 420px; }
+}
