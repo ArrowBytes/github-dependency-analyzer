@@ -37,6 +37,26 @@ RESULT_IDS = [
     "card-projects",
     "card-files",
 ]
+HELP_KEYS = {
+    "include_dev",
+    "include_tests",
+    "analyze_imports",
+    "ecosystem",
+    "output",
+    "max_source_files",
+    "max_file_size_mb",
+    "subfolder",
+    "dependencies",
+    "overall",
+    "observations",
+    "projects",
+    "files",
+    "certainty",
+    "status",
+    "confidence",
+    "purpose",
+    "graphs",
+}
 TABS = ["dependencies", "observations", "graphs", "projects", "limitations"]
 
 
@@ -53,6 +73,9 @@ class Fields(HTMLParser):
         self.roles: dict[str, list[dict[str, str | None]]] = {}
         self.theme = ""
         self.select = ""
+        self.info_buttons: list[dict[str, str | None]] = []
+        self.help_texts: dict[str, bool] = {}
+        self.label_targets: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """Remember named fields (with their attributes), select options, ids and scripts."""
@@ -75,6 +98,13 @@ class Fields(HTMLParser):
             self.roles.setdefault(values["role"] or "", []).append(values)
         if tag == "html":
             self.theme = values.get("data-theme") or ""
+        classes = (values.get("class") or "").split()
+        if tag == "button" and "info" in classes:
+            self.info_buttons.append(values)
+        if "help" in classes:
+            self.help_texts[values["id"] or ""] = "hidden" in values
+        if tag == "label" and values.get("for"):
+            self.label_targets.append(values["for"] or "")
 
     def handle_endtag(self, tag: str) -> None:
         """Leave a select."""
@@ -254,3 +284,40 @@ def test_vendored_styles_load_nothing_from_the_internet() -> None:
     assert "@import" not in css
     urls = re.findall(r"url\(([^)]*)\)", css)
     assert urls and all(url.strip("\"'").startswith("data:") for url in urls)
+
+
+def test_every_info_button_opens_its_own_hidden_help_text(tmp_path: Path) -> None:
+    """Each ⓘ button names one help text, starts closed and has a spoken name; every help
+    text has exactly one button and starts hidden (M14 step 2)."""
+    fields = page(tmp_path)
+    targets = [button["aria-controls"] for button in fields.info_buttons]
+    assert sorted(targets) == sorted(f"help-{key}" for key in HELP_KEYS)
+    assert set(fields.help_texts) == set(targets)
+    assert all(fields.help_texts.values()), "every help text starts hidden"
+    for button in fields.info_buttons:
+        assert button["type"] == "button", "an info button must never submit the form"
+        assert button["aria-expanded"] == "false"
+        assert (button["aria-label"] or "").startswith("About ")
+
+
+def test_every_non_switch_option_has_its_own_label(tmp_path: Path) -> None:
+    """Fields outside a wrapping label are tied to one with for=id, so the label (not the
+    info button next to it) names the field and app.js can quote it in an error."""
+    fields = page(tmp_path)
+    for name, attributes in fields.fields.items():
+        if attributes.get("type") == "checkbox":
+            continue
+        assert attributes.get("id") in fields.label_targets, name
+
+
+def test_help_texts_are_filled_in(tmp_path: Path) -> None:
+    """No help text is empty (a missing key in the template would render nothing)."""
+    app = create_app(
+        client_factory=lambda: FakeGitHubClient(BASIC_REPO),
+        output_root=tmp_path / "output",
+        config_file_finder=lambda: None,
+    )
+    html = app.test_client().get("/").get_data(as_text=True)
+    for key in HELP_KEYS:
+        match = re.search(rf'<p id="help-{key}" class="help" hidden>([^<]*)</p>', html)
+        assert match and len(match.group(1).strip()) > 20, key

@@ -66,7 +66,7 @@ function readOptions() {
       options[field.name] = field.checked;
     } else if (field.type === "number") {
       if (field.value === "" || !field.checkValidity()) {
-        const label = field.closest("label").textContent.trim();
+        const label = field.labels[0].textContent.trim();
         return { problem: `${label}: enter a number from ${field.min} to ${field.max}.` };
       }
       options[field.name] = Number(field.value);
@@ -492,4 +492,24 @@ function addCell(row, text) {
   cell.textContent = text;
   row.append(cell);
   return cell;
+}
+
+// Info buttons (ⓘ): each one shows or hides the help text named by its aria-controls.
+// Esc closes every open help text. A button inside a table header must not sort or open rows.
+document.querySelectorAll("button.info").forEach((button) => {
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const open = button.getAttribute("aria-expanded") !== "true";
+    setHelp(button, open);
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  document.querySelectorAll('button.info[aria-expanded="true"]').forEach((button) => setHelp(button, false));
+});
+
+function setHelp(button, open) {
+  button.setAttribute("aria-expanded", String(open));
+  document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
 }

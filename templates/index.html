@@ -1,3 +1,31 @@
+{#- Help texts for the info buttons (M14 step 2). Each button shows or hides the text with the same key. -#}
+{%- set HELP = {
+  "include_dev": "Also list packages needed only for development or testing, such as linters and test runners. Turn this off to see only what the app needs to run.",
+  "include_tests": "Also read test folders and files when looking for imports. Packages found only there are marked \u201ctest\u201d.",
+  "analyze_imports": "Read the code\u2019s import lines (Python and JS/TS) to check which declared packages are actually used. When this is off, every status is \u201cUnable to determine\u201d and overall confidence is Low.",
+  "ecosystem": "Auto finds Python and Node.js projects. Choose one to analyze only that kind.",
+  "output": "Which files to save: analysis.json (data), report.html (a page that works offline), or both.",
+  "max_source_files": "The most code files read for imports (1\u20135000). If a repo has more, the rest are skipped and overall confidence drops to Medium.",
+  "max_file_size_mb": "Code files bigger than this are skipped (they are often generated or minified).",
+  "subfolder": "Analyze just one folder of the repo, e.g. backend. Leave this empty to analyze the whole repo.",
+  "dependencies": "Packages the projects themselves declare or import. A package\u2019s own dependencies (transitive) are not counted.",
+  "overall": "How far you can trust the whole result. It starts at High and goes down when something limits the analysis, such as a missing lockfile, skipped files or imports turned off. The reasons are always listed.",
+  "observations": "Notes about dependency management, such as a missing lockfile or an unpinned version. These are not security warnings.",
+  "projects": "Each folder with its own manifest (e.g. requirements.txt or package.json) counts as a project. More than one project makes the repo a monorepo.",
+  "files": "Code files read for import lines. No code is ever run.",
+  "certainty": "How sure we are of the version. Exact: one version, from a lockfile, a pin or a commit. Constrained: a range or an image tag. Unbounded: no limit, such as *, latest or a branch. Conflicting: two files disagree.",
+  "status": "Declared: listed in a manifest. Observed: imported or used in a script. \u201cDeclared but not observed\u201d does not prove a package is unused.",
+  "confidence": "High: declared, an exact lockfile version, imported, and no conflict. Low: only imported, no version information, unsure name matching, or a conflict. Medium: everything else. Hover over the value to see the 0\u2013100 score.",
+  "purpose": "When the package is needed (runtime, dev, test, peer\u2026) plus what kind of thing it is (framework, library, tool\u2026).",
+  "graphs": "Drag to move, scroll to zoom, hover over a node for details. Big graphs show one project at a time.",
+} -%}
+{%- macro info_button(key, label) -%}
+<button type="button" class="info" aria-expanded="false" aria-controls="help-{{ key }}"
+        aria-label="About {{ label }}" title="About {{ label }}">i</button>
+{%- endmacro -%}
+{%- macro help_text(key) -%}
+<p id="help-{{ key }}" class="help" hidden>{{ HELP[key] }}</p>
+{%- endmacro -%}
 <!doctype html>
 <html lang="en" data-theme="dark">
 <head>
@@ -29,32 +57,51 @@
     <details id="advanced" class="advanced">
       <summary>Advanced options</summary>
       <fieldset id="options" class="options-grid">
-        <label><input type="checkbox" role="switch" name="include_dev" {{ "checked" if config.include_dev }}>
-          Include dev dependencies</label>
-        <label><input type="checkbox" role="switch" name="include_tests" {{ "checked" if config.include_tests }}>
-          Include test files</label>
-        <label><input type="checkbox" role="switch" name="analyze_imports" {{ "checked" if config.analyze_imports }}>
-          Analyze source imports</label>
-        <label>Ecosystem
-          <select name="ecosystem">
+        {% for name, text in [("include_dev", "Include dev dependencies"), ("include_tests", "Include test files"),
+                              ("analyze_imports", "Analyze source imports")] %}
+        <div class="option">
+          <div class="option-head">
+            <label><input type="checkbox" role="switch" name="{{ name }}" {{ "checked" if config[name] }}>
+              {{ text }}</label>{{ info_button(name, text) }}
+          </div>
+          {{ help_text(name) }}
+        </div>
+        {% endfor %}
+        <div class="option">
+          <div class="option-head"><label for="opt-ecosystem">Ecosystem</label>{{ info_button("ecosystem", "Ecosystem") }}</div>
+          {{ help_text("ecosystem") }}
+          <select id="opt-ecosystem" name="ecosystem">
             {% for value, text in [("auto", "Auto"), ("python", "Python"), ("node", "Node.js")] %}
             <option value="{{ value }}" {{ "selected" if config.ecosystem == value }}>{{ text }}</option>
             {% endfor %}
-          </select></label>
-        <label>Output
-          <select name="output">
+          </select>
+        </div>
+        <div class="option">
+          <div class="option-head"><label for="opt-output">Output</label>{{ info_button("output", "Output") }}</div>
+          {{ help_text("output") }}
+          <select id="opt-output" name="output">
             {% for value, text in [("both", "Both"), ("json", "JSON"), ("report", "Report")] %}
             <option value="{{ value }}" {{ "selected" if config.output == value }}>{{ text }}</option>
             {% endfor %}
-          </select></label>
-        <label>Max source files
-          <input type="number" name="max_source_files" min="1" max="5000" step="1"
-                 value="{{ config.max_source_files }}"></label>
-        <label>Max source file size (MB)
-          <input type="number" name="max_file_size_mb" min="0.001" max="20" step="any"
-                 value="{{ config.max_file_size_mb }}"></label>
-        <label>Only analyze this subfolder (optional)
-          <input type="text" name="subfolder" placeholder="e.g. backend" value="{{ config.subfolder }}"></label>
+          </select>
+        </div>
+        <div class="option">
+          <div class="option-head"><label for="opt-max-files">Max source files</label>{{ info_button("max_source_files", "Max source files") }}</div>
+          {{ help_text("max_source_files") }}
+          <input id="opt-max-files" type="number" name="max_source_files" min="1" max="5000" step="1"
+                 value="{{ config.max_source_files }}">
+        </div>
+        <div class="option">
+          <div class="option-head"><label for="opt-max-size">Max source file size (MB)</label>{{ info_button("max_file_size_mb", "Max source file size") }}</div>
+          {{ help_text("max_file_size_mb") }}
+          <input id="opt-max-size" type="number" name="max_file_size_mb" min="0.001" max="20" step="any"
+                 value="{{ config.max_file_size_mb }}">
+        </div>
+        <div class="option">
+          <div class="option-head"><label for="opt-subfolder">Only analyze this subfolder (optional)</label>{{ info_button("subfolder", "Only analyze this subfolder") }}</div>
+          {{ help_text("subfolder") }}
+          <input id="opt-subfolder" type="text" name="subfolder" placeholder="e.g. backend" value="{{ config.subfolder }}">
+        </div>
       </fieldset>
       <div id="options-error" class="error-text" hidden></div>
     </details>
@@ -80,27 +127,32 @@
 
     <div class="cards">
       <article class="card">
-        <span class="card-label">Direct dependencies</span>
+        <span class="card-head"><span class="card-label">Direct dependencies</span>{{ info_button("dependencies", "Direct dependencies") }}</span>
+        {{ help_text("dependencies") }}
         <span id="card-dependencies" class="card-value"></span>
         <span id="card-dependencies-note" class="card-note"></span>
       </article>
       <article class="card card-wide">
-        <span class="card-label">Overall confidence</span>
+        <span class="card-head"><span class="card-label">Overall confidence</span>{{ info_button("overall", "Overall confidence") }}</span>
+        {{ help_text("overall") }}
         <span id="overall-level" class="card-value level"></span>
         <ul id="overall-reasons" class="card-reasons"></ul>
       </article>
       <article class="card">
-        <span class="card-label">Observations</span>
+        <span class="card-head"><span class="card-label">Observations</span>{{ info_button("observations", "Observations") }}</span>
+        {{ help_text("observations") }}
         <span id="card-observations" class="card-value"></span>
         <span id="card-observations-note" class="card-note"></span>
       </article>
       <article class="card">
-        <span class="card-label">Projects</span>
+        <span class="card-head"><span class="card-label">Projects</span>{{ info_button("projects", "Projects") }}</span>
+        {{ help_text("projects") }}
         <span id="card-projects" class="card-value"></span>
         <span id="card-projects-note" class="card-note"></span>
       </article>
       <article class="card">
-        <span class="card-label">Source files scanned</span>
+        <span class="card-head"><span class="card-label">Source files scanned</span>{{ info_button("files", "Source files scanned") }}</span>
+        {{ help_text("files") }}
         <span id="card-files" class="card-value"></span>
         <span id="card-files-note" class="card-note"></span>
       </article>
@@ -129,6 +181,8 @@
 
     <section id="panel-dependencies" class="panel" role="tabpanel" aria-labelledby="tab-dependencies" tabindex="0">
       <p class="note">Click a row to see its evidence: every clue, linked to the exact line on GitHub.</p>
+      {% for key in ["certainty", "status", "confidence", "purpose"] %}{{ help_text(key) }}
+      {% endfor %}
       <div class="table-wrap">
         <table class="dependency-table">
           <thead>
@@ -136,10 +190,10 @@
               <th>Project</th>
               <th>Name</th>
               <th>Version</th>
-              <th>Version certainty</th>
-              <th>Status</th>
-              <th>Confidence</th>
-              <th>Purpose (scope + category)</th>
+              <th>Version certainty {{ info_button("certainty", "Version certainty") }}</th>
+              <th>Status {{ info_button("status", "Status") }}</th>
+              <th>Confidence {{ info_button("confidence", "Confidence") }}</th>
+              <th>Purpose (scope + category) {{ info_button("purpose", "Purpose (scope + category)") }}</th>
               <th>Evidence</th>
             </tr>
           </thead>
@@ -155,10 +209,12 @@
 
     <section id="panel-graphs" class="panel" role="tabpanel" aria-labelledby="tab-graphs" tabindex="0" hidden>
       <p class="legend">
+        {{ info_button("graphs", "the graphs") }}
         {% for status, color in page_settings.colors.status.items() %}
         <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
         {% endfor %}
       </p>
+      {{ help_text("graphs") }}
       <p class="graph-filter"><label for="graph-project">Show:</label>
         <select id="graph-project"></select>
         <span id="graph-note" class="note"></span></p>
