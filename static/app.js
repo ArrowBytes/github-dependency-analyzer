@@ -11,11 +11,16 @@ const analyzeButton = document.getElementById("analyze-button");
 const urlError = document.getElementById("url-error");
 const optionFields = document.getElementById("options");
 const optionsError = document.getElementById("options-error");
-const spinner = document.getElementById("spinner");
+const loading = document.getElementById("loading");
 const messageBox = document.getElementById("message-box");
 const results = document.getElementById("results");
 
-form.addEventListener("submit", async (event) => {
+// The run in progress (null when idle): its AbortController, so Cancel can stop waiting.
+let running = null;
+// The last request sent, so "Try again" can send it again.
+let lastRequest = null;
+
+form.addEventListener("submit", (event) => {
   event.preventDefault();
   const url = urlInput.value.trim();
   urlError.hidden = true;
@@ -23,6 +28,7 @@ form.addEventListener("submit", async (event) => {
   messageBox.hidden = true; // an old run's error must not sit next to a new problem
   if (!GITHUB_URL_PATTERN.test(url)) {
     showInlineError(urlError, "Please enter a link like https://github.com/owner/repo");
+    urlInput.focus();
     return;
   }
   const { options, problem } = readOptions();
@@ -31,28 +37,66 @@ form.addEventListener("submit", async (event) => {
     showInlineError(optionsError, problem);
     return;
   }
-  results.hidden = true;
-  setBusy(true);
+  runAnalysis({ url: url, options: options });
+});
+
+// Send one analysis request and show its result or its error. While it runs, the previous
+// results (if any) stay on the page, dimmed, so nothing jumps around.
+async function runAnalysis(request) {
+  lastRequest = request;
+  const controller = new AbortController();
+  running = controller;
+  setBusy(true, request.url);
   try {
     const response = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: url, options: options }),
+      body: JSON.stringify(request),
+      signal: controller.signal,
     });
-    const data = await response.json();
-    if (response.ok) {
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null; // not JSON: e.g. an HTML error page from something in between
+    }
+    if (response.ok && data && !data.error) {
       showResults(data);
+    } else if (data && data.error) {
+      results.hidden = true;
+      showError(data.error, response.status);
     } else {
-      showError(data.error);
+      results.hidden = true;
+      showError({
+        code: "BadResponse",
+        message: `The server sent an answer the page could not read (HTTP ${response.status}).`,
+        hint: "Try again. If it keeps happening, check the terminal running flask for errors.",
+      }, response.status);
     }
   } catch (error) {
-    showError({
-      message: "Could not reach the analyzer server.",
-      hint: "Check that 'flask run' is still running in your terminal.",
-    });
+    if (controller.signal.aborted) {
+      showError({
+        code: "Cancelled",
+        severity: "warning",
+        message: "You stopped waiting for this analysis.",
+        hint: "The server may still finish this run in the background and save its files in output/.",
+      });
+    } else {
+      results.hidden = true;
+      showError({
+        code: "NetworkError",
+        message: "Could not reach the analyzer server.",
+        hint: "Check that 'flask run' is still running in your terminal, then try again.",
+      });
+    }
   } finally {
+    running = null;
     setBusy(false);
   }
+}
+
+document.getElementById("cancel-button").addEventListener("click", () => {
+  if (running) running.abort();
 });
 
 // Read every named field of the Advanced options: checkboxes give true/false, number boxes
@@ -77,12 +121,36 @@ function readOptions() {
   return { options: options };
 }
 
-// Disable the inputs and show the spinner while a request is running.
-function setBusy(busy) {
+// While a request is running: disable the inputs, show the loading panel with a timer,
+// mark the Analyze button busy and dim the previous results (they cannot be used meanwhile).
+let loadingTimer = null;
+function setBusy(busy, url) {
   urlInput.disabled = busy;
   analyzeButton.disabled = busy;
+  analyzeButton.setAttribute("aria-busy", String(busy));
+  analyzeButton.textContent = busy ? "Analyzing…" : "Analyze";
   optionFields.disabled = busy;
-  spinner.hidden = !busy;
+  loading.hidden = !busy;
+  results.classList.toggle("stale", busy);
+  results.inert = busy;
+  clearInterval(loadingTimer);
+  const time = document.getElementById("loading-time");
+  time.textContent = "";
+  if (!busy) return;
+  document.getElementById("loading-title").textContent = `Analyzing ${repoName(url)}…`;
+  const started = Date.now();
+  loadingTimer = setInterval(() => {
+    const seconds = Math.round((Date.now() - started) / 1000);
+    time.textContent = seconds < 45
+      ? `${seconds} s so far.`
+      : `${seconds} s so far. Big repositories can take a minute or more.`;
+  }, 1000);
+}
+
+// "owner/repo" from a GitHub link (the URL was already checked), for the loading title.
+function repoName(url) {
+  const match = url.match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+  return match ? `${match[1]}/${match[2].replace(/\.git$/, "")}` : "the repository";
 }
 
 // Show a small red message under the URL box or the options (nothing is sent to the server).
@@ -91,16 +159,58 @@ function showInlineError(element, message) {
   element.hidden = false;
 }
 
-// Show the server's message and hint: a yellow warning box (e.g. the rate-limit
-// pre-flight stop, which is temporary) or a red error box for everything else.
-function showError(error) {
+// Each error code gets a plain title and, where it helps, one action button.
+// retry: send the same request again; url: fix the link; options: fix the Advanced options.
+const ERROR_INFO = {
+  InvalidURL: { title: "That link can't be analyzed", action: "url" },
+  InvalidConfig: { title: "An option has a value that isn't allowed", action: "options" },
+  RepoNotFoundOrPrivate: { title: "Repository not found (or private)", action: "url" },
+  EmptyRepo: { title: "This repository is empty", action: "url" },
+  AccessBlocked: { title: "GitHub blocks access to this repository", action: "url" },
+  RateLimit: { title: "GitHub's rate limit is almost used up", action: "retry" },
+  GitHubAPIError: { title: "GitHub did not answer properly", action: "retry" },
+  UnsupportedRepo: { title: "No Python or Node.js project found", action: "url" },
+  InternalError: { title: "Something went wrong in the analyzer", action: "retry" },
+  BadResponse: { title: "Unexpected answer from the server", action: "retry" },
+  NetworkError: { title: "The analyzer server can't be reached", action: "retry" },
+  Cancelled: { title: "Cancelled", action: "retry" },
+};
+const ACTION_TEXT = { retry: "Try again", url: "Change the link", options: "Open Advanced options" };
+
+// Show an error (red) or warning (yellow) with its title, message, hint, one action button
+// and the code (+ HTTP status) in small print for bug reports. Focus moves to the box.
+function showError(error, httpStatus) {
   const isWarning = error.severity === "warning";
+  const info = ERROR_INFO[error.code] || { title: isWarning ? "Warning" : "Error", action: "retry" };
   messageBox.className = isWarning ? "warning-box" : "error-box";
-  document.getElementById("message-title").textContent = isWarning ? "Warning" : "Error";
+  document.getElementById("message-title").textContent = info.title;
   document.getElementById("message-text").textContent = error.message;
   document.getElementById("message-hint").textContent = error.hint || "";
+  const action = document.getElementById("message-action");
+  action.textContent = ACTION_TEXT[info.action];
+  action.dataset.action = info.action;
+  action.className = isWarning ? "outline" : "outline secondary";
+  action.hidden = info.action === "retry" && !lastRequest;
+  const code = error.code ? `Code: ${error.code}` : "";
+  document.getElementById("message-code").textContent = httpStatus ? `${code} · HTTP ${httpStatus}` : code;
   messageBox.hidden = false;
+  messageBox.focus();
 }
+
+document.getElementById("message-action").addEventListener("click", (event) => {
+  const action = event.currentTarget.dataset.action;
+  if (action === "retry" && lastRequest) {
+    messageBox.hidden = true;
+    runAnalysis(lastRequest);
+  } else if (action === "options") {
+    const advanced = document.getElementById("advanced");
+    advanced.open = true;
+    advanced.querySelector("summary").focus();
+  } else {
+    urlInput.focus();
+    urlInput.select();
+  }
+});
 
 // Fill in every results section from the analysis JSON. The graphs are drawn later, when
 // their tab is first opened (see openGraphs).
@@ -633,8 +743,9 @@ function showTable() {
     entry.detailRow.classList.toggle("filtered", !visible);
     if (visible) shown += 1;
   });
-  document.getElementById("dependency-rows").replaceChildren(
-    ...entries.flatMap((entry) => [entry.row, entry.detailRow]));
+  const tableRows = entries.flatMap((entry) => [entry.row, entry.detailRow]);
+  if (shown === 0) tableRows.push(emptyRow(entries.length === 0));
+  document.getElementById("dependency-rows").replaceChildren(...tableRows);
   const filtering = shown !== entries.length;
   document.getElementById("dep-shown").textContent = entries.length === 0
     ? "No dependencies found."
@@ -646,13 +757,38 @@ function showTable() {
   });
 }
 
+// The one row shown when the table has nothing to show: no dependencies at all, or none
+// that match the search and filters (with a button to clear them).
+function emptyRow(noDependencies) {
+  const row = document.createElement("tr");
+  row.className = "empty-row";
+  const cell = document.createElement("td");
+  cell.colSpan = DEPENDENCY_COLUMNS;
+  if (noDependencies) {
+    cell.textContent = "No direct dependencies were found. The Projects and Limitations & issues "
+      + "tabs show what was read.";
+  } else {
+    cell.textContent = "No dependencies match the search and filters. ";
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "outline secondary";
+    clear.textContent = "Clear filters";
+    clear.addEventListener("click", clearFilters);
+    cell.append(clear);
+  }
+  row.append(cell);
+  return row;
+}
+
 depSearch.addEventListener("input", showTable);
 filterSelects.forEach((select) => select.addEventListener("change", showTable));
-document.getElementById("clear-filters").addEventListener("click", () => {
+function clearFilters() {
   depSearch.value = "";
   filterSelects.forEach((select) => { select.value = ""; });
   showTable();
-});
+  depSearch.focus();
+}
+document.getElementById("clear-filters").addEventListener("click", clearFilters);
 // Click a column name: sort by it; click again: reverse the order.
 sortButtons.forEach((button) => button.addEventListener("click", () => {
   const key = button.dataset.sort;

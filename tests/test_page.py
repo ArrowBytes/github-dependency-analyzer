@@ -405,3 +405,41 @@ def test_charts_never_insert_html() -> None:
     """Names from the analyzed repository reach the charts; they must go in as text only."""
     text = CHARTS.read_text(encoding="utf-8")
     assert "innerHTML" not in text and "insertAdjacentHTML" not in text
+
+
+def test_page_has_loading_and_message_parts(tmp_path: Path) -> None:
+    """The loading panel (with Cancel) and the message box's action button and code line."""
+    ids = page(tmp_path).ids
+    for element_id in (
+        "loading",
+        "loading-title",
+        "loading-time",
+        "cancel-button",
+        "message-action",
+        "message-code",
+    ):
+        assert element_id in ids, element_id
+    assert "spinner" not in ids, "the old spinner line was replaced by the loading panel"
+
+
+def test_every_server_error_has_a_title() -> None:
+    """Every error the server can send (each AnalyzerError subclass and the generic one) has a
+    plain title and a known action on the page."""
+    import analyzer.errors as errors
+    from app import GENERIC_ERROR
+
+    codes = {
+        cls.__name__
+        for cls in vars(errors).values()
+        if isinstance(cls, type)
+        and issubclass(cls, errors.AnalyzerError)
+        and cls is not errors.AnalyzerError
+    }
+    codes.add(GENERIC_ERROR["code"])
+    titles = script_keys("ERROR_INFO")
+    assert codes <= titles, codes - titles
+    text = SCRIPT.read_text(encoding="utf-8")
+    actions = set(re.findall(r'action: "(\w+)"', text))
+    action_line = re.search(r"const ACTION_TEXT = \{(.*)\};", text)
+    assert action_line
+    assert actions == set(re.findall(r"(\w+):", action_line.group(1)))

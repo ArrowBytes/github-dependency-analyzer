@@ -107,13 +107,29 @@
     </details>
   </form>
 
-  <p id="spinner" aria-busy="true" hidden>Analyzing… this can take a few seconds.</p>
+  <!-- Shown while a run is going: what is being analyzed, the time so far, and Cancel.
+       The request gives no progress, so there is no progress bar (it would be made up). -->
+  <div id="loading" class="loading" role="status" aria-live="polite" hidden>
+    <span class="loader" aria-hidden="true"></span>
+    <div class="loading-text">
+      <strong id="loading-title">Analyzing…</strong>
+      <p class="note">Reading the file list, then the manifests, lockfiles and source files, then
+        matching imports to packages. Most repositories take 5–30 seconds.
+        <span id="loading-time"></span></p>
+    </div>
+    <button id="cancel-button" type="button" class="outline secondary">Cancel</button>
+  </div>
 
-  <!-- One box for problems: red for errors, yellow for warnings (e.g. the rate-limit stop). -->
-  <div id="message-box" class="error-box" role="alert" hidden>
+  <!-- One box for problems: red for errors, yellow for warnings (e.g. the rate-limit stop).
+       tabindex="-1" lets the page move focus here, so screen readers read it out. -->
+  <div id="message-box" class="error-box" role="alert" tabindex="-1" hidden>
     <strong id="message-title"></strong>
     <p id="message-text"></p>
     <div id="message-hint"></div>
+    <div class="message-footer">
+      <button id="message-action" type="button" hidden></button>
+      <small id="message-code" class="message-code"></small>
+    </div>
   </div>
 
   <section id="results" hidden>
