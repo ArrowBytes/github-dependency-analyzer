@@ -36,6 +36,11 @@ RESULT_IDS = [
     "card-observations",
     "card-projects",
     "card-files",
+    "card-dependencies-strip",
+    "chart-status",
+    "chart-confidence",
+    "chart-certainty",
+    "chart-project",
 ]
 HELP_KEYS = {
     "include_dev",
@@ -210,10 +215,12 @@ def test_page_has_every_result_section(tmp_path: Path) -> None:
 
 
 def test_page_loads_the_graph_scripts(tmp_path: Path) -> None:
-    """vis-network, the shared graph script and the page script, in that order, all local."""
+    """vis-network, the shared graph script, the chart script and the page script, in that
+    order, all local."""
     assert page(tmp_path).scripts == [
         "/static/vendor/vis-network.min.js",
         "/static/graphs.js",
+        "/static/charts.js",
         "/static/app.js",
     ]
 
@@ -243,7 +250,12 @@ def test_tabs_point_to_their_panels(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    ["/static/vendor/vis-network.min.js", "/static/graphs.js", "/static/vendor/pico.min.css"],
+    [
+        "/static/vendor/vis-network.min.js",
+        "/static/graphs.js",
+        "/static/charts.js",
+        "/static/vendor/pico.min.css",
+    ],
 )
 def test_scripts_are_served(tmp_path: Path, path: str) -> None:
     """The scripts are served by the app itself (no internet needed)."""
@@ -376,3 +388,20 @@ def test_status_and_certainty_orders_cover_every_value() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     for value in ("exact", "constrained", "unbounded", "unknown", "conflicting", HIGH, MEDIUM, LOW):
         assert f'"{value}"' in text, value
+
+
+CHARTS = Path(__file__).parent.parent / "static" / "charts.js"
+
+
+def test_chart_bars_filter_with_known_filters() -> None:
+    """Each chart's bars set a filter app.js knows (so clicking a bar can filter the table)."""
+    text = CHARTS.read_text(encoding="utf-8")
+    keys = set(re.findall(r'\["chart-\w+", "[^"]+", \w+, "(\w+)"\]', text))
+    assert keys == {"status", "confidence", "certainty", "project"}
+    assert keys <= script_keys("FILTER_VALUES")
+
+
+def test_charts_never_insert_html() -> None:
+    """Names from the analyzed repository reach the charts; they must go in as text only."""
+    text = CHARTS.read_text(encoding="utf-8")
+    assert "innerHTML" not in text and "insertAdjacentHTML" not in text

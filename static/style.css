@@ -14,6 +14,7 @@
   --accent: #5b9df9;
   --accent-hover: #7ab0fb;
   --accent-text: #0b1220;
+  --chart-bar: #5b9df9; /* single-series bars (one hue) */
   /* Messages */
   --error: #f26d6d;
   --error-bg: #2a1517;
@@ -285,3 +286,26 @@ th[aria-sort="descending"] button.sort::after { content: " \2193"; color: var(--
 .badge-status .swatch { margin: 0; flex: none; }
 .badge-level { font-weight: 600; border-color: currentColor; background: transparent; }
 .badge-certainty { color: var(--muted); }
+
+/* ---- Small charts (static/charts.js) ---- */
+.card-strip { display: block; margin-top: var(--space-1); }
+.level-strip { display: block; width: 100%; height: 8px; }
+.glance { margin: var(--space-4) 0 var(--space-3); }
+.glance-title { font-size: 1rem; margin-bottom: var(--space-2); }
+.glance-title .note { font-size: 0.85rem; font-weight: 400; }
+.glance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: var(--space-3);
+}
+.chart-card { margin: 0; padding: var(--space-3); }
+.chart-card h3 { margin-bottom: var(--space-2); }
+.bar-chart { display: block; overflow: visible; }
+.chart { min-width: 0; }
+.bar-label { fill: var(--text); font-size: 12px; }
+.bar-count { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bar-hit { fill: transparent; }
+.bar-row.pickable { cursor: pointer; }
+.bar-row.pickable:hover .bar-hit, .bar-row.pickable:focus-visible .bar-hit { fill: var(--surface-2); }
+.bar-row:focus { outline: none; }
+.bar-row.pickable:focus-visible .bar-hit { stroke: var(--accent); stroke-width: 1.5; }

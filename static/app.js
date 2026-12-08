@@ -135,6 +135,12 @@ function showResults(data) {
   setTabCount("limitations-count", data.limitations.length + data.issues.length);
   pendingGraphs = data.graphs;
   results.hidden = false;
+  drawCharts( // after the results are shown: the charts take their boxes' width
+    data.dependencies,
+    data.summary,
+    { status: Object.keys(PAGE.colors.status), confidence: CONFIDENCE_ORDER, certainty: CERTAINTY_ORDER },
+    showOnly,
+  );
   selectTab(document.getElementById("tab-dependencies"), false); // a new run starts here
 }
 
@@ -653,3 +659,15 @@ sortButtons.forEach((button) => button.addEventListener("click", () => {
   sortState = { key, ascending: sortState.key === key ? !sortState.ascending : true };
   showTable();
 }));
+
+// A chart bar was chosen: show only that value in the Dependencies table (other filters and
+// the search are cleared, so the count matches the bar) and bring the table into view.
+function showOnly(filterKey, value) {
+  depSearch.value = "";
+  filterSelects.forEach((select) => {
+    select.value = select.dataset.filter === filterKey ? value : "";
+  });
+  showTable();
+  selectTab(document.getElementById("tab-dependencies"), false);
+  document.getElementById("table-tools").scrollIntoView({ behavior: "smooth", block: "start" });
+}
