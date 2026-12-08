@@ -131,6 +131,7 @@
         {{ help_text("dependencies") }}
         <span id="card-dependencies" class="card-value"></span>
         <span id="card-dependencies-note" class="card-note"></span>
+        <span id="card-dependencies-strip" class="card-strip"></span>
       </article>
       <article class="card card-wide">
         <span class="card-head"><span class="card-label">Overall confidence</span>{{ info_button("overall", "Overall confidence") }}</span>
@@ -157,6 +158,21 @@
         <span id="card-files-note" class="card-note"></span>
       </article>
     </div>
+
+    <!-- Small bar charts (static/charts.js). Clicking a bar filters the Dependencies table. -->
+    <section id="glance" class="glance" aria-labelledby="glance-title">
+      <h2 id="glance-title" class="glance-title">At a glance
+        <span class="note">(click a bar to filter the table)</span></h2>
+      <div class="glance-grid">
+        {% for id, title in [("status", "By status"), ("confidence", "By confidence"),
+                             ("certainty", "By version certainty"), ("project", "By project")] %}
+        <article class="chart-card">
+          <h3 class="card-label">{{ title }}</h3>
+          <div id="chart-{{ id }}" class="chart"></div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
 
     <details class="more-details">
       <summary>More details</summary>
@@ -260,6 +276,7 @@
   </script>
   <script src="{{ url_for('static', filename='vendor/vis-network.min.js') }}"></script>
   <script src="{{ url_for('static', filename='graphs.js') }}"></script>
+  <script src="{{ url_for('static', filename='charts.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
