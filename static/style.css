@@ -83,6 +83,8 @@ code { white-space: pre-wrap; word-break: break-all; padding: 0.1em 0.3em; }
   background: var(--surface);
 }
 .options-grid label { margin-bottom: 0; }
+.option-head { display: flex; align-items: center; gap: var(--space-2); }
+.option-head label { width: auto; flex: 0 1 auto; }
 .options-grid select, .options-grid input:not([type="checkbox"]) { margin-top: var(--space-1); margin-bottom: 0; }
 
 /* ---- Messages ---- */
@@ -205,3 +207,36 @@ tr.evidence-row table { margin-bottom: 0; font-size: 0.85rem; }
   .card-value { font-size: 1.5rem; }
   .graph { height: 420px; }
 }
+
+/* ---- Info buttons (i) and their help texts ---- */
+button.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  margin: 0 0 0 var(--space-1);
+  flex: none;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: italic 600 0.75rem/1 Georgia, serif;
+  vertical-align: middle;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+}
+button.info:hover, button.info[aria-expanded="true"] { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.help {
+  margin: var(--space-1) 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.card .help { margin: 0; }
