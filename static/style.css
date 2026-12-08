@@ -240,3 +240,48 @@ button.info:hover, button.info[aria-expanded="true"] { color: var(--accent-text)
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .card .help { margin: 0; }
+
+/* ---- Dependency table tools: search, filters, sorting ---- */
+.table-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+.table-tools #dep-search { grid-column: 1 / -1; }
+.table-tools input, .table-tools select, .table-tools button { margin: 0; font-size: 0.9rem; }
+.table-tools button { padding: var(--space-1) var(--space-3); }
+#dep-shown { margin: 0 0 var(--space-2); }
+tr.filtered { display: none; }
+button.sort {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button.sort::after { content: " \2195"; color: var(--muted); font-weight: 400; }
+th[aria-sort="ascending"] button.sort::after { content: " \2191"; color: var(--accent); }
+th[aria-sort="descending"] button.sort::after { content: " \2193"; color: var(--accent); }
+
+/* ---- Badges (pills) ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.badge-status {
+  border-color: color-mix(in srgb, var(--badge-color) 60%, transparent);
+  background: color-mix(in srgb, var(--badge-color) 15%, transparent);
+}
+.badge-status .swatch { margin: 0; flex: none; }
+.badge-level { font-weight: 600; border-color: currentColor; background: transparent; }
+.badge-certainty { color: var(--muted); }

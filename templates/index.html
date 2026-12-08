@@ -183,17 +183,31 @@
       <p class="note">Click a row to see its evidence: every clue, linked to the exact line on GitHub.</p>
       {% for key in ["certainty", "status", "confidence", "purpose"] %}{{ help_text(key) }}
       {% endfor %}
+      <!-- Search, filters and sorting work on the rows already on the page (app.js). -->
+      <div id="table-tools" class="table-tools">
+        <input id="dep-search" type="search" placeholder="Search name, project, version, purpose"
+               aria-label="Search dependencies" autocomplete="off">
+        {% for key, text in [("project", "Project"), ("ecosystem", "Ecosystem"), ("status", "Status"),
+                             ("confidence", "Confidence"), ("certainty", "Certainty")] %}
+        <select id="filter-{{ key }}" data-filter="{{ key }}" aria-label="Filter by {{ text | lower }}">
+          <option value="">{{ text }}: all</option>
+        </select>
+        {% endfor %}
+        <button id="clear-filters" type="button" class="outline secondary">Clear filters</button>
+      </div>
+      <p id="dep-shown" class="note" aria-live="polite"></p>
       <div class="table-wrap">
         <table class="dependency-table">
           <thead>
             <tr>
-              <th>Project</th>
-              <th>Name</th>
-              <th>Version</th>
-              <th>Version certainty {{ info_button("certainty", "Version certainty") }}</th>
-              <th>Status {{ info_button("status", "Status") }}</th>
-              <th>Confidence {{ info_button("confidence", "Confidence") }}</th>
-              <th>Purpose (scope + category) {{ info_button("purpose", "Purpose (scope + category)") }}</th>
+              {% for key, text, help in [("project", "Project", None), ("name", "Name", None),
+                                         ("version", "Version", None),
+                                         ("certainty", "Version certainty", "certainty"),
+                                         ("status", "Status", "status"), ("confidence", "Confidence", "confidence"),
+                                         ("purpose", "Purpose (scope + category)", "purpose")] %}
+              <th aria-sort="none"><button type="button" class="sort" data-sort="{{ key }}">{{ text }}</button>
+                {%- if help %} {{ info_button(help, text) }}{% endif %}</th>
+              {% endfor %}
               <th>Evidence</th>
             </tr>
           </thead>

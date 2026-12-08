@@ -123,8 +123,7 @@ function showResults(data) {
     "not-analyzed",
     data.discovery.not_analyzed.map((item) => `${item.path} (${item.reason})`),
   );
-  const rows = document.getElementById("dependency-rows");
-  rows.replaceChildren(...data.dependencies.flatMap(dependencyRows));
+  setTable(data.dependencies);
   const observations = data.observations.map(observationItem);
   if (observations.length === 0) {
     observations.push(textItem("(none)"));
@@ -397,14 +396,13 @@ function dependencyRows(dependency) {
   ecosystem.textContent = ` (${dependency.ecosystem})`;
   name.append(ecosystem);
   addCell(row, dependency.resolved_version || dependency.declared_specs.join(", ") || "none");
-  addCell(row, dependency.version_certainty);
-  const status = addCell(row, dependency.status);
-  status.prepend(swatch(PAGE.colors.status[dependency.status] || PAGE.colors.unknown));
+  addCell(row, "").append(badge(dependency.version_certainty, "badge-certainty"));
+  const statusBadge = badge(dependency.status, "badge-status");
+  statusBadge.style.setProperty("--badge-color", PAGE.colors.status[dependency.status] || PAGE.colors.unknown);
+  statusBadge.prepend(swatch(PAGE.colors.status[dependency.status] || PAGE.colors.unknown));
+  addCell(row, "").append(statusBadge);
   const confidence = addCell(row, ` ${dependency.confidence_score}`);
-  const level = document.createElement("span");
-  level.className = `level level-${dependency.confidence}`;
-  level.textContent = dependency.confidence;
-  confidence.prepend(level);
+  confidence.prepend(badge(dependency.confidence, `badge-level level-${dependency.confidence}`));
   confidence.title = dependency.confidence_breakdown;
   addCell(row, dependency.purpose);
   const button = document.createElement("button");
@@ -478,6 +476,14 @@ function evidenceDetails(dependency) {
   return parts;
 }
 
+// A small rounded label ("pill") holding one value, e.g. a status or a confidence level.
+function badge(text, className) {
+  const pill = document.createElement("span");
+  pill.className = `badge ${className}`;
+  pill.textContent = text;
+  return pill;
+}
+
 // A small coloured dot (the status colour used in the graphs).
 function swatch(color) {
   const dot = document.createElement("span");
@@ -513,3 +519,137 @@ function setHelp(button, open) {
   button.setAttribute("aria-expanded", String(open));
   document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
 }
+
+// ---- Dependency table: search, filters and sorting (M14 step 3) ----
+// Every run's rows are kept in tableEntries; filtering hides rows (and their evidence rows)
+// with the "filtered" class, sorting moves both rows of each pair together. Nothing is
+// fetched again: it all works on the rows already on the page.
+const CERTAINTY_ORDER = ["exact", "constrained", "unbounded", "unknown", "conflicting"];
+const CONFIDENCE_ORDER = ["High", "Medium", "Low"];
+const depSearch = document.getElementById("dep-search");
+const filterSelects = [...document.querySelectorAll("#table-tools select[data-filter]")];
+const sortButtons = [...document.querySelectorAll("button.sort")];
+let tableEntries = [];
+let sortState = { key: "", ascending: true };
+
+// The value a filter compares for one dependency.
+const FILTER_VALUES = {
+  project: (dependency) => dependency.project_id,
+  ecosystem: (dependency) => dependency.ecosystem,
+  status: (dependency) => dependency.status,
+  confidence: (dependency) => dependency.confidence,
+  certainty: (dependency) => dependency.version_certainty,
+};
+
+// The value a column sorts by: words sort A–Z, ordered values by their place in a list.
+const SORT_KEYS = {
+  project: (dependency) => dependency.project_id,
+  name: (dependency) => dependency.name,
+  version: (dependency) => versionText(dependency),
+  certainty: (dependency) => rank(CERTAINTY_ORDER, dependency.version_certainty),
+  status: (dependency) => rank(Object.keys(PAGE.colors.status), dependency.status),
+  confidence: (dependency) => -dependency.confidence_score, // highest score first
+  purpose: (dependency) => dependency.purpose,
+};
+
+function versionText(dependency) {
+  return dependency.resolved_version || dependency.declared_specs.join(", ") || "none";
+}
+
+function rank(order, value) {
+  const index = order.indexOf(value);
+  return index === -1 ? order.length : index;
+}
+
+// Put a new run's dependencies in the table, fill the filter lists and reset the tools.
+function setTable(dependencies) {
+  tableEntries = dependencies.map((dependency, index) => {
+    const [row, detailRow] = dependencyRows(dependency);
+    return { dependency, row, detailRow, index };
+  });
+  depSearch.value = "";
+  filterSelects.forEach((select) => fillFilter(select, dependencies));
+  sortState = { key: "", ascending: true };
+  showTable();
+}
+
+// One option per value found in this run (with its count), in a sensible order.
+function fillFilter(select, dependencies) {
+  const key = select.dataset.filter;
+  const counts = new Map();
+  dependencies.forEach((dependency) => {
+    const value = FILTER_VALUES[key](dependency);
+    counts.set(value, (counts.get(value) || 0) + 1);
+  });
+  const order = { certainty: CERTAINTY_ORDER, confidence: CONFIDENCE_ORDER,
+                  status: Object.keys(PAGE.colors.status) }[key];
+  const values = [...counts.keys()].sort((a, b) =>
+    order ? rank(order, a) - rank(order, b) : String(a).localeCompare(String(b)));
+  const first = select.options[0];
+  select.replaceChildren(first, ...values.map((value) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = `${value} (${counts.get(value)})`;
+    return option;
+  }));
+  select.value = "";
+}
+
+// Does a dependency match the search words and every chosen filter?
+function matches(dependency) {
+  for (const select of filterSelects) {
+    if (select.value && FILTER_VALUES[select.dataset.filter](dependency) !== select.value) return false;
+  }
+  const words = depSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const text = [dependency.name, dependency.project_id, versionText(dependency), dependency.purpose,
+                dependency.ecosystem].join(" ").toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
+// Sort, then show the rows that match and hide the rest; update the "Showing" line.
+function showTable() {
+  const entries = [...tableEntries];
+  if (sortState.key) {
+    const key = SORT_KEYS[sortState.key];
+    const direction = sortState.ascending ? 1 : -1;
+    entries.sort((a, b) => {
+      const x = key(a.dependency);
+      const y = key(b.dependency);
+      const order = typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+      return order * direction || a.index - b.index; // ties keep the analyzer's order
+    });
+  }
+  let shown = 0;
+  entries.forEach((entry) => {
+    const visible = matches(entry.dependency);
+    entry.row.classList.toggle("filtered", !visible);
+    entry.detailRow.classList.toggle("filtered", !visible);
+    if (visible) shown += 1;
+  });
+  document.getElementById("dependency-rows").replaceChildren(
+    ...entries.flatMap((entry) => [entry.row, entry.detailRow]));
+  const filtering = shown !== entries.length;
+  document.getElementById("dep-shown").textContent = entries.length === 0
+    ? "No dependencies found."
+    : filtering ? `Showing ${shown} of ${entries.length} dependencies.` : `Showing all ${entries.length} dependencies.`;
+  sortButtons.forEach((button) => {
+    const active = button.dataset.sort === sortState.key;
+    button.closest("th").setAttribute("aria-sort",
+      active ? (sortState.ascending ? "ascending" : "descending") : "none");
+  });
+}
+
+depSearch.addEventListener("input", showTable);
+filterSelects.forEach((select) => select.addEventListener("change", showTable));
+document.getElementById("clear-filters").addEventListener("click", () => {
+  depSearch.value = "";
+  filterSelects.forEach((select) => { select.value = ""; });
+  showTable();
+});
+// Click a column name: sort by it; click again: reverse the order.
+sortButtons.forEach((button) => button.addEventListener("click", () => {
+  const key = button.dataset.sort;
+  sortState = { key, ascending: sortState.key === key ? !sortState.ascending : true };
+  showTable();
+}));

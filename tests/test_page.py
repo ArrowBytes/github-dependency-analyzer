@@ -76,6 +76,9 @@ class Fields(HTMLParser):
         self.info_buttons: list[dict[str, str | None]] = []
         self.help_texts: dict[str, bool] = {}
         self.label_targets: list[str] = []
+        self.sort_keys: list[str] = []
+        self.filter_keys: list[str] = []
+        self.sort_headers: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """Remember named fields (with their attributes), select options, ids and scripts."""
@@ -103,6 +106,12 @@ class Fields(HTMLParser):
             self.info_buttons.append(values)
         if "help" in classes:
             self.help_texts[values["id"] or ""] = "hidden" in values
+        if tag == "button" and "sort" in classes:
+            self.sort_keys.append(values.get("data-sort") or "")
+        if tag == "select" and values.get("data-filter"):
+            self.filter_keys.append(values["data-filter"] or "")
+        if tag == "th" and "aria-sort" in values:
+            self.sort_headers.append(values["aria-sort"] or "")
         if tag == "label" and values.get("for"):
             self.label_targets.append(values["for"] or "")
 
@@ -321,3 +330,49 @@ def test_help_texts_are_filled_in(tmp_path: Path) -> None:
     for key in HELP_KEYS:
         match = re.search(rf'<p id="help-{key}" class="help" hidden>([^<]*)</p>', html)
         assert match and len(match.group(1).strip()) > 20, key
+
+
+SCRIPT = Path(__file__).parent.parent / "static" / "app.js"
+
+
+def script_keys(table_name: str) -> set[str]:
+    """The keys of a `const NAME = { key: ... }` table in app.js."""
+    text = SCRIPT.read_text(encoding="utf-8")
+    block = text.split(f"const {table_name} = {{", 1)[1].split("\n};", 1)[0]
+    return set(re.findall(r"^\s*(\w+):", block, re.MULTILINE))
+
+
+def test_table_columns_can_be_sorted(tmp_path: Path) -> None:
+    """Every column but Evidence has a sort button the script knows; none starts sorted."""
+    fields = page(tmp_path)
+    assert fields.sort_keys == [
+        "project",
+        "name",
+        "version",
+        "certainty",
+        "status",
+        "confidence",
+        "purpose",
+    ]
+    assert set(fields.sort_keys) == script_keys("SORT_KEYS")
+    assert fields.sort_headers == ["none"] * len(fields.sort_keys)
+
+
+def test_table_filters_match_the_script(tmp_path: Path) -> None:
+    """The five filter lists each have a matching rule in app.js, and none of them is sent
+    to the server as an option (they have no name)."""
+    fields = page(tmp_path)
+    assert fields.filter_keys == ["project", "ecosystem", "status", "confidence", "certainty"]
+    assert set(fields.filter_keys) == script_keys("FILTER_VALUES")
+    assert (
+        "dep-search" in fields.ids and "clear-filters" in fields.ids and "dep-shown" in fields.ids
+    )
+
+
+def test_status_and_certainty_orders_cover_every_value() -> None:
+    """The script's sort orders list every certainty and confidence level the analyzer uses."""
+    from analyzer.confidence import HIGH, LOW, MEDIUM
+
+    text = SCRIPT.read_text(encoding="utf-8")
+    for value in ("exact", "constrained", "unbounded", "unknown", "conflicting", HIGH, MEDIUM, LOW):
+        assert f'"{value}"' in text, value
