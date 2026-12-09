@@ -248,7 +248,7 @@ function showResults(data) {
   drawCharts( // after the results are shown: the charts take their boxes' width
     data.dependencies,
     data.summary,
-    { status: Object.keys(PAGE.colors.status), confidence: CONFIDENCE_ORDER, certainty: CERTAINTY_ORDER },
+    { status: PAGE.statusOrder, confidence: CONFIDENCE_ORDER, certainty: CERTAINTY_ORDER },
     showOnly,
   );
   selectTab(document.getElementById("tab-dependencies"), false); // a new run starts here
@@ -515,7 +515,7 @@ function dependencyRows(dependency) {
   addCell(row, "").append(badge(dependency.version_certainty, "badge-certainty"));
   const statusBadge = badge(dependency.status, "badge-status");
   statusBadge.style.setProperty("--badge-color", PAGE.colors.status[dependency.status] || PAGE.colors.unknown);
-  statusBadge.prepend(swatch(PAGE.colors.status[dependency.status] || PAGE.colors.unknown));
+  statusBadge.prepend(statusSymbol(dependency.status));
   addCell(row, "").append(statusBadge);
   const confidence = addCell(row, ` ${dependency.confidence_score}`);
   confidence.prepend(badge(dependency.confidence, `badge-level level-${dependency.confidence}`));
@@ -600,12 +600,15 @@ function badge(text, className) {
   return pill;
 }
 
-// A small coloured dot (the status colour used in the graphs).
-function swatch(color) {
-  const dot = document.createElement("span");
-  dot.className = "swatch";
-  dot.style.background = color;
-  return dot;
+// A status's shape symbol (● ◆ ▲ ★ ■ ⬢) in its colour: the same clues as the graph nodes,
+// so a status never depends on colour alone. Hidden from screen readers (the text says it).
+function statusSymbol(status) {
+  const symbol = document.createElement("span");
+  symbol.className = "shape";
+  symbol.setAttribute("aria-hidden", "true");
+  symbol.style.color = PAGE.colors.status[status] || PAGE.colors.unknown;
+  symbol.textContent = (PAGE.colors.symbols || {})[status] || "\u25cf";
+  return symbol;
 }
 
 // Add a plain-text cell to a table row and return it.
@@ -663,7 +666,7 @@ const SORT_KEYS = {
   name: (dependency) => dependency.name,
   version: (dependency) => versionText(dependency),
   certainty: (dependency) => rank(CERTAINTY_ORDER, dependency.version_certainty),
-  status: (dependency) => rank(Object.keys(PAGE.colors.status), dependency.status),
+  status: (dependency) => rank(PAGE.statusOrder, dependency.status),
   confidence: (dependency) => -dependency.confidence_score, // highest score first
   purpose: (dependency) => dependency.purpose,
 };
@@ -698,7 +701,7 @@ function fillFilter(select, dependencies) {
     counts.set(value, (counts.get(value) || 0) + 1);
   });
   const order = { certainty: CERTAINTY_ORDER, confidence: CONFIDENCE_ORDER,
-                  status: Object.keys(PAGE.colors.status) }[key];
+                  status: PAGE.statusOrder }[key];
   const values = [...counts.keys()].sort((a, b) =>
     order ? rank(order, a) - rank(order, b) : String(a).localeCompare(String(b)));
   const first = select.options[0];

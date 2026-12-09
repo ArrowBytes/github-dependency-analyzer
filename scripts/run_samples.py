@@ -164,6 +164,7 @@ TEST_AREAS = {
         "test_graphs",
         "test_images",
         "test_html_report",
+        "test_palette",
         "test_run_folder",
     ],
     "Configuration": ["test_config", "test_config_examples"],

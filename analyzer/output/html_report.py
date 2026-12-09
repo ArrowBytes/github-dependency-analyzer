@@ -30,7 +30,19 @@ from analyzer.confidence import (
 )
 from analyzer.models import AnalysisResult
 from analyzer.output.json_writer import result_to_dict
-from analyzer.output.palette import EDGE_COLOR, KIND_COLORS, STATUS_COLORS, UNKNOWN_COLOR
+from analyzer.output.palette import (
+    DARK_EDGE_COLOR,
+    DARK_KIND_COLORS,
+    DARK_STATUS_COLORS,
+    DARK_TEXT,
+    DARK_UNKNOWN_COLOR,
+    EDGE_COLOR,
+    KIND_COLORS,
+    SHAPE_SYMBOLS,
+    STATUS_COLORS,
+    STATUS_SHAPES,
+    UNKNOWN_COLOR,
+)
 from analyzer.reconcile import NOTE_NOT_PROOF
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,8 +84,19 @@ def own_file(path: Path) -> str:
     return text
 
 
-def graph_colors() -> dict[str, Any]:
-    """The colours the graph script uses (also given to the analyzer page)."""
+def graph_colors(theme: str = "light") -> dict[str, Any]:
+    """The colours the graph script uses: "light" for report.html, "dark" for the analyzer
+    page (which also gets a node shape per status and light label colours)."""
+    if theme == "dark":
+        return {
+            "status": DARK_STATUS_COLORS,
+            "kind": DARK_KIND_COLORS,
+            "unknown": DARK_UNKNOWN_COLOR,
+            "edge": DARK_EDGE_COLOR,
+            "shapes": STATUS_SHAPES,
+            "symbols": {status: SHAPE_SYMBOLS[shape] for status, shape in STATUS_SHAPES.items()},
+            **DARK_TEXT,
+        }
     return {
         "status": STATUS_COLORS,
         "kind": KIND_COLORS,

@@ -34,16 +34,34 @@ function graphPart(graph, project) {
   return { nodes: nodes, edges: edges };
 }
 
+// The shape of a node: files are boxes; a dependency gets its status shape when the colours
+// include one (the dark analyzer page does, so colour is never the only clue); else a dot.
+function graphNodeShape(node, colors) {
+  if (node.kind === "file") return "box";
+  if (node.kind === "dependency" && colors.shapes) return colors.shapes[node.status] || "dot";
+  return "dot";
+}
+
+// Label colours: the dark page passes light text with a dark outline; the light report
+// keeps vis-network's default dark text (and dark text inside the light file boxes).
+function graphNodeFont(node, colors) {
+  if (node.kind === "file") return { color: colors.fileText || "#1c1c1c" };
+  if (!colors.text) return undefined;
+  return { color: colors.text, strokeWidth: 3, strokeColor: colors.textStroke };
+}
+
 // Draw one graph into its container, replacing what was there.
 function drawGraph(containerId, graph, colors, showEdgeLabels) {
   const nodes = graph.nodes.map((n) => ({
     id: n.id,
     label: n.label,
     title: graphTooltip(n.title || n.label),
-    color: graphNodeColor(n, colors),
-    shape: n.kind === "file" ? "box" : "dot",
+    color: n.kind === "file" && colors.fileBorder
+      ? { background: graphNodeColor(n, colors), border: colors.fileBorder }
+      : graphNodeColor(n, colors),
+    shape: graphNodeShape(n, colors),
     size: GRAPH_NODE_SIZES[n.kind] || 10,
-    font: n.kind === "file" ? { color: "#1c1c1c" } : undefined,
+    font: graphNodeFont(n, colors),
   }));
   const edges = graph.edges.map((e, index) => ({
     id: index,
@@ -55,7 +73,14 @@ function drawGraph(containerId, graph, colors, showEdgeLabels) {
   const options = {
     layout: { randomSeed: 7, improvedLayout: nodes.length <= 150 },
     physics: { stabilization: { iterations: 250 }, barnesHut: { springLength: 110 } },
-    edges: { arrows: "to", color: colors.edge, smooth: false, font: { size: 10, align: "middle" } },
+    edges: {
+      arrows: "to",
+      color: colors.edge,
+      smooth: false,
+      font: colors.edgeText
+        ? { size: 10, align: "middle", color: colors.edgeText, strokeWidth: 3, strokeColor: colors.textStroke }
+        : { size: 10, align: "middle" },
+    },
     nodes: { font: { size: 12 } },
     interaction: { hover: true, tooltipDelay: 150 },
   };

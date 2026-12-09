@@ -265,12 +265,19 @@ def test_scripts_are_served(tmp_path: Path, path: str) -> None:
 
 
 def test_page_settings_reach_the_script(tmp_path: Path) -> None:
-    """The colours and the big-graph limit are written into the page for app.js."""
+    """The dark-theme colours, the status shapes and the big-graph limit are written into the
+    page for app.js (the light report keeps its own colours)."""
     app = create_app(output_root=tmp_path, config_file_finder=lambda: None)
     html = app.test_client().get("/").get_data(as_text=True)
     assert "const PAGE = {" in html
     assert f'"bigGraphNodes": {BIG_GRAPH_NODES}' in html
-    assert '"Declared and observed": "#2e7d32"' in html
+    assert '"Declared and observed": "#0aac23"' in html
+    assert '"Conflicting declaration": "star"' in html
+    assert '"#2e7d32"' not in html
+    from analyzer.output.palette import STATUS_COLORS
+
+    order = ", ".join(f'"{status}"' for status in STATUS_COLORS)
+    assert f'"statusOrder": [{order}]' in html, "legend order reaches the script as a list"
 
 
 def test_options_from_the_page_are_accepted(tmp_path: Path) -> None:
