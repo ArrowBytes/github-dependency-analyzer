@@ -256,9 +256,11 @@
     <section id="panel-graphs" class="panel" role="tabpanel" aria-labelledby="tab-graphs" tabindex="0" hidden>
       <p class="legend">
         {{ info_button("graphs", "the graphs") }}
-        {% for status, color in page_settings.colors.status.items() %}
-        <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
+        {% for status in page_settings.statusOrder %}
+        <span class="item"><span class="shape" style="color: {{ page_settings.colors.status[status] }}" aria-hidden="true">{{ page_settings.colors.symbols[status] }}</span>{{ status }}</span>
         {% endfor %}
+        <span class="item"><span class="shape shape-file" aria-hidden="true"></span>file</span>
+        <span class="item"><span class="shape" style="color: {{ page_settings.colors.kind.project }}" aria-hidden="true">&#9679;</span>project / repository (bigger)</span>
       </p>
       {{ help_text("graphs") }}
       <p class="graph-filter"><label for="graph-project">Show:</label>

@@ -61,7 +61,13 @@ function barChart(title, rows, total, onPick, chartWidth) {
     // The whole row is the hit area (bigger than the bar), so it is easy to hover or click.
     group.append(svgElement("rect", { class: "bar-hit", x: 0, y, width: chartWidth, height: ROW_HEIGHT }));
     const label = svgElement("text", { class: "bar-label", x: 0, y: y + ROW_HEIGHT / 2, "dominant-baseline": "central" });
-    label.textContent = shortLabel(row.label, labelWidth);
+    if (row.symbol) {
+      // The status's shape (as in the graphs), in its colour, before the name.
+      const symbol = svgElement("tspan", { fill: row.color, "aria-hidden": "true" });
+      symbol.textContent = `${row.symbol} `;
+      label.append(symbol);
+    }
+    label.append(shortLabel(row.label, labelWidth - (row.symbol ? 16 : 0)));
     group.append(label);
     const width = row.count === 0 ? 0 : Math.max(3, (row.count / maxCount) * barSpace);
     const barY = y + (ROW_HEIGHT - BAR_THICKNESS) / 2;
@@ -146,7 +152,10 @@ function drawCharts(dependencies, summary, order, onPick) {
 
   const statusRows = countBy(dependencies, (d) => d.status, order.status)
     .filter(([, count]) => count > 0)
-    .map(([value, count]) => ({ label: value, count, color: PAGE.colors.status[value] || PAGE.colors.unknown, value }));
+    .map(([value, count]) => ({
+      label: value, count, color: PAGE.colors.status[value] || PAGE.colors.unknown, value,
+      symbol: (PAGE.colors.symbols || {})[value],
+    }));
   const confidenceRows = countBy(dependencies, (d) => d.confidence, order.confidence)
     .map(([value, count]) => ({ label: value, count, color: levelColors[value] || accent, value }));
   const certaintyRows = countBy(dependencies, (d) => d.version_certainty, order.certainty)

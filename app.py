@@ -12,6 +12,7 @@ from analyzer.errors import AnalyzerError
 from analyzer.github_client import GitHubClient
 from analyzer.output.html_report import BIG_GRAPH_NODES, graph_colors
 from analyzer.output.json_writer import result_to_dict
+from analyzer.output.palette import STATUS_COLORS
 from analyzer.output.run_folder import save_run
 from analyzer.pipeline import analyze
 from analyzer.reconcile import NOTE_NOT_PROOF
@@ -47,7 +48,10 @@ def create_app(
             "index.html",
             config=page_config(config_file_finder()),
             page_settings={
-                "colors": graph_colors(),
+                "colors": graph_colors("dark"),
+                # The legend order as a list: tojson sorts dict keys A-Z, so the page can't
+                # take the order from the colours' keys.
+                "statusOrder": list(STATUS_COLORS),
                 "bigGraphNodes": BIG_GRAPH_NODES,
                 "notProof": NOTE_NOT_PROOF,
             },
