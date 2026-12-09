@@ -2,7 +2,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dependency report: heroku/nodejs-getting-started @ d33649d</title>
+<title>Dependency report: heroku/nodejs-getting-started @ 8225dc9</title>
 <style>
 /* Styles of report.html: inlined into the report, so it needs no other file. Basic on purpose. */
 body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 1200px; color: #1c1c1c; }
@@ -20,7 +20,9 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 .level-High { color: #2e7d32; }
 .level-Medium { color: #a06b00; }
 .level-Low { color: #c62828; }
-.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: middle; }
+/* Status shape symbols (same shapes as the graph nodes, so colour is never the only clue). */
+.shape { display: inline-block; width: 1em; text-align: center; margin-right: 0.3rem; line-height: 1; }
+.shape-file { width: 1.1em; height: 0.75em; border: 1px solid #90a4ae; border-radius: 2px; background: #b0bec5; vertical-align: -0.05em; }
 .legend span.item { margin-right: 1rem; white-space: nowrap; }
 .graph { height: 640px; border: 1px solid #ccc; margin: 0.5rem 0 1.5rem; }
 .observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.4rem 0; }
@@ -34,9 +36,9 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 
 <!-- 1. Snapshot -->
 <h1>Dependency report: heroku/nodejs-getting-started</h1>
-<p class="stamp">Analysis of heroku/nodejs-getting-started @ main, commit d33649d (committed 2026-11-04 19:13 UTC), analyzed 2026-12-05 21:46 UTC</p>
+<p class="stamp">Analysis of heroku/nodejs-getting-started @ main, commit 8225dc9 (committed 2026-12-09 14:12 UTC), analyzed 2026-12-09 20:34 UTC</p>
 <p class="note">Every result below describes this exact commit
-  (<a href="https://github.com/heroku/nodejs-getting-started/tree/d33649d5edae61fc766fe6d47e530c475c05a7a0">d33649d5edae61fc766fe6d47e530c475c05a7a0</a>).
+  (<a href="https://github.com/heroku/nodejs-getting-started/tree/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37">8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37</a>).
   Made by the GitHub Dependency Analyzer; no code from the repository was run.</p>
 
 <!-- 2. Summary and overall confidence -->
@@ -56,11 +58,11 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
   <tr><th>Source files</th><td>2 of 2 scanned for imports</td></tr>
   <tr><th>Direct dependencies</th><td>3</td></tr>
   <tr><th>By status</th><td>
-    <span class="swatch" style="background: #2e7d32"></span>Declared and observed: 2;
-    <span class="swatch" style="background: #f9a825"></span>Declared but not observed: 1</td></tr>
+    <span class="shape" style="color: #008a17" aria-hidden="true">●</span>Declared and observed: 2;
+    <span class="shape" style="color: #6a4ce2" aria-hidden="true">◆</span>Declared but not observed: 1</td></tr>
   <tr><th>By confidence</th><td>High: 2; Medium: 1</td></tr>
   <tr><th>Observations</th><td>info: 1</td></tr>
-  <tr><th>GitHub API</th><td>3 call(s) used, 4937 of 5000 left</td></tr>
+  <tr><th>GitHub API</th><td>3 call(s) used, 4967 of 5000 left</td></tr>
 </table>
 <details>
   <summary>Settings used</summary>
@@ -134,7 +136,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
     <td><a href="#dep-1">ejs</a> <small>(node)</small></td>
     <td>7.0.2</td>
     <td>exact</td>
-    <td><span class="swatch" style="background: #f9a825"></span>Declared but not observed</td>
+    <td><span class="shape" style="color: #6a4ce2" aria-hidden="true">◆</span>Declared but not observed</td>
     <td title="Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed)"><span class="level level-Medium">Medium</span> 70</td>
     <td>runtime library</td>
     <td>No import or require() of this package was found in the scanned source files.<br>Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this.</td>
@@ -144,7 +146,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
     <td><a href="#dep-2">express</a> <small>(node)</small></td>
     <td>5.3.0</td>
     <td>exact</td>
-    <td><span class="swatch" style="background: #2e7d32"></span>Declared and observed</td>
+    <td><span class="shape" style="color: #008a17" aria-hidden="true">●</span>Declared and observed</td>
     <td title="High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10"><span class="level level-High">High</span> 100</td>
     <td>runtime framework</td>
     <td></td>
@@ -154,7 +156,7 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
     <td><a href="#dep-3">jest</a> <small>(node)</small></td>
     <td>30.5.2</td>
     <td>exact</td>
-    <td><span class="swatch" style="background: #2e7d32"></span>Declared and observed</td>
+    <td><span class="shape" style="color: #008a17" aria-hidden="true">●</span>Declared and observed</td>
     <td title="High 85 = declared 30 + lockfile 30 + script 15 + consistent 10"><span class="level level-High">High</span> 85</td>
     <td>dev tool</td>
     <td>Run by package.json script(s): test.</td>
@@ -165,18 +167,20 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 <h2 id="observations">Observations (1)</h2>
 <p class="note">Dependency-management observations, not vulnerability findings.</p>
 <ul>
-  <li class="observation-info">[info] OBS-05 node:. ejs: &#39;ejs&#39; is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this. <a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L15">package.json:15</a></li>
+  <li class="observation-info">[info] OBS-05 node:. ejs: &#39;ejs&#39; is declared but no use of it was found in the inspected files. Not proof the dependency is unused: dynamic loading, generated code, unsupported files or incomplete inspection may limit this. <a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L15">package.json:15</a></li>
 </ul>
 
 <!-- 8. Graphs -->
 <h2 id="graphs">Graphs</h2>
 <p class="legend">
-  <span class="item"><span class="swatch" style="background: #2e7d32"></span>Declared and observed</span>
-  <span class="item"><span class="swatch" style="background: #f9a825"></span>Declared but not observed</span>
-  <span class="item"><span class="swatch" style="background: #c62828"></span>Observed but not declared</span>
-  <span class="item"><span class="swatch" style="background: #6a1b9a"></span>Conflicting declaration</span>
-  <span class="item"><span class="swatch" style="background: #1565c0"></span>Declared (infrastructure)</span>
-  <span class="item"><span class="swatch" style="background: #9e9e9e"></span>Unable to determine</span>
+  <span class="item"><span class="shape" style="color: #008a17" aria-hidden="true">●</span>Declared and observed</span>
+  <span class="item"><span class="shape" style="color: #6a4ce2" aria-hidden="true">◆</span>Declared but not observed</span>
+  <span class="item"><span class="shape" style="color: #d6336c" aria-hidden="true">▲</span>Observed but not declared</span>
+  <span class="item"><span class="shape" style="color: #c98500" aria-hidden="true">★</span>Conflicting declaration</span>
+  <span class="item"><span class="shape" style="color: #257de0" aria-hidden="true">■</span>Declared (infrastructure)</span>
+  <span class="item"><span class="shape" style="color: #7b8494" aria-hidden="true">⬢</span>Unable to determine</span>
+  <span class="item"><span class="shape shape-file" aria-hidden="true"></span>file</span>
+  <span class="item"><span class="shape" style="color: #607d8b" aria-hidden="true">&#9679;</span>project / repository (bigger)</span>
 </p>
 <p><label for="graph-project">Show:</label>
   <select id="graph-project"></select>
@@ -198,10 +202,10 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 <table>
   <tr><th>Kind</th><th>Where</th><th>Line</th><th>Scope</th><th>Tags</th></tr>
   <tr><td>resolved</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L2576">package-lock.json:2576</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package-lock.json#L2576">package-lock.json:2576</a></td>
     <td><code>&#34;node_modules/ejs&#34;: {</code></td><td>runtime</td><td>lock-entry</td></tr>
   <tr><td>declared</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L15">package.json:15</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L15">package.json:15</a></td>
     <td><code>&#34;ejs&#34;: &#34;^7.0.2&#34;,</code></td><td>runtime</td><td></td></tr>
 </table>
 <h3 id="dep-2">express (node, node:.): Declared and observed</h3>
@@ -209,13 +213,13 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 <table>
   <tr><th>Kind</th><th>Where</th><th>Line</th><th>Scope</th><th>Tags</th></tr>
   <tr><td>resolved</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L2772">package-lock.json:2772</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package-lock.json#L2772">package-lock.json:2772</a></td>
     <td><code>&#34;node_modules/express&#34;: {</code></td><td>runtime</td><td>lock-entry</td></tr>
   <tr><td>declared</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L16">package.json:16</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L16">package.json:16</a></td>
     <td><code>&#34;express&#34;: &#34;^5.3.0&#34;</code></td><td>runtime</td><td></td></tr>
   <tr><td>observed</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/index.js#L1">index.js:1</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/index.js#L1">index.js:1</a></td>
     <td><code>const express = require(&#39;express&#39;)</code></td><td></td><td></td></tr>
 </table>
 <h3 id="dep-3">jest (node, node:.): Declared and observed</h3>
@@ -223,13 +227,13 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 <table>
   <tr><th>Kind</th><th>Where</th><th>Line</th><th>Scope</th><th>Tags</th></tr>
   <tr><td>resolved</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L3360">package-lock.json:3360</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package-lock.json#L3360">package-lock.json:3360</a></td>
     <td><code>&#34;node_modules/jest&#34;: {</code></td><td>dev</td><td>lock-entry</td></tr>
   <tr><td>declared</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L19">package.json:19</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L19">package.json:19</a></td>
     <td><code>&#34;jest&#34;: &#34;^30.5.2&#34;</code></td><td>dev</td><td></td></tr>
   <tr><td>referenced</td>
-    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L12">package.json:12</a></td>
+    <td><a href="https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L12">package.json:12</a></td>
     <td><code>&#34;test&#34;: &#34;jest&#34;</code></td><td></td><td>script</td></tr>
 </table>
 </div>
@@ -308,16 +312,34 @@ function graphPart(graph, project) {
   return { nodes: nodes, edges: edges };
 }
 
+// The shape of a node: files are boxes; a dependency gets its status shape when the colours
+// include one (the dark analyzer page does, so colour is never the only clue); else a dot.
+function graphNodeShape(node, colors) {
+  if (node.kind === "file") return "box";
+  if (node.kind === "dependency" && colors.shapes) return colors.shapes[node.status] || "dot";
+  return "dot";
+}
+
+// Label colours: the dark page passes light text with a dark outline; the light report
+// keeps vis-network's default dark text (and dark text inside the light file boxes).
+function graphNodeFont(node, colors) {
+  if (node.kind === "file") return { color: colors.fileText || "#1c1c1c" };
+  if (!colors.text) return undefined;
+  return { color: colors.text, strokeWidth: 3, strokeColor: colors.textStroke };
+}
+
 // Draw one graph into its container, replacing what was there.
 function drawGraph(containerId, graph, colors, showEdgeLabels) {
   const nodes = graph.nodes.map((n) => ({
     id: n.id,
     label: n.label,
     title: graphTooltip(n.title || n.label),
-    color: graphNodeColor(n, colors),
-    shape: n.kind === "file" ? "box" : "dot",
+    color: n.kind === "file" && colors.fileBorder
+      ? { background: graphNodeColor(n, colors), border: colors.fileBorder }
+      : graphNodeColor(n, colors),
+    shape: graphNodeShape(n, colors),
     size: GRAPH_NODE_SIZES[n.kind] || 10,
-    font: n.kind === "file" ? { color: "#1c1c1c" } : undefined,
+    font: graphNodeFont(n, colors),
   }));
   const edges = graph.edges.map((e, index) => ({
     id: index,
@@ -329,7 +351,14 @@ function drawGraph(containerId, graph, colors, showEdgeLabels) {
   const options = {
     layout: { randomSeed: 7, improvedLayout: nodes.length <= 150 },
     physics: { stabilization: { iterations: 250 }, barnesHut: { springLength: 110 } },
-    edges: { arrows: "to", color: colors.edge, smooth: false, font: { size: 10, align: "middle" } },
+    edges: {
+      arrows: "to",
+      color: colors.edge,
+      smooth: false,
+      font: colors.edgeText
+        ? { size: 10, align: "middle", color: colors.edgeText, strokeWidth: 3, strokeColor: colors.textStroke }
+        : { size: 10, align: "middle" },
+    },
     nodes: { font: { size: 12 } },
     interaction: { hover: true, tooltipDelay: 150 },
   };
@@ -367,7 +396,7 @@ function showGraphs(graphs, colors, bigGraphNodes) {
   show();
 }
 
-showGraphs({"evidence": {"edges": [{"label": "imports", "project_id": "node:.", "source": "file:index.js", "target": "dep:node:.:node:express", "title": "imports on 1 line(s)"}, {"label": "resolves", "project_id": "node:.", "source": "file:package-lock.json", "target": "dep:node:.:node:ejs", "title": "resolves on 1 line(s)"}, {"label": "resolves", "project_id": "node:.", "source": "file:package-lock.json", "target": "dep:node:.:node:express", "title": "resolves on 1 line(s)"}, {"label": "resolves", "project_id": "node:.", "source": "file:package-lock.json", "target": "dep:node:.:node:jest", "title": "resolves on 1 line(s)"}, {"label": "declares", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:ejs", "title": "declares on 1 line(s)"}, {"label": "declares", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:express", "title": "declares on 1 line(s)"}, {"label": "declares", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:jest", "title": "declares on 1 line(s)"}, {"label": "references", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:jest", "title": "references on 1 line(s)"}], "nodes": [{"confidence": "", "id": "file:index.js", "kind": "file", "label": "index.js", "projects": ["node:."], "status": "", "title": "index.js"}, {"confidence": "", "id": "file:package-lock.json", "kind": "file", "label": "package-lock.json", "projects": ["node:."], "status": "", "title": "package-lock.json"}, {"confidence": "", "id": "file:package.json", "kind": "file", "label": "package.json", "projects": ["node:."], "status": "", "title": "package.json"}, {"confidence": "Medium", "id": "dep:node:.:node:ejs", "kind": "dependency", "label": "ejs", "projects": ["node:."], "status": "Declared but not observed", "title": "ejs (node, 7.0.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"}, {"confidence": "High", "id": "dep:node:.:node:express", "kind": "dependency", "label": "express", "projects": ["node:."], "status": "Declared and observed", "title": "express (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"}, {"confidence": "High", "id": "dep:node:.:node:jest", "kind": "dependency", "label": "jest", "projects": ["node:."], "status": "Declared and observed", "title": "jest (node, 30.5.2): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"}]}, "project": {"edges": [{"label": "depends on", "project_id": "node:.", "source": "project:node:.", "target": "dep:node:.:node:ejs", "title": ""}, {"label": "depends on", "project_id": "node:.", "source": "project:node:.", "target": "dep:node:.:node:express", "title": ""}, {"label": "depends on", "project_id": "node:.", "source": "project:node:.", "target": "dep:node:.:node:jest", "title": ""}, {"label": "contains", "project_id": "node:.", "source": "repo", "target": "project:node:.", "title": ""}], "nodes": [{"confidence": "", "id": "repo", "kind": "repository", "label": "heroku/nodejs-getting-started", "projects": [], "status": "", "title": "Repository heroku/nodejs-getting-started"}, {"confidence": "", "id": "project:node:.", "kind": "project", "label": "node:.", "projects": ["node:."], "status": "", "title": "node:.: 3 direct dependencies"}, {"confidence": "Medium", "id": "dep:node:.:node:ejs", "kind": "dependency", "label": "ejs", "projects": ["node:."], "status": "Declared but not observed", "title": "ejs (node, 7.0.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"}, {"confidence": "High", "id": "dep:node:.:node:express", "kind": "dependency", "label": "express", "projects": ["node:."], "status": "Declared and observed", "title": "express (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"}, {"confidence": "High", "id": "dep:node:.:node:jest", "kind": "dependency", "label": "jest", "projects": ["node:."], "status": "Declared and observed", "title": "jest (node, 30.5.2): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"}]}}, {"edge": "#90a4ae", "kind": {"file": "#b0bec5", "project": "#607d8b", "repository": "#263238"}, "status": {"Conflicting declaration": "#6a1b9a", "Declared (infrastructure)": "#1565c0", "Declared and observed": "#2e7d32", "Declared but not observed": "#f9a825", "Observed but not declared": "#c62828", "Unable to determine": "#9e9e9e"}, "unknown": "#9e9e9e"}, 400);
+showGraphs({"evidence": {"edges": [{"label": "imports", "project_id": "node:.", "source": "file:index.js", "target": "dep:node:.:node:express", "title": "imports on 1 line(s)"}, {"label": "resolves", "project_id": "node:.", "source": "file:package-lock.json", "target": "dep:node:.:node:ejs", "title": "resolves on 1 line(s)"}, {"label": "resolves", "project_id": "node:.", "source": "file:package-lock.json", "target": "dep:node:.:node:express", "title": "resolves on 1 line(s)"}, {"label": "resolves", "project_id": "node:.", "source": "file:package-lock.json", "target": "dep:node:.:node:jest", "title": "resolves on 1 line(s)"}, {"label": "declares", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:ejs", "title": "declares on 1 line(s)"}, {"label": "declares", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:express", "title": "declares on 1 line(s)"}, {"label": "declares", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:jest", "title": "declares on 1 line(s)"}, {"label": "references", "project_id": "node:.", "source": "file:package.json", "target": "dep:node:.:node:jest", "title": "references on 1 line(s)"}], "nodes": [{"confidence": "", "id": "file:index.js", "kind": "file", "label": "index.js", "projects": ["node:."], "status": "", "title": "index.js"}, {"confidence": "", "id": "file:package-lock.json", "kind": "file", "label": "package-lock.json", "projects": ["node:."], "status": "", "title": "package-lock.json"}, {"confidence": "", "id": "file:package.json", "kind": "file", "label": "package.json", "projects": ["node:."], "status": "", "title": "package.json"}, {"confidence": "Medium", "id": "dep:node:.:node:ejs", "kind": "dependency", "label": "ejs", "projects": ["node:."], "status": "Declared but not observed", "title": "ejs (node, 7.0.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"}, {"confidence": "High", "id": "dep:node:.:node:express", "kind": "dependency", "label": "express", "projects": ["node:."], "status": "Declared and observed", "title": "express (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"}, {"confidence": "High", "id": "dep:node:.:node:jest", "kind": "dependency", "label": "jest", "projects": ["node:."], "status": "Declared and observed", "title": "jest (node, 30.5.2): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"}]}, "project": {"edges": [{"label": "depends on", "project_id": "node:.", "source": "project:node:.", "target": "dep:node:.:node:ejs", "title": ""}, {"label": "depends on", "project_id": "node:.", "source": "project:node:.", "target": "dep:node:.:node:express", "title": ""}, {"label": "depends on", "project_id": "node:.", "source": "project:node:.", "target": "dep:node:.:node:jest", "title": ""}, {"label": "contains", "project_id": "node:.", "source": "repo", "target": "project:node:.", "title": ""}], "nodes": [{"confidence": "", "id": "repo", "kind": "repository", "label": "heroku/nodejs-getting-started", "projects": [], "status": "", "title": "Repository heroku/nodejs-getting-started"}, {"confidence": "", "id": "project:node:.", "kind": "project", "label": "node:.", "projects": ["node:."], "status": "", "title": "node:.: 3 direct dependencies"}, {"confidence": "Medium", "id": "dep:node:.:node:ejs", "kind": "dependency", "label": "ejs", "projects": ["node:."], "status": "Declared but not observed", "title": "ejs (node, 7.0.2): Declared but not observed; Medium 70 = declared 30 + lockfile 30 + consistent 10 (not observed); runtime library"}, {"confidence": "High", "id": "dep:node:.:node:express", "kind": "dependency", "label": "express", "projects": ["node:."], "status": "Declared and observed", "title": "express (node, 5.3.0): Declared and observed; High 100 = declared 30 + lockfile 30 + imported 30 + consistent 10; runtime framework"}, {"confidence": "High", "id": "dep:node:.:node:jest", "kind": "dependency", "label": "jest", "projects": ["node:."], "status": "Declared and observed", "title": "jest (node, 30.5.2): Declared and observed; High 85 = declared 30 + lockfile 30 + script 15 + consistent 10; dev tool"}]}}, {"edge": "#90a4ae", "kind": {"file": "#b0bec5", "project": "#607d8b", "repository": "#263238"}, "shapes": {"Conflicting declaration": "star", "Declared (infrastructure)": "square", "Declared and observed": "dot", "Declared but not observed": "diamond", "Observed but not declared": "triangle", "Unable to determine": "hexagon"}, "status": {"Conflicting declaration": "#c98500", "Declared (infrastructure)": "#257de0", "Declared and observed": "#008a17", "Declared but not observed": "#6a4ce2", "Observed but not declared": "#d6336c", "Unable to determine": "#7b8494"}, "symbols": {"Conflicting declaration": "\u2605", "Declared (infrastructure)": "\u25a0", "Declared and observed": "\u25cf", "Declared but not observed": "\u25c6", "Observed but not declared": "\u25b2", "Unable to determine": "\u2b22"}, "unknown": "#7b8494"}, 400);
 </script>
 </body>
 </html>

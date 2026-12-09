@@ -47,13 +47,40 @@ def test_dark_status_colours_stand_out_on_the_dark_page() -> None:
 
 
 def test_page_and_report_get_their_own_colours() -> None:
-    """The dark page gets the dark set plus shapes and label colours; the light report keeps
-    its colours and plain dots (no shapes) until it gets a dark version."""
+    """The dark page gets the dark set plus light label colours; the light report gets the
+    light set. Both get the same status shapes and symbols."""
     dark = graph_colors("dark")
     light = graph_colors()
     assert dark["status"] == DARK_STATUS_COLORS
-    assert dark["shapes"] == STATUS_SHAPES
-    assert set(dark["symbols"]) == set(STATUS_SHAPES)
-    assert dark["text"] and dark["textStroke"] == CARD_COLOR
     assert light["status"] == STATUS_COLORS
-    assert "shapes" not in light and "text" not in light
+    assert dark["shapes"] == light["shapes"] == STATUS_SHAPES
+    assert dark["symbols"] == light["symbols"]
+    assert dark["text"] and dark["textStroke"] == CARD_COLOR
+    assert "text" not in light, "the light report keeps vis-network's dark label text"
+
+
+def test_light_status_colours_stand_out_on_white() -> None:
+    """Every light status colour (report, images) reaches 3:1 on white."""
+    for status, color in STATUS_COLORS.items():
+        assert contrast(color, "#ffffff") >= 3, status
+
+
+def test_both_themes_mean_the_same() -> None:
+    """Light and dark sets use the same hue for each status (green = declared and observed,
+    amber = conflicting, ...), so the page and the report can be read the same way."""
+    hues = {
+        "#008a17": "green",
+        "#0aac23": "green",
+        "#6a4ce2": "violet",
+        "#9887ef": "violet",
+        "#d6336c": "magenta",
+        "#e24d8b": "magenta",
+        "#c98500": "amber",
+        "#d28e05": "amber",
+        "#257de0": "blue",
+        "#338ced": "blue",
+        "#7b8494": "grey",
+        "#8a93a3": "grey",
+    }
+    for status in STATUS_COLORS:
+        assert hues[STATUS_COLORS[status]] == hues[DARK_STATUS_COLORS[status]], status

@@ -134,3 +134,21 @@ def test_unique_name_adds_a_number() -> None:
         "project_a_b_2",
         "project_a_b_3",
     ]
+
+
+def test_each_status_has_its_own_marker() -> None:
+    """Dependency nodes are drawn with their status shape (as in the report), so the images
+    don't rely on colour alone; repository and project nodes stay circles."""
+    from analyzer.output.palette import STATUS_COLORS, STATUS_SHAPES
+
+    markers = {
+        status: images.node_marker(
+            GraphNode(id=status, label=status, kind="dependency", status=status)
+        )
+        for status in STATUS_SHAPES
+    }
+    assert len(set(markers.values())) == len(markers)
+    assert images.node_marker(GraphNode(id="p", label="p", kind="project")) == "o"
+    legend = images.legend_marker("Conflicting declaration")
+    assert legend.get_marker() == "*"
+    assert legend.get_color() == STATUS_COLORS["Conflicting declaration"]

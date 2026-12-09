@@ -4,11 +4,11 @@
     "owner": "heroku",
     "repo": "nodejs-getting-started",
     "branch": "main",
-    "sha": "d33649d5edae61fc766fe6d47e530c475c05a7a0",
-    "commit_date": "2026-11-04T19:13:47Z",
-    "commit_message": "Bump qs from 6.16.0 to 6.17.1 (#422)\n\nBumps [qs](https://github.com/ljharb/qs) from 6.16.0 to 6.17.1.\n- [Changelog](https://github.com/ljharb/qs/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/ljharb/qs/compare/v6.16.0...v6.17.1)\n\n---\nupdated-dependencies:\n- dependency-name: qs\n  dependency-version: 6.17.1\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
-    "analyzed_at": "2026-12-05T21:46:55Z",
-    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit d33649d (committed 2026-11-04 19:13 UTC), analyzed 2026-12-05 21:46 UTC"
+    "sha": "8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37",
+    "commit_date": "2026-12-09T14:12:46Z",
+    "commit_message": "Bump cross-spawn from 7.0.6 to 7.1.2 (#423)\n\nBumps [cross-spawn](https://github.com/moxystudio/node-cross-spawn) from 7.0.6 to 7.1.2.\n- [Release notes](https://github.com/moxystudio/node-cross-spawn/releases)\n- [Changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.2)\n\n---\nupdated-dependencies:\n- dependency-name: cross-spawn\n  dependency-version: 7.1.2\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+    "analyzed_at": "2026-12-09T20:34:47Z",
+    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit 8225dc9 (committed 2026-12-09 14:12 UTC), analyzed 2026-12-09 20:34 UTC"
   },
   "config": {
     "include_dev": true,
@@ -70,9 +70,9 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4937,
+      "remaining": 4967,
       "limit": 5000,
-      "resets_at": "2026-12-05T22:19:11Z"
+      "resets_at": "2026-12-09T21:33:42Z"
     },
     "incomplete": false,
     "missed_files": []
@@ -163,7 +163,7 @@
           "line_text": "\"node_modules/ejs\": {",
           "project_id": "node:.",
           "scope": "runtime",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L2576",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package-lock.json#L2576",
           "source_type": "npm-lock",
           "tags": [
             "lock-entry"
@@ -188,7 +188,7 @@
           "line_text": "\"ejs\": \"^7.0.2\",",
           "project_id": "node:.",
           "scope": "runtime",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L15",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L15",
           "source_type": "package-json",
           "tags": [],
           "extras": [],
@@ -244,7 +244,7 @@
           "line_text": "\"node_modules/express\": {",
           "project_id": "node:.",
           "scope": "runtime",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L2772",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package-lock.json#L2772",
           "source_type": "npm-lock",
           "tags": [
             "lock-entry"
@@ -269,7 +269,7 @@
           "line_text": "\"express\": \"^5.3.0\"",
           "project_id": "node:.",
           "scope": "runtime",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L16",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L16",
           "source_type": "package-json",
           "tags": [],
           "extras": [],
@@ -292,7 +292,7 @@
           "line_text": "const express = require('express')",
           "project_id": "node:.",
           "scope": "",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/index.js#L1",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/index.js#L1",
           "source_type": "js-import",
           "tags": [],
           "extras": [],
@@ -346,7 +346,7 @@
           "line_text": "\"node_modules/jest\": {",
           "project_id": "node:.",
           "scope": "dev",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package-lock.json#L3360",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package-lock.json#L3360",
           "source_type": "npm-lock",
           "tags": [
             "lock-entry"
@@ -371,7 +371,7 @@
           "line_text": "\"jest\": \"^30.5.2\"",
           "project_id": "node:.",
           "scope": "dev",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L19",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L19",
           "source_type": "package-json",
           "tags": [],
           "extras": [],
@@ -394,7 +394,7 @@
           "line_text": "\"test\": \"jest\"",
           "project_id": "node:.",
           "scope": "",
-          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L12",
+          "file_url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L12",
           "source_type": "package-json",
           "tags": [
             "script"
@@ -439,7 +439,7 @@
         {
           "file": "package.json",
           "line": 15,
-          "url": "https://github.com/heroku/nodejs-getting-started/blob/d33649d5edae61fc766fe6d47e530c475c05a7a0/package.json#L15"
+          "url": "https://github.com/heroku/nodejs-getting-started/blob/8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37/package.json#L15"
         }
       ]
     }
