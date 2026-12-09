@@ -27,7 +27,13 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
 from analyzer.models import AnalysisResult, Graph, GraphEdge, GraphNode
-from analyzer.output.palette import EDGE_COLOR, STATUS_COLORS, node_color
+from analyzer.output.palette import (
+    EDGE_COLOR,
+    STATUS_COLORS,
+    STATUS_SHAPES,
+    UNKNOWN_COLOR,
+    node_color,
+)
 
 GRAPHS_DIR = "graphs"
 FORMATS = ("png", "svg")
@@ -174,14 +180,18 @@ def draw(
     nx.draw_networkx_edges(
         graph, positions, ax=axes, edge_color=EDGE_COLOR, arrows=True, arrowsize=8, width=0.8
     )
-    nx.draw_networkx_nodes(
-        graph,
-        positions,
-        ax=axes,
-        nodelist=[node.id for node in nodes],
-        node_color=[node_color(node.kind, node.status) for node in nodes],
-        node_size=[NODE_SIZES.get(node.kind, 220) for node in nodes],
-    )
+    # matplotlib draws one marker shape per call, so the nodes are drawn in groups by shape.
+    for marker in dict.fromkeys(node_marker(node) for node in nodes):
+        group = [node for node in nodes if node_marker(node) == marker]
+        nx.draw_networkx_nodes(
+            graph,
+            positions,
+            ax=axes,
+            nodelist=[node.id for node in group],
+            node_color=[node_color(node.kind, node.status) for node in group],
+            node_size=[NODE_SIZES.get(node.kind, 220) for node in group],
+            node_shape=marker,
+        )
     lift = 0.03 * (
         max(y for _, y in positions.values()) - min(y for _, y in positions.values()) or 1
     )
@@ -193,12 +203,13 @@ def draw(
         font_size=7 if len(nodes) > 40 else 9,
         verticalalignment="bottom",
     )
-    statuses = sorted({node.status for node in nodes if node.kind == "dependency"})
+    present = {node.status for node in nodes if node.kind == "dependency"}
+    statuses = [status for status in STATUS_COLORS if status in present] + sorted(
+        present - set(STATUS_COLORS)
+    )  # legend order, as on the page and in the report
     if statuses:
         axes.legend(
-            handles=[
-                legend_dot(STATUS_COLORS.get(status, "#9e9e9e"), status) for status in statuses
-            ],
+            handles=[legend_marker(status) for status in statuses],
             loc="lower left",
             fontsize=8,
             frameon=False,
@@ -207,9 +218,28 @@ def draw(
     return figure
 
 
-def legend_dot(color: str, label: str) -> Line2D:
-    """A round marker for the legend."""
-    return Line2D([], [], marker="o", linestyle="", markersize=8, color=color, label=label)
+# matplotlib markers for the status shapes (palette.STATUS_SHAPES): same shapes as the report.
+MARKERS = {"dot": "o", "diamond": "D", "triangle": "^", "star": "*", "square": "s", "hexagon": "h"}
+
+
+def node_marker(node: GraphNode) -> str:
+    """A dependency's status shape; repository and project nodes stay circles."""
+    if node.kind == "dependency":
+        return MARKERS[STATUS_SHAPES.get(node.status, "dot")]
+    return "o"
+
+
+def legend_marker(status: str) -> Line2D:
+    """The legend entry of a status: its shape in its colour."""
+    return Line2D(
+        [],
+        [],
+        marker=MARKERS[STATUS_SHAPES.get(status, "dot")],
+        linestyle="",
+        markersize=9,
+        color=STATUS_COLORS.get(status, UNKNOWN_COLOR),
+        label=status,
+    )
 
 
 def save(figure: Figure, path: Path, extension: str) -> None:

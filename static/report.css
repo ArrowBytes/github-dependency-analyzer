@@ -14,7 +14,9 @@ code { font-family: ui-monospace, monospace; font-size: 0.85rem; white-space: pr
 .level-High { color: #2e7d32; }
 .level-Medium { color: #a06b00; }
 .level-Low { color: #c62828; }
-.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; margin-right: 0.3rem; vertical-align: middle; }
+/* Status shape symbols (same shapes as the graph nodes, so colour is never the only clue). */
+.shape { display: inline-block; width: 1em; text-align: center; margin-right: 0.3rem; line-height: 1; }
+.shape-file { width: 1.1em; height: 0.75em; border: 1px solid #90a4ae; border-radius: 2px; background: #b0bec5; vertical-align: -0.05em; }
 .legend span.item { margin-right: 1rem; white-space: nowrap; }
 .graph { height: 640px; border: 1px solid #ccc; margin: 0.5rem 0 1.5rem; }
 .observation-warning { border-left: 4px solid #b38600; padding-left: 0.4rem; margin: 0.4rem 0; }

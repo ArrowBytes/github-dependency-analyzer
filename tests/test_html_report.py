@@ -128,10 +128,19 @@ def test_incomplete_run_is_flagged() -> None:
 
 def test_report_uses_the_shared_graph_script(mixed_report: str) -> None:
     """static/graphs.js (also used by the analyzer page) is inside the report, called with the
-    graph data, the colours and the node limit for opening on one project."""
+    graph data, the colours, the status shapes and the node limit for opening on one project."""
     assert own_file(GRAPHS_SCRIPT) in mixed_report
     assert "showGraphs({" in mixed_report
-    assert ', "unknown": "#9e9e9e"}, 400);' in mixed_report
+    assert '"Conflicting declaration": "star"' in mixed_report
+    assert ', "unknown": "#7b8494"}, 400);' in mixed_report
+
+
+def test_report_shows_status_shapes_not_only_colours(mixed_report: str) -> None:
+    """Statuses in the summary, the table and the legend carry their shape symbol (the same
+    shape as the graph node), so the report never relies on colour alone."""
+    assert 'class="swatch"' not in mixed_report
+    assert 'aria-hidden="true">\u25cf</span>Declared and observed' in mixed_report
+    assert "shape-file" in mixed_report
 
 
 def test_write_report(tmp_path: Path) -> None:

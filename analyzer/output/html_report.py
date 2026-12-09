@@ -85,8 +85,8 @@ def own_file(path: Path) -> str:
 
 
 def graph_colors(theme: str = "light") -> dict[str, Any]:
-    """The colours the graph script uses: "light" for report.html, "dark" for the analyzer
-    page (which also gets a node shape per status and light label colours)."""
+    """The colours and status shapes the graph script uses: "light" for report.html, "dark"
+    for the analyzer page (which also gets light label colours)."""
     if theme == "dark":
         return {
             "status": DARK_STATUS_COLORS,
@@ -94,7 +94,7 @@ def graph_colors(theme: str = "light") -> dict[str, Any]:
             "unknown": DARK_UNKNOWN_COLOR,
             "edge": DARK_EDGE_COLOR,
             "shapes": STATUS_SHAPES,
-            "symbols": {status: SHAPE_SYMBOLS[shape] for status, shape in STATUS_SHAPES.items()},
+            "symbols": status_symbols(),
             **DARK_TEXT,
         }
     return {
@@ -102,7 +102,14 @@ def graph_colors(theme: str = "light") -> dict[str, Any]:
         "kind": KIND_COLORS,
         "unknown": UNKNOWN_COLOR,
         "edge": EDGE_COLOR,
+        "shapes": STATUS_SHAPES,
+        "symbols": status_symbols(),
     }
+
+
+def status_symbols() -> dict[str, str]:
+    """Each status's shape as a text symbol (● ◆ ▲ ★ ■ ⬢) for legends and tables."""
+    return {status: SHAPE_SYMBOLS[shape] for status, shape in STATUS_SHAPES.items()}
 
 
 def report_context(result: AnalysisResult, images: list[str]) -> dict[str, Any]:

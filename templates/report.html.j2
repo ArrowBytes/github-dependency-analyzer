@@ -42,7 +42,7 @@
   <tr><th>Direct dependencies</th><td>{{ s.dependency_count }}</td></tr>
   <tr><th>By status</th><td>
     {%- for status, count in s.by_status.items() %}
-    <span class="swatch" style="background: {{ colors.status.get(status, colors.unknown) }}"></span>{{ status }}: {{ count }}{% if not loop.last %};{% endif %}
+    <span class="shape" style="color: {{ colors.status.get(status, colors.unknown) }}" aria-hidden="true">{{ colors.symbols.get(status, "●") }}</span>{{ status }}: {{ count }}{% if not loop.last %};{% endif %}
     {%- else %}none{% endfor %}</td></tr>
   <tr><th>By confidence</th><td>
     {%- for level, count in s.by_confidence.items() %}{{ level }}: {{ count }}{% if not loop.last %}; {% endif %}
@@ -122,7 +122,7 @@
     <td><a href="#dep-{{ loop.index }}">{{ d.name }}</a> <small>({{ d.ecosystem }})</small></td>
     <td>{{ d.resolved_version or (d.declared_specs | join(", ")) or "none" }}</td>
     <td>{{ d.version_certainty }}</td>
-    <td><span class="swatch" style="background: {{ colors.status.get(d.status, colors.unknown) }}"></span>{{ d.status }}</td>
+    <td><span class="shape" style="color: {{ colors.status.get(d.status, colors.unknown) }}" aria-hidden="true">{{ colors.symbols.get(d.status, "●") }}</span>{{ d.status }}</td>
     <td title="{{ d.confidence_breakdown }}"><span class="level level-{{ d.confidence }}">{{ d.confidence }}</span> {{ d.confidence_score }}</td>
     <td>{{ d.purpose }}</td>
     <td>{% for conflict in d.conflicts %}<strong>Conflict:</strong> {{ conflict }}<br>{% endfor %}
@@ -143,8 +143,10 @@
 <!-- 8. Graphs -->
 <h2 id="graphs">Graphs</h2>
 <p class="legend">
-{% for status, color in colors.status.items() %}  <span class="item"><span class="swatch" style="background: {{ color }}"></span>{{ status }}</span>
-{% endfor %}</p>
+{% for status, color in colors.status.items() %}  <span class="item"><span class="shape" style="color: {{ color }}" aria-hidden="true">{{ colors.symbols[status] }}</span>{{ status }}</span>
+{% endfor %}  <span class="item"><span class="shape shape-file" aria-hidden="true"></span>file</span>
+  <span class="item"><span class="shape" style="color: {{ colors.kind.project }}" aria-hidden="true">&#9679;</span>project / repository (bigger)</span>
+</p>
 <p><label for="graph-project">Show:</label>
   <select id="graph-project"></select>
   <span id="graph-note" class="note"></span></p>

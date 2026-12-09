@@ -1,14 +1,14 @@
 """Colours shared by the graph images and the HTML report, so both always match.
 
 Dependency nodes are coloured by their status; repository, project and file nodes by kind.
+Each status also has its own node shape (STATUS_SHAPES), so colour is never the only clue.
 
-The analyzer page has a dark theme, so it gets its own colours (DARK_*), chosen with a
-palette checker against the page's card colour #161a21: every status colour is at least
-3:1 against it, and neighbouring legend colours stay apart for colour-blind readers. Green
-next to amber cannot pass that check, so on the dark page amber means "conflicting" and
-violet "declared but not observed" (owner's choice: green keeps meaning "good"). Colour is
-never the only clue: on the page each status also has its own node shape (STATUS_SHAPES).
-The light report and images keep the colours below until they get a dark version.
+Two sets with the same meanings: STATUS_COLORS for white backgrounds (report.html, the
+PNG/SVG images) and DARK_STATUS_COLORS for the dark analyzer page (card colour #161a21).
+Both were chosen with a palette checker: every colour is at least 3:1 against its
+background, and neighbouring legend colours stay apart for colour-blind readers. Green
+next to amber cannot pass that check, so amber means "conflicting" and violet "declared but
+not observed" (owner's choice: green keeps meaning "good").
 """
 
 from analyzer.reconcile import (
@@ -21,12 +21,12 @@ from analyzer.reconcile import (
 )
 
 STATUS_COLORS = {
-    STATUS_DECLARED_OBSERVED: "#2e7d32",  # green
-    STATUS_DECLARED_NOT_OBSERVED: "#f9a825",  # amber
-    STATUS_OBSERVED_NOT_DECLARED: "#c62828",  # red
-    STATUS_CONFLICTING: "#6a1b9a",  # purple
-    STATUS_INFRASTRUCTURE: "#1565c0",  # blue
-    STATUS_UNABLE: "#9e9e9e",  # grey
+    STATUS_DECLARED_OBSERVED: "#008a17",  # green
+    STATUS_DECLARED_NOT_OBSERVED: "#6a4ce2",  # violet
+    STATUS_OBSERVED_NOT_DECLARED: "#d6336c",  # magenta
+    STATUS_CONFLICTING: "#c98500",  # amber
+    STATUS_INFRASTRUCTURE: "#257de0",  # blue
+    STATUS_UNABLE: "#7b8494",  # grey (3.8:1 on white)
 }
 DARK_STATUS_COLORS = {
     STATUS_DECLARED_OBSERVED: "#0aac23",  # green
@@ -36,7 +36,8 @@ DARK_STATUS_COLORS = {
     STATUS_INFRASTRUCTURE: "#338ced",  # blue
     STATUS_UNABLE: "#8a93a3",  # grey (5.6:1 on the card colour)
 }
-# vis-network shape names: a second clue next to the colour.
+# vis-network shape names: a second clue next to the colour (report and page; images use
+# the matching matplotlib markers).
 STATUS_SHAPES = {
     STATUS_DECLARED_OBSERVED: "dot",
     STATUS_DECLARED_NOT_OBSERVED: "diamond",
@@ -59,7 +60,7 @@ KIND_COLORS = {
     "project": "#607d8b",
     "file": "#b0bec5",
 }
-UNKNOWN_COLOR = "#9e9e9e"
+UNKNOWN_COLOR = "#7b8494"
 EDGE_COLOR = "#90a4ae"
 DARK_KIND_COLORS = {
     "repository": "#e6e9ef",
