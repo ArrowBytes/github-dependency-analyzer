@@ -7,8 +7,8 @@
     "sha": "8225dc9aa2da5bf03c63b97bf7a05ca9ff3aeb37",
     "commit_date": "2026-12-09T14:12:46Z",
     "commit_message": "Bump cross-spawn from 7.0.6 to 7.1.2 (#423)\n\nBumps [cross-spawn](https://github.com/moxystudio/node-cross-spawn) from 7.0.6 to 7.1.2.\n- [Release notes](https://github.com/moxystudio/node-cross-spawn/releases)\n- [Changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.2)\n\n---\nupdated-dependencies:\n- dependency-name: cross-spawn\n  dependency-version: 7.1.2\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
-    "analyzed_at": "2026-12-09T20:34:47Z",
-    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit 8225dc9 (committed 2026-12-09 14:12 UTC), analyzed 2026-12-09 20:34 UTC"
+    "analyzed_at": "2026-12-10T07:08:33Z",
+    "stamp": "Analysis of heroku/nodejs-getting-started @ main, commit 8225dc9 (committed 2026-12-09 14:12 UTC), analyzed 2026-12-10 07:08 UTC"
   },
   "config": {
     "include_dev": true,
@@ -70,9 +70,9 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4967,
+      "remaining": 4969,
       "limit": 5000,
-      "resets_at": "2026-12-09T21:33:42Z"
+      "resets_at": "2026-12-10T07:48:39Z"
     },
     "incomplete": false,
     "missed_files": []

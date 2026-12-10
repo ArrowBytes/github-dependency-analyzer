@@ -1,6 +1,6 @@
 # Sample outputs
 
-Made by `scripts/run_samples.py` on 2026-12-09 20:34 UTC (default settings). Results for each
+Made by `scripts/run_samples.py` on 2026-12-10 07:08 UTC (default settings). Results for each
 scenario are also in `test_results.xlsx`. Successful runs hold `analysis.json`,
 `report.html` (open it in a browser; works offline) and `graphs/` (PNG + SVG);
 invalid ones hold `error.json`, the error the page shows.

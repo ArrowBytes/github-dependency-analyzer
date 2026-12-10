@@ -7,8 +7,8 @@
     "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
     "commit_date": "2026-11-02T20:15:26Z",
     "commit_message": "deps: body-parser@^2.4.0 (#7563)",
-    "analyzed_at": "2026-12-09T20:34:42Z",
-    "stamp": "Analysis of expressjs/express @ master, commit 43fca52 (committed 2026-11-02 20:15 UTC), analyzed 2026-12-09 20:34 UTC"
+    "analyzed_at": "2026-12-10T07:08:23Z",
+    "stamp": "Analysis of expressjs/express @ master, commit 43fca52 (committed 2026-11-02 20:15 UTC), analyzed 2026-12-10 07:08 UTC"
   },
   "config": {
     "include_dev": true,
@@ -72,9 +72,9 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4971,
+      "remaining": 4973,
       "limit": 5000,
-      "resets_at": "2026-12-09T21:33:42Z"
+      "resets_at": "2026-12-10T07:48:39Z"
     },
     "incomplete": false,
     "missed_files": []
@@ -4432,8 +4432,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -4892,8 +4892,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
