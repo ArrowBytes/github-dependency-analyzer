@@ -13,7 +13,7 @@
   "observations": "Notes about dependency management, such as a missing lockfile or an unpinned version. These are not security warnings.",
   "projects": "Each folder with its own manifest (e.g. requirements.txt or package.json) counts as a project. More than one project makes the repo a monorepo.",
   "files": "Code files read for import lines. No code is ever run.",
-  "certainty": "How sure we are of the version. Exact: one version, from a lockfile, a pin or a commit. Constrained: a range or an image tag. Unbounded: no limit, such as *, latest or a branch. Conflicting: two files disagree.",
+  "certainty": "How sure we are of the version. Exact: one version, from a lockfile, a pin or a commit. Constrained: a range or an image tag. Unbounded: declared with no limit, such as *, latest or a branch. Conflicting: two files disagree. Unknown: no usable version, or not declared at all.",
   "status": "Declared: listed in a manifest. Observed: imported or used in a script. \u201cDeclared but not observed\u201d does not prove a package is unused.",
   "confidence": "High: declared, an exact lockfile version, imported, and no conflict. Low: only imported, no version information, unsure name matching, or a conflict. Medium: everything else. Hover over the value to see the 0\u2013100 score.",
   "purpose": "When the package is needed (runtime, dev, test, peer\u2026) plus what kind of thing it is (framework, library, tool\u2026).",

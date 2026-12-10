@@ -307,8 +307,12 @@ Every original spelling is kept in the evidence.
 5. Otherwise the import is "mapping uncertain": the row gets Low confidence and a note.
 
 **Conflict check.** Two exact versions differ, or an exact version (from a lockfile or a pin)
-does not satisfy a declared range. Python ranges are checked with `packaging.specifiers`, and npm
-ranges with `semantic_version.NpmSpec`.
+does not satisfy a declared range. For Node, a **stale lockfile** counts too: `package.json`
+asks for a range the lockfile never recorded (it was edited without reinstalling), and the
+version the lockfile installed is outside that range (e.g. `"dotenv": "^15.0.0"` with 16.4.7
+locked). A stale entry that still fits the new range is only reported as out of date (OBS-03).
+Python ranges are checked with `packaging.specifiers`, and npm ranges with
+`semantic_version.NpmSpec`.
 
 **Status** (the first rule that matches wins):
 
@@ -333,8 +337,8 @@ an extra note: such packages are commonly used without being imported.
 | Conflicting | the conflict check failed |
 | Exact | a lockfile version, an `==` pin (in the manifest or a constraints file), a git commit SHA or an image digest (`version_source` says which) |
 | Constrained | a range (`>=2`, `^1.2`, also in a constraints file), or an image tag |
-| Unbounded | no version, `*`, `latest`, a git branch or tag |
-| Unknown | nothing usable (e.g. `${VAR}`, a local path, `workspace:`) |
+| Unbounded | declared with no version, `*`, `latest`, a git branch or tag |
+| Unknown | nothing usable (e.g. `${VAR}`, a local path, `workspace:`), or not declared at all (only imported; `version_source` "not declared") |
 
 **Scope** comes from the declaring section(s), and all of them are kept. A package that is only
 observed gets `test` if it is seen only in test files, otherwise `runtime (inferred)`. **Category**
@@ -392,7 +396,7 @@ deterministic: sorted by project, then severity, code and name.
 |---|---|---|
 | OBS-01 | declared with no version constraint | warning (info if a lockfile or constraints file pins it) |
 | OBS-02 | manifest but no lockfile | warning (info if every entry is pinned exactly) |
-| OBS-03 | manifest and lockfile inconsistent (clashing, stale or missing entry) | warning |
+| OBS-03 | manifest and lockfile inconsistent (clashing, stale or missing entry; a stale entry outside the new range is also a conflict) | warning |
 | OBS-04 | imported third-party package not declared | warning |
 | OBS-05 | declared but not observed in the inspected files (+ disclaimer) | info |
 | OBS-06 | mutable container tag (`latest` or no tag) | warning |

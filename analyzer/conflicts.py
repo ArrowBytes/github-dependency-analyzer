@@ -100,10 +100,59 @@ def find_conflicts(items: list[Evidence], ecosystem: str) -> list[Conflict]:
                     f"'{wanted.text}' from {where(wanted)}."
                 )
                 found.append(Conflict(message, [pin.item, wanted.item]))
+    if ecosystem == "node":
+        found += stale_lock_conflicts(items)
     unique: dict[str, Conflict] = {}
     for conflict in found:
         unique.setdefault(conflict.message, conflict)  # no repeats, first-seen order
     return list(unique.values())
+
+
+def stale_lock_conflicts(items: list[Evidence]) -> list[Conflict]:
+    """Node: package.json asks for a range the lockfile never recorded, and the version the
+    lockfile installed (for its older range) is outside the new range.
+
+    Example: the lockfile installed dotenv 16.4.7 for '^16.4.5', then package.json was edited
+    to '^15.0.0' without reinstalling. The two files now hold incompatible versions, so it is a
+    conflict (requirements: 'Conflicting declaration'), not just an out-of-date lockfile.
+    A stale entry whose version still fits the new range is not a conflict (OBS-03 still says
+    the lockfile is out of date). Peers and clues without a usable version are left out.
+    """
+    locks = [
+        item
+        for item in items
+        if "lock-entry" in item.tags
+        and item.requested
+        and item.version_spec
+        and not SKIPPED_TAGS & set(item.tags)
+    ]
+    found: list[Conflict] = []
+    for wanted in items:
+        if wanted.kind != "declared" or "lock-entry" in wanted.tags or not wanted.requested:
+            continue
+        if wanted.scope == "peer" or "peer" in wanted.tags or SKIPPED_TAGS & set(wanted.tags):
+            continue
+        asked = " ".join(wanted.requested.split())
+        if (
+            exact_version(wanted.version_spec) is None
+            and classify(wanted.version_spec).kind != RANGE
+        ):
+            continue  # not a version or range we can check ('latest', a tag, ...)
+        mine = [lock for lock in locks if lock.alias == wanted.alias]
+        if any(" ".join(lock.requested.split()) == asked for lock in mine):
+            continue  # the lockfile has an entry for this very range: not stale
+        for lock in mine:
+            if (
+                exact_version(lock.version_spec) is not None
+                and fits(lock.version_spec, wanted.version_spec, "node") is False
+            ):
+                message = (
+                    f"{where_item(lock)} installed version {lock.version_spec} for "
+                    f"'{lock.requested}', which is outside the range '{wanted.requested}' "
+                    f"from {where_item(wanted)}; the lockfile is out of date."
+                )
+                found.append(Conflict(message, [lock, wanted]))
+    return found
 
 
 def version_clues(items: list[Evidence], ecosystem: str) -> list[Clue]:

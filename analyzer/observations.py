@@ -360,9 +360,17 @@ def lockfile_gaps(dependency: Dependency, facts: RepoFacts) -> list[Observation]
     lock_types = facts.lock_types.get(dependency.project_id, set())
     overridden = dependency.name in facts.overrides.get(dependency.project_id, set())
     locks = [item for item in dependency.evidence if "lock-entry" in item.tags]
+    clashing = [
+        id(item)
+        for conflict in find_conflicts(dependency.evidence, dependency.ecosystem)
+        if conflict.with_lockfile
+        for item in conflict.items
+    ]  # lockfile_conflicts already reports these declarations (OBS-03)
     messages: dict[str, list[Evidence]] = {}
     for item in declarations(dependency):
         if item.scope in NOT_LOCKED_SCOPES or NOT_LOCKED_TAGS & set(item.tags):
+            continue
+        if id(item) in clashing:
             continue
         partners = LOCK_PARTNERS.get(item.source_type, frozenset()) & lock_types
         if not partners:

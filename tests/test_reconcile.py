@@ -132,7 +132,7 @@ SHA = "0123456789abcdef0123456789abcdef01234567"
         ([declared("x", tags=["env-var"])], ("unknown", "unable to determine", None)),
         ([declared("x", tags=["local"])], ("unknown", "unable to determine", None)),
         ([declared("x", tags=["url"]), declared("x")], ("unbounded", "none", None)),
-        ([locked("x", "")], ("unbounded", "none", None)),
+        ([locked("x", "")], ("unknown", "not declared", None)),
     ],
 )
 def test_version_certainty(items: list[Evidence], expected: tuple) -> None:
