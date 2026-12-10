@@ -201,7 +201,7 @@ def node_lock(name: str, version: str, requested: str = "", source_type: str = "
     ("evidence", "expected"),
     [
         ([npm("a", "^2.0.0"), node_lock("a", "2.1.0", "^2.0.0")], ""),
-        ([npm("a", "^2.0.0"), node_lock("a", "1.5.0", "^1.0.0")], "looks out of date"),
+        ([npm("a", "^2.0.0"), node_lock("a", "1.5.0", "^1.0.0")], "the lockfile is out of date"),
         ([npm("a", "^2.0.0"), node_lock("b", "1.0.0", "^1.0.0")], "missing from the lockfile"),
         ([npm("a", "^2.0.0"), node_lock("b", "1.0.0", "^1.0.0", "pnpm-lock"),
           node_lock("a", "2.1.0", "", "pnpm-lock")], "missing from the lockfile"),
@@ -224,12 +224,25 @@ def test_obs03_node(evidence: list[Evidence], expected: str) -> None:
 
 
 def test_obs03_stale_message() -> None:
-    """The stale message names the lockfile, the ranges it records and what is asked now."""
-    found = only("OBS-03", observe([npm("a", "^2.0.0"), node_lock("a", "1.5.0", "^1.0.0")]))
+    """A stale entry whose version still fits the new range: the lockfile is only out of date.
+    The message names the lockfile, the ranges it records and what is asked now."""
+    found = only("OBS-03", observe([npm("a", "^1.2.0"), node_lock("a", "1.5.0", "^1.0.0")]))
     assert found[0].message == (
         "yarn-lock.file records 'a' only for '^1.0.0', but package.json line 1 asks for "
-        "'^2.0.0'; the lockfile looks out of date."
+        "'^1.2.0'; the lockfile looks out of date."
     )
+
+
+def test_obs03_stale_and_incompatible_is_one_conflict() -> None:
+    """A stale entry whose version is outside the new range is a conflict: exactly one OBS-03
+    (from the conflict check, not a second 'out of date' one) and the row is Conflicting."""
+    evidence = [npm("a", "^2.0.0"), node_lock("a", "1.5.0", "^1.0.0")]
+    found = only("OBS-03", observe(evidence))
+    assert [item.message for item in found] == [
+        "Manifest and lockfile disagree: yarn-lock.file line 1 installed version 1.5.0 for "
+        "'^1.0.0', which is outside the range '^2.0.0' from package.json line 1; the lockfile "
+        "is out of date."
+    ]
 
 
 def test_obs04_and_obs05() -> None:

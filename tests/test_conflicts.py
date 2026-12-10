@@ -130,8 +130,30 @@ NODE_CASES = [
         True,
     ),
     (
-        "lock entry recorded for another range",
+        "stale lockfile: entry only for an older range, outside the new one",
         [npm("^4.17.0"), lock("3.10.1", requested="^3.10.0")],
+        True,
+    ),
+    (
+        "stale lockfile: entry for an older range that still fits the new one",
+        [npm("^4.0.0"), lock("4.17.21", requested="^4.17.0")],
+        False,
+    ),
+    (
+        "lockfile holds the asked range next to another one (yarn copies)",
+        [
+            npm("^4.17.0"),
+            lock("3.10.1", requested="^3.10.0"),
+            lock("4.17.21", requested="^4.17.0"),
+        ],
+        False,
+    ),
+    (
+        "a peer dependency is never compared with a stale lockfile entry",
+        [
+            clue("^4.0.0", requested="^4.0.0", tags=["peer"]),
+            lock("3.10.1", requested="^3.10.0"),
+        ],
         False,
     ),
     (

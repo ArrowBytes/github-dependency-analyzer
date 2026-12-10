@@ -353,9 +353,9 @@ def version_certainty(
 
     exact: lockfile pin > git commit > pin in a manifest > pin in a constraints file;
     unknown (workspace package): another package of this repo, whatever range is asked for;
-    constrained: any version range; unbounded: a git branch, or no version at all;
+    constrained: any version range; unbounded: a git branch, or declared with no version;
     unknown: only versions we cannot know (environment variable, local path, plain URL,
-    pnpm catalog).
+    pnpm catalog), or not declared at all (only imported).
     """
     if ecosystem == "docker":
         return image_certainty(items)
@@ -387,6 +387,8 @@ def version_certainty(
         return "unbounded", "git branch", None
     if declarations and all(UNKNOWN_VERSION_TAGS & set(item.tags) for item in declarations):
         return "unknown", "unable to determine", None
+    if not declarations:
+        return "unknown", "not declared", None  # only imported: no version can be known
     return "unbounded", "none", None
 
 

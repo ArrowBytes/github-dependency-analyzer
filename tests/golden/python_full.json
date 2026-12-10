@@ -454,8 +454,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -619,8 +619,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -1355,8 +1355,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -1513,8 +1513,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
