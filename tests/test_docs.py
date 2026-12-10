@@ -12,9 +12,13 @@ from analyzer.config import AnalysisConfig
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTS = [
-    ROOT / "README.md",
-    ROOT / "docs" / "AI_USAGE.md",
-    ROOT / "docs" / "chat-logs" / "README.md",
+    path
+    for path in (
+        ROOT / "README.md",
+        ROOT / "docs" / "AI_USAGE.md",
+        ROOT / "docs" / "chat-logs" / "README.md",
+    )
+    if path.exists()  # docs/ is left out of the public copy (scripts/publish_public.sh)
 ]
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")

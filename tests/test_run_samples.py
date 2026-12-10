@@ -48,11 +48,12 @@ def test_scenarios_cover_the_required_cases() -> None:
 
 
 def test_every_test_file_has_an_area() -> None:
-    """Each test file is listed once in TEST_AREAS (live tests are not run by the script)."""
+    """Each test file is listed once in TEST_AREAS (live tests are not run by the script).
+    A listed file may be absent: the public copy leaves out the chat-log exporter's tests."""
     listed = [name for files in TEST_AREAS.values() for name in files]
     assert len(listed) == len(set(listed))
     on_disk = {path.stem for path in TESTS_FOLDER.glob("test_*.py")} - {"test_live_github"}
-    assert set(listed) == on_disk
+    assert on_disk <= set(listed)
 
 
 def test_successful_scenario_saves_its_folder(tmp_path: Path) -> None:
