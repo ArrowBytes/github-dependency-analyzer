@@ -1,4 +1,4 @@
-"""Runs the real-repository test scenarios (spec 5.14) and writes the deliverables (spec 5.15):
+"""Runs the real-repository test scenarios (spec 5.14) and writes the sample outputs (spec 5.15):
 
 - samples/<scenario>/   one folder per scenario: analysis.json, report.html and graphs/ for a
                         successful run; error.json (what the page shows) for an invalid one
