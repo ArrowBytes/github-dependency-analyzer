@@ -7,8 +7,8 @@
     "sha": "49943b5a94413a530761350f04e896f76e8d620e",
     "commit_date": "2026-10-30T15:05:20Z",
     "commit_message": "add `versionchanged` for ctx signature change (#6176)",
-    "analyzed_at": "2026-12-09T20:34:35Z",
-    "stamp": "Analysis of pallets/flask @ main, commit 49943b5 (committed 2026-10-30 15:05 UTC), analyzed 2026-12-09 20:34 UTC"
+    "analyzed_at": "2026-12-10T07:08:10Z",
+    "stamp": "Analysis of pallets/flask @ main, commit 49943b5 (committed 2026-10-30 15:05 UTC), analyzed 2026-12-10 07:08 UTC"
   },
   "config": {
     "include_dev": true,
@@ -74,9 +74,9 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4977,
+      "remaining": 4979,
       "limit": 5000,
-      "resets_at": "2026-12-09T21:33:42Z"
+      "resets_at": "2026-12-10T07:48:39Z"
     },
     "incomplete": false,
     "missed_files": []
@@ -1116,8 +1116,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -1270,8 +1270,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -1618,8 +1618,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -1672,8 +1672,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -2070,8 +2070,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -2823,8 +2823,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -4145,8 +4145,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -4199,8 +4199,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -8778,8 +8778,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -9593,8 +9593,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [

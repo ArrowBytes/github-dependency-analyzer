@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Landing page for GitHub Pages: links to the sample reports. The analyzer itself is a
+     Python web app and runs locally (START_HERE.md); this page only shows its saved outputs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Dependency Intelligence Analyzer: sample reports</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 820px;
+         margin: 40px auto; padding: 0 20px; color: #1f2328; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .lead { color: #57606a; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d0d7de; }
+  th { background: #f6f8fa; }
+  a { color: #0969da; }
+  code { background: #f6f8fa; padding: 1px 5px; border-radius: 4px; }
+  .note { background: #f6f8fa; border-left: 4px solid #0969da; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<h1>GitHub Dependency Intelligence Analyzer</h1>
+<p class="lead">Reads a public GitHub repository remotely (no cloning, no code run) and reports
+the direct dependencies of its Python and Node.js projects, with evidence, confidence,
+observations and graphs.</p>
+
+<h2>Sample reports</h2>
+<table>
+  <tr><th>Scenario</th><th>Repository</th><th>Outputs</th></tr>
+  <tr><td>Python 1</td><td>pallets/flask</td>
+      <td><a href="samples/python1_flask/report.html">report</a> ·
+          <a href="samples/python1_flask/analysis.json">JSON</a></td></tr>
+  <tr><td>Python 2</td><td>psf/requests</td>
+      <td><a href="samples/python2_requests/report.html">report</a> ·
+          <a href="samples/python2_requests/analysis.json">JSON</a></td></tr>
+  <tr><td>Node.js 1</td><td>expressjs/express</td>
+      <td><a href="samples/node1_express/report.html">report</a> ·
+          <a href="samples/node1_express/analysis.json">JSON</a></td></tr>
+  <tr><td>Node.js 2</td><td>heroku/node-js-getting-started</td>
+      <td><a href="samples/node2_nodejs_getting_started/report.html">report</a> ·
+          <a href="samples/node2_nodejs_getting_started/analysis.json">JSON</a></td></tr>
+  <tr><td>Mixed / monorepo</td><td>fastapi/full-stack-fastapi-template</td>
+      <td><a href="samples/mixed_fastapi_template/report.html">report</a> ·
+          <a href="samples/mixed_fastapi_template/analysis.json">JSON</a></td></tr>
+  <tr><td>Invalid 1</td><td>a repository that does not exist</td>
+      <td><a href="samples/invalid1_missing_repo/error.json">error</a></td></tr>
+  <tr><td>Invalid 2</td><td>a GitLab link</td>
+      <td><a href="samples/invalid2_not_github/error.json">error</a></td></tr>
+  <tr><td>Extra: unsupported</td><td>spf13/cobra (Go)</td>
+      <td><a href="samples/unsupported_go_cobra/error.json">error</a></td></tr>
+</table>
+
+<p class="note">To analyze any repository yourself, run the app locally: see
+<a href="START_HERE.md">START_HERE.md</a> and <a href="README.md">README.md</a> in the
+source code. It needs Python 3.11+ and takes about two minutes to set up.</p>
+</body>
+</html>

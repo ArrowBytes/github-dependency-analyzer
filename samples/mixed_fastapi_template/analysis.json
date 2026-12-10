@@ -7,8 +7,8 @@
     "sha": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
     "commit_date": "2026-12-05T11:27:47Z",
     "commit_message": "📝 Update release notes\n\n[skip ci]",
-    "analyzed_at": "2026-12-09T20:34:50Z",
-    "stamp": "Analysis of fastapi/full-stack-fastapi-template @ master, commit a79cf1c (committed 2026-12-05 11:27 UTC), analyzed 2026-12-09 20:34 UTC"
+    "analyzed_at": "2026-12-10T07:08:37Z",
+    "stamp": "Analysis of fastapi/full-stack-fastapi-template @ master, commit a79cf1c (committed 2026-12-05 11:27 UTC), analyzed 2026-12-10 07:08 UTC"
   },
   "config": {
     "include_dev": true,
@@ -77,9 +77,9 @@
     "api_usage": {
       "has_token": true,
       "calls_used": 3,
-      "remaining": 4964,
+      "remaining": 4966,
       "limit": 5000,
-      "resets_at": "2026-12-09T21:33:42Z"
+      "resets_at": "2026-12-10T07:48:39Z"
     },
     "incomplete": false,
     "missed_files": []
@@ -11839,8 +11839,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
@@ -12561,8 +12561,8 @@
       ],
       "status": "Observed but not declared",
       "observed": true,
-      "version_certainty": "unbounded",
-      "version_source": "none",
+      "version_certainty": "unknown",
+      "version_source": "not declared",
       "resolved_version": null,
       "declared_specs": [],
       "evidence": [
