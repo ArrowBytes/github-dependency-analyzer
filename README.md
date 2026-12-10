@@ -1,5 +1,9 @@
 # GitHub Dependency Intelligence Analyzer
 
+**Try it:** [example reports online](https://arrowbytes.github.io/github-dependency-analyzer/)
+(flask, requests, express, a full-stack monorepo, …) ·
+**Run it on any repository:** [two-minute setup](#2-setup)
+
 Paste the link to a public GitHub repository and get an **evidence-based list of the direct
 dependencies** of its Python and Node.js projects. Each dependency shows where it was declared,
 locked, imported or used in Docker, how sure the tool is and why, plus a JSON file, an HTML
@@ -234,7 +238,7 @@ which serves a mini-repository from a local folder, so the tests run offline.
 | `analyzer/output/` | `json_writer.py`, `html_report.py`, `images.py`, `run_folder.py`, `palette.py` |
 | `data/*.yaml` | lookup lists: `import_map`, `frameworks`, `tools`, `services`, `node_builtins`, `npm_bins` |
 | `templates/`, `static/` | the page, the report template, styles, `graphs.js` (shared by page and report), vendored vis-network |
-| `scripts/` | `run_samples.py` (samples + test sheet), `export_chat_logs.py` (AI declaration) |
+| `scripts/` | `run_samples.py` (samples + test sheet) |
 
 ## 6. Data model
 
@@ -352,7 +356,7 @@ in `transitive_ignored_count`.
 
 ## 9. Confidence scoring
 
-Each dependency gets a **level** from the requirements' rules, and a **score** for detail.
+Each dependency gets a **level** from fixed written rules, and a **score** for detail.
 
 | Level | When | Score band |
 |---|---|---|
@@ -507,7 +511,7 @@ ruff check . && ruff format --check .                       # lint: clean
 .venv/bin/python scripts/run_samples.py      # about 45 seconds; needs internet
 ```
 
-It runs the scenarios of the requirements with default settings and rebuilds
+It runs the test scenarios below with default settings and rebuilds
 [`samples/`](samples/) and [`test_results.xlsx`](test_results.xlsx):
 
 | Scenario | Repository | Result |
@@ -543,7 +547,7 @@ exactly what was analyzed.
   analyze) stop the run.
 - **Few API calls.** Contents come from `raw.githubusercontent.com` at the SHA, so a run uses
   about 3 to 5 REST calls. A free pre-flight check stops early if the limit is nearly used up.
-- **Confidence level from the requirements, score for detail.** The level follows the written
+- **Confidence level from fixed rules, score for detail.** The level follows the written
   rules exactly. The score shows how close a row was, and its breakdown names every clue.
 - **Explicit triggers for overall confidence.** "Medium on any limitation" would make almost
   every run Medium, because a note about import matching appears on every run. So the triggers
@@ -572,5 +576,4 @@ From the spec's list of extras, not done yet:
 
 ## 17. AI usage
 
-This project was built with AI assistance. See the [AI usage declaration](docs/AI_USAGE.md)
-and the exported chat logs in [`docs/chat-logs/`](docs/chat-logs/).
+This project was built with AI assistance (Claude Code).

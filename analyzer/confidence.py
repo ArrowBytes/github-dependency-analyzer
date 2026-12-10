@@ -1,6 +1,6 @@
 """Confidence of one dependency (spec 5.10): a level (High / Medium / Low) and a score 0-100.
 
-The level follows the requirements' rules:
+The level follows these rules:
 - High: declared + an exact lockfile version + observed + no conflict.
 - Low: observed only (not declared), mapping uncertain, no version evidence, or a conflict.
 - Medium: everything else.
