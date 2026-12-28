@@ -576,4 +576,4 @@ From the spec's list of extras, not done yet:
 
 ## 17. AI usage
 
-This project was built with AI assistance (Claude Code).
+This project was built with AI assistance.
